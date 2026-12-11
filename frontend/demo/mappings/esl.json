@@ -3,6 +3,7 @@
   "dataset": "esl",
   "tables": {
     "ESL": { "displayName": "Preisschilder", "nameTag": "HARDWARE_ID", "colorBy": "STATUS", "badge": "BATTERIE_PROZENT" },
+    "PREIS": { "displayName": "Preise", "nameTag": "PREIS_ID", "colorBy": "PRODUKT_ID" },
     "ESL_ZUWEISUNG": { "displayName": "Zuweisungen", "colorBy": "PRODUKT_ID" }
   }
 }

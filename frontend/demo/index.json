@@ -1,0 +1,62 @@
+{
+  "formatVersion": "1.0",
+  "datasets": [
+    {
+      "id": "schule",
+      "title": "Schule",
+      "examples": [
+        {
+          "file": "schule/01-where-order-by.json",
+          "title": "Gute Noten, alphabetisch",
+          "sql": "SELECT s.name, s.note\nFROM schueler s\nWHERE s.note <= 3\nORDER BY s.name"
+        },
+        {
+          "file": "schule/02-order-desc-nulls.json",
+          "title": "Absteigend sortieren – wo landet NULL?",
+          "sql": "SELECT name, note\nFROM schueler\nORDER BY note DESC, name"
+        },
+        {
+          "file": "schule/03-ausdruecke.json",
+          "title": "Berechnete Spalten mit NVL und CASE",
+          "sql": "SELECT name,\n       NVL(TO_CHAR(note), 'fehlt') AS note_text,\n       CASE WHEN note = 5 THEN 'nicht bestanden'\n            WHEN note IS NULL THEN 'offen'\n            ELSE 'bestanden' END AS ergebnis\nFROM schueler\nWHERE klasse_id = 1"
+        },
+        {
+          "file": "schule/04-fetch-first.json",
+          "title": "Die drei besten Noten (FETCH FIRST)",
+          "sql": "SELECT name, note\nFROM schueler\nWHERE note IS NOT NULL\nORDER BY note, name\nFETCH FIRST 3 ROWS ONLY"
+        },
+        {
+          "file": "schule/05-fehler-komma.json",
+          "title": "Fehler: Komma vergessen",
+          "sql": "SELECT name note klasse_id\nFROM schueler"
+        }
+      ]
+    },
+    {
+      "id": "esl",
+      "title": "Krautkopf-Markt (Preisschilder)",
+      "examples": [
+        {
+          "file": "esl/01-batterie-schwach.json",
+          "title": "Preisschilder mit schwacher Batterie",
+          "sql": "SELECT hardware_id, batterie_prozent, status\nFROM esl\nWHERE batterie_prozent < 20\nORDER BY batterie_prozent"
+        },
+        {
+          "file": "esl/02-ohne-beschreibung.json",
+          "title": "Produkte ohne Beschreibung (IS NULL)",
+          "sql": "SELECT name, beschreibung\nFROM produkt\nWHERE beschreibung IS NULL\nORDER BY name"
+        },
+        {
+          "file": "esl/03-aktionspreise.json",
+          "title": "Aktionspreise – mehr als 15 Zeilen",
+          "sql": "SELECT preis_id, produkt_id, betrag\nFROM preis\nWHERE preistyp = 'AKTION'\nORDER BY betrag, preis_id"
+        },
+        {
+          "file": "esl/04-aktive-zuweisungen.json",
+          "title": "Aktive Zuweisungen (Tabelle ohne Textspalte)",
+          "sql": "SELECT esl_id, produkt_id, zugewiesen_am\nFROM esl_zuweisung\nWHERE entfernt_am IS NULL"
+        }
+      ]
+    }
+  ]
+}

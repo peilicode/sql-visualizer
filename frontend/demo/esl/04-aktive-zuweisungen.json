@@ -1,0 +1,1230 @@
+{
+  "formatVersion": "1.0",
+  "source": "demo",
+  "dataset": "esl",
+  "statement": {
+    "sql": "SELECT esl_id, produkt_id, zugewiesen_am\nFROM esl_zuweisung\nWHERE entfernt_am IS NULL",
+    "kind": "SELECT",
+    "sources": [
+      {
+        "table": "ESL_ZUWEISUNG",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "ESL_ZUWEISUNG",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ZUWEISUNG_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "ESL_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "PRODUKT_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "POSITION_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "ZUGEWIESEN_AM",
+            "type": "DATE",
+            "nullable": false
+          },
+          {
+            "name": "ENTFERNT_AM",
+            "type": "DATE",
+            "nullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_ESL_ZUWEISUNG",
+          "columns": [
+            "ZUWEISUNG_ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_ZUWEISUNG",
+            "columns": [
+              "ESL_ID",
+              "ZUGEWIESEN_AM"
+            ]
+          }
+        ],
+        "foreignKeys": [
+          {
+            "name": "FK_ZUW_ESL",
+            "columns": [
+              "ESL_ID"
+            ],
+            "refTable": "ESL",
+            "refColumns": [
+              "ESL_ID"
+            ]
+          },
+          {
+            "name": "FK_ZUW_PRODUKT",
+            "columns": [
+              "PRODUKT_ID"
+            ],
+            "refTable": "PRODUKT",
+            "refColumns": [
+              "PRODUKT_ID"
+            ]
+          },
+          {
+            "name": "FK_ZUW_POSITION",
+            "columns": [
+              "POSITION_ID"
+            ],
+            "refTable": "REGALPOSITION",
+            "refColumns": [
+              "POSITION_ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_ZUW_ZEITRAUM",
+            "condition": "entfernt_am IS NULL OR entfernt_am >= zugewiesen_am"
+          }
+        ],
+        "rowCount": 16
+      }
+    ]
+  },
+  "entities": {
+    "ESL_ZUWEISUNG#1": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "1"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "1",
+        "ESL_ID": "1",
+        "PRODUKT_ID": "1",
+        "POSITION_ID": "1",
+        "ZUGEWIESEN_AM": "2026-09-01T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#2": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "2"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "2",
+        "ESL_ID": "2",
+        "PRODUKT_ID": "2",
+        "POSITION_ID": "2",
+        "ZUGEWIESEN_AM": "2026-09-01T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#3": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "3"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "3",
+        "ESL_ID": "3",
+        "PRODUKT_ID": "3",
+        "POSITION_ID": "3",
+        "ZUGEWIESEN_AM": "2026-09-03T00:00:00",
+        "ENTFERNT_AM": "2026-10-15T00:00:00"
+      }
+    },
+    "ESL_ZUWEISUNG#4": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "4"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "4",
+        "ESL_ID": "3",
+        "PRODUKT_ID": "4",
+        "POSITION_ID": "12",
+        "ZUGEWIESEN_AM": "2026-10-15T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#5": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "5"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "5",
+        "ESL_ID": "4",
+        "PRODUKT_ID": "5",
+        "POSITION_ID": "4",
+        "ZUGEWIESEN_AM": "2026-09-05T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#6": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "6"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "6",
+        "ESL_ID": "5",
+        "PRODUKT_ID": "6",
+        "POSITION_ID": "13",
+        "ZUGEWIESEN_AM": "2026-09-07T00:00:00",
+        "ENTFERNT_AM": "2026-11-02T00:00:00"
+      }
+    },
+    "ESL_ZUWEISUNG#7": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "7"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "7",
+        "ESL_ID": "5",
+        "PRODUKT_ID": "7",
+        "POSITION_ID": "3",
+        "ZUGEWIESEN_AM": "2026-11-02T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#8": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "8"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "8",
+        "ESL_ID": "6",
+        "PRODUKT_ID": "8",
+        "POSITION_ID": "5",
+        "ZUGEWIESEN_AM": "2026-09-10T00:00:00",
+        "ENTFERNT_AM": "2026-10-20T00:00:00"
+      }
+    },
+    "ESL_ZUWEISUNG#9": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "9"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "9",
+        "ESL_ID": "7",
+        "PRODUKT_ID": "9",
+        "POSITION_ID": "6",
+        "ZUGEWIESEN_AM": "2026-09-10T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#10": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "10"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "10",
+        "ESL_ID": "8",
+        "PRODUKT_ID": "10",
+        "POSITION_ID": "7",
+        "ZUGEWIESEN_AM": "2026-09-12T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#11": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "11"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "11",
+        "ESL_ID": "9",
+        "PRODUKT_ID": "11",
+        "POSITION_ID": "8",
+        "ZUGEWIESEN_AM": "2026-09-12T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#12": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "12"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "12",
+        "ESL_ID": "10",
+        "PRODUKT_ID": "12",
+        "POSITION_ID": "5",
+        "ZUGEWIESEN_AM": "2026-10-20T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#13": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "13"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "13",
+        "ESL_ID": "11",
+        "PRODUKT_ID": "1",
+        "POSITION_ID": "9",
+        "ZUGEWIESEN_AM": "2026-09-15T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#14": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "14"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "14",
+        "ESL_ID": "12",
+        "PRODUKT_ID": "2",
+        "POSITION_ID": "10",
+        "ZUGEWIESEN_AM": "2026-09-15T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#15": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "15"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "15",
+        "ESL_ID": "13",
+        "PRODUKT_ID": "3",
+        "POSITION_ID": "11",
+        "ZUGEWIESEN_AM": "2026-09-20T00:00:00",
+        "ENTFERNT_AM": "2026-11-10T00:00:00"
+      }
+    },
+    "ESL_ZUWEISUNG#16": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "16"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "16",
+        "ESL_ID": "13",
+        "PRODUKT_ID": "5",
+        "POSITION_ID": "11",
+        "ZUGEWIESEN_AM": "2026-11-10T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "from",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 41,
+        "end": 59
+      },
+      "explanation": {
+        "key": "step.from",
+        "params": {
+          "table": "ESL_ZUWEISUNG",
+          "rows": 16
+        }
+      },
+      "columns": [
+        {
+          "label": "ZUWEISUNG_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUWEISUNG_ID"
+        },
+        {
+          "label": "ESL_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ESL_ID"
+        },
+        {
+          "label": "PRODUKT_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "PRODUKT_ID"
+        },
+        {
+          "label": "POSITION_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "POSITION_ID"
+        },
+        {
+          "label": "ZUGEWIESEN_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUGEWIESEN_AM"
+        },
+        {
+          "label": "ENTFERNT_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ENTFERNT_AM"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "r1",
+          "entities": [
+            "ESL_ZUWEISUNG#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "1",
+            "1",
+            "1",
+            "2026-09-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r2",
+          "entities": [
+            "ESL_ZUWEISUNG#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2",
+            "2",
+            "2",
+            "2026-09-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r3",
+          "entities": [
+            "ESL_ZUWEISUNG#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "2026-09-03T00:00:00",
+            "2026-10-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r4",
+          "entities": [
+            "ESL_ZUWEISUNG#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3",
+            "4",
+            "12",
+            "2026-10-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r5",
+          "entities": [
+            "ESL_ZUWEISUNG#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "4",
+            "5",
+            "4",
+            "2026-09-05T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r6",
+          "entities": [
+            "ESL_ZUWEISUNG#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "5",
+            "6",
+            "13",
+            "2026-09-07T00:00:00",
+            "2026-11-02T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r7",
+          "entities": [
+            "ESL_ZUWEISUNG#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "5",
+            "7",
+            "3",
+            "2026-11-02T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r8",
+          "entities": [
+            "ESL_ZUWEISUNG#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "6",
+            "8",
+            "5",
+            "2026-09-10T00:00:00",
+            "2026-10-20T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r9",
+          "entities": [
+            "ESL_ZUWEISUNG#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "7",
+            "9",
+            "6",
+            "2026-09-10T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r10",
+          "entities": [
+            "ESL_ZUWEISUNG#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "8",
+            "10",
+            "7",
+            "2026-09-12T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r11",
+          "entities": [
+            "ESL_ZUWEISUNG#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "9",
+            "11",
+            "8",
+            "2026-09-12T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r12",
+          "entities": [
+            "ESL_ZUWEISUNG#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "10",
+            "12",
+            "5",
+            "2026-10-20T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r13",
+          "entities": [
+            "ESL_ZUWEISUNG#13"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "11",
+            "1",
+            "9",
+            "2026-09-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r14",
+          "entities": [
+            "ESL_ZUWEISUNG#14"
+          ],
+          "status": "kept",
+          "cells": [
+            "14",
+            "12",
+            "2",
+            "10",
+            "2026-09-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r15",
+          "entities": [
+            "ESL_ZUWEISUNG#15"
+          ],
+          "status": "kept",
+          "cells": [
+            "15",
+            "13",
+            "3",
+            "11",
+            "2026-09-20T00:00:00",
+            "2026-11-10T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r16",
+          "entities": [
+            "ESL_ZUWEISUNG#16"
+          ],
+          "status": "kept",
+          "cells": [
+            "16",
+            "13",
+            "5",
+            "11",
+            "2026-11-10T00:00:00",
+            null
+          ]
+        }
+      ],
+      "rowCount": 16,
+      "rowLimitHit": false
+    },
+    {
+      "id": "where",
+      "clause": "WHERE",
+      "sqlRange": {
+        "start": 60,
+        "end": 85
+      },
+      "explanation": {
+        "key": "step.where",
+        "params": {
+          "condition": "entfernt_am IS NULL",
+          "kept": 12,
+          "removed": 4
+        }
+      },
+      "columns": [
+        {
+          "label": "ZUWEISUNG_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUWEISUNG_ID"
+        },
+        {
+          "label": "ESL_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ESL_ID"
+        },
+        {
+          "label": "PRODUKT_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "PRODUKT_ID"
+        },
+        {
+          "label": "POSITION_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "POSITION_ID"
+        },
+        {
+          "label": "ZUGEWIESEN_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUGEWIESEN_AM"
+        },
+        {
+          "label": "ENTFERNT_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ENTFERNT_AM"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "r1",
+          "entities": [
+            "ESL_ZUWEISUNG#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "1",
+            "1",
+            "1",
+            "2026-09-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r2",
+          "entities": [
+            "ESL_ZUWEISUNG#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2",
+            "2",
+            "2",
+            "2026-09-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r3",
+          "entities": [
+            "ESL_ZUWEISUNG#3"
+          ],
+          "status": "removed",
+          "cells": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "2026-09-03T00:00:00",
+            "2026-10-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r4",
+          "entities": [
+            "ESL_ZUWEISUNG#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3",
+            "4",
+            "12",
+            "2026-10-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r5",
+          "entities": [
+            "ESL_ZUWEISUNG#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "4",
+            "5",
+            "4",
+            "2026-09-05T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r6",
+          "entities": [
+            "ESL_ZUWEISUNG#6"
+          ],
+          "status": "removed",
+          "cells": [
+            "6",
+            "5",
+            "6",
+            "13",
+            "2026-09-07T00:00:00",
+            "2026-11-02T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r7",
+          "entities": [
+            "ESL_ZUWEISUNG#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "5",
+            "7",
+            "3",
+            "2026-11-02T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r8",
+          "entities": [
+            "ESL_ZUWEISUNG#8"
+          ],
+          "status": "removed",
+          "cells": [
+            "8",
+            "6",
+            "8",
+            "5",
+            "2026-09-10T00:00:00",
+            "2026-10-20T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r9",
+          "entities": [
+            "ESL_ZUWEISUNG#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "7",
+            "9",
+            "6",
+            "2026-09-10T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r10",
+          "entities": [
+            "ESL_ZUWEISUNG#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "8",
+            "10",
+            "7",
+            "2026-09-12T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r11",
+          "entities": [
+            "ESL_ZUWEISUNG#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "9",
+            "11",
+            "8",
+            "2026-09-12T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r12",
+          "entities": [
+            "ESL_ZUWEISUNG#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "10",
+            "12",
+            "5",
+            "2026-10-20T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r13",
+          "entities": [
+            "ESL_ZUWEISUNG#13"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "11",
+            "1",
+            "9",
+            "2026-09-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r14",
+          "entities": [
+            "ESL_ZUWEISUNG#14"
+          ],
+          "status": "kept",
+          "cells": [
+            "14",
+            "12",
+            "2",
+            "10",
+            "2026-09-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "r15",
+          "entities": [
+            "ESL_ZUWEISUNG#15"
+          ],
+          "status": "removed",
+          "cells": [
+            "15",
+            "13",
+            "3",
+            "11",
+            "2026-09-20T00:00:00",
+            "2026-11-10T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r16",
+          "entities": [
+            "ESL_ZUWEISUNG#16"
+          ],
+          "status": "kept",
+          "cells": [
+            "16",
+            "13",
+            "5",
+            "11",
+            "2026-11-10T00:00:00",
+            null
+          ]
+        }
+      ],
+      "rowCount": 16,
+      "rowLimitHit": false,
+      "detail": {
+        "condition": "entfernt_am IS NULL"
+      }
+    },
+    {
+      "id": "select",
+      "clause": "SELECT",
+      "sqlRange": {
+        "start": 0,
+        "end": 40
+      },
+      "explanation": {
+        "key": "step.select",
+        "params": {
+          "columns": "ESL_ID, PRODUKT_ID, ZUGEWIESEN_AM"
+        }
+      },
+      "columns": [
+        {
+          "label": "ESL_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ESL_ID"
+        },
+        {
+          "label": "PRODUKT_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "PRODUKT_ID"
+        },
+        {
+          "label": "ZUGEWIESEN_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUGEWIESEN_AM"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "r1",
+          "entities": [
+            "ESL_ZUWEISUNG#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "1",
+            "2026-09-01T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r2",
+          "entities": [
+            "ESL_ZUWEISUNG#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2",
+            "2026-09-01T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r4",
+          "entities": [
+            "ESL_ZUWEISUNG#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "4",
+            "2026-10-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r5",
+          "entities": [
+            "ESL_ZUWEISUNG#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "5",
+            "2026-09-05T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r7",
+          "entities": [
+            "ESL_ZUWEISUNG#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "7",
+            "2026-11-02T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r9",
+          "entities": [
+            "ESL_ZUWEISUNG#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "9",
+            "2026-09-10T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r10",
+          "entities": [
+            "ESL_ZUWEISUNG#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "10",
+            "2026-09-12T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r11",
+          "entities": [
+            "ESL_ZUWEISUNG#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "11",
+            "2026-09-12T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r12",
+          "entities": [
+            "ESL_ZUWEISUNG#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "12",
+            "2026-10-20T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r13",
+          "entities": [
+            "ESL_ZUWEISUNG#13"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "1",
+            "2026-09-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r14",
+          "entities": [
+            "ESL_ZUWEISUNG#14"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "2",
+            "2026-09-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "r16",
+          "entities": [
+            "ESL_ZUWEISUNG#16"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "5",
+            "2026-11-10T00:00:00"
+          ]
+        }
+      ],
+      "rowCount": 12,
+      "rowLimitHit": false
+    }
+  ],
+  "result": {
+    "columns": [
+      {
+        "label": "ESL_ID",
+        "sourceTable": "ESL_ZUWEISUNG",
+        "sourceColumn": "ESL_ID"
+      },
+      {
+        "label": "PRODUKT_ID",
+        "sourceTable": "ESL_ZUWEISUNG",
+        "sourceColumn": "PRODUKT_ID"
+      },
+      {
+        "label": "ZUGEWIESEN_AM",
+        "sourceTable": "ESL_ZUWEISUNG",
+        "sourceColumn": "ZUGEWIESEN_AM"
+      }
+    ],
+    "rows": [
+      {
+        "rowId": "r1",
+        "cells": [
+          "1",
+          "1",
+          "2026-09-01T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r2",
+        "cells": [
+          "2",
+          "2",
+          "2026-09-01T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r4",
+        "cells": [
+          "3",
+          "4",
+          "2026-10-15T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r5",
+        "cells": [
+          "4",
+          "5",
+          "2026-09-05T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r7",
+        "cells": [
+          "5",
+          "7",
+          "2026-11-02T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r9",
+        "cells": [
+          "7",
+          "9",
+          "2026-09-10T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r10",
+        "cells": [
+          "8",
+          "10",
+          "2026-09-12T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r11",
+        "cells": [
+          "9",
+          "11",
+          "2026-09-12T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r12",
+        "cells": [
+          "10",
+          "12",
+          "2026-10-20T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r13",
+        "cells": [
+          "11",
+          "1",
+          "2026-09-15T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r14",
+        "cells": [
+          "12",
+          "2",
+          "2026-09-15T00:00:00"
+        ]
+      },
+      {
+        "rowId": "r16",
+        "cells": [
+          "13",
+          "5",
+          "2026-11-10T00:00:00"
+        ]
+      }
+    ],
+    "rowCount": 12,
+    "rowLimitHit": false
+  },
+  "error": null
+}

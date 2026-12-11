@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL-Bühne</title>
+  <link rel="preload" href="fonts/nunito-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/stage.css">
+  <script type="module" src="js/ui/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <h1><span data-i18n="app.title"></span> <span class="badge-demo" data-i18n="app.demoBadge"></span></h1>
+      <p class="tagline" data-i18n="app.tagline"></p>
+    </div>
+  </header>
+
+  <main class="app">
+    <div class="col col-left">
+      <section class="panel" aria-labelledby="query-h">
+        <h2 id="query-h" data-i18n="query.heading"></h2>
+        <label class="field-label" for="example-select" data-i18n="query.example"></label>
+        <select id="example-select" class="select"></select>
+
+        <label class="field-label" for="sql-input" data-i18n="query.editorLabel"></label>
+        <div class="editor">
+          <pre class="editor-backdrop" aria-hidden="true"><code id="sql-highlight"></code></pre>
+          <textarea id="sql-input" class="editor-input" spellcheck="false" autocapitalize="off"
+                    autocomplete="off" autocorrect="off" rows="7"></textarea>
+        </div>
+        <button id="run-btn" class="btn btn-primary" type="button" data-i18n="query.run"></button>
+        <p id="query-status" class="status" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="pred-h">
+        <h2 id="pred-h" data-i18n="prediction.heading"></h2>
+        <form id="prediction-form" class="prediction-form" novalidate>
+          <label class="field-label" for="prediction-input" data-i18n="prediction.question"></label>
+          <div class="inline">
+            <input id="prediction-input" class="input" type="number" min="0" step="1" inputmode="numeric"
+                   data-i18n-aria="prediction.inputLabel">
+            <button type="submit" class="btn" data-i18n="prediction.submit"></button>
+          </div>
+        </form>
+        <p id="prediction-status" class="status" role="status" aria-live="polite"></p>
+        <button id="prediction-again" class="btn btn-ghost" type="button" hidden data-i18n="prediction.again"></button>
+      </section>
+    </div>
+
+    <div class="col col-right">
+      <section class="panel panel-stage" aria-labelledby="stage-h">
+        <div class="stage-head">
+          <h2 id="stage-h" data-i18n="stage.heading"></h2>
+          <div id="step-chips" class="chips" role="group" data-i18n-aria="controls.steps"></div>
+        </div>
+        <div class="stage-scroll">
+          <div id="stage" class="stage" role="group" data-i18n-aria="stage.label"></div>
+        </div>
+        <div id="legend" class="legend"></div>
+        <div class="controls" role="group" data-i18n-aria="controls.label">
+          <button id="btn-restart" class="btn btn-icon" type="button" data-i18n-aria="controls.restart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5l-10 7 10 7z"/></svg>
+          </button>
+          <button id="btn-back" class="btn btn-icon" type="button" data-i18n-aria="controls.back">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7"/></svg>
+          </button>
+          <button id="btn-play" class="btn btn-icon btn-primary" type="button" data-i18n-aria="controls.play">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16"/></svg>
+          </button>
+          <button id="btn-forward" class="btn btn-icon" type="button" data-i18n-aria="controls.forward">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7"/></svg>
+          </button>
+          <label class="speed">
+            <span data-i18n="controls.speed"></span>
+            <select id="speed-select" class="select select-small"></select>
+          </label>
+          <span id="step-counter" class="step-counter"></span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="explain-h">
+        <h2 id="explain-h" data-i18n="explain.heading"></h2>
+        <div id="explanation" class="explanation" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="table-h">
+        <h2 id="table-h" data-i18n="table.heading"></h2>
+        <div id="table-wrap" class="table-wrap"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer"><p data-i18n="app.demoNote"></p></footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Dev tool: shows the demo in phone/tablet-sized frames. Serve the repo root, open /tests/browser/viewport.html -->
+<html lang="en"><head><meta charset="utf-8"><title>Viewport preview</title>
+<style>body{margin:0;display:flex;gap:16px;padding:16px;background:#ddd;align-items:flex-start}
+iframe{border:1px solid #888;background:#fff}</style></head>
+<body>
+<iframe id="phone" width="390" height="1400"></iframe>
+<iframe id="tablet" width="820" height="1400"></iframe>
+<script>
+  const hash = location.hash || "#schule/01-where-order-by.json@2";
+  for (const f of document.querySelectorAll("iframe")) f.src = "../../frontend/index.html" + hash;
+</script>
+</body></html>

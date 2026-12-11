@@ -1,0 +1,125 @@
+/* Page frame, panels, form controls, editor, table. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+h1, h2 { line-height: 1.2; margin: 0; }
+h1 { font-size: 1.6rem; font-weight: 900; }
+h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.6rem; }
+code, pre, .mono { font-family: var(--mono); }
+
+.app-header { padding: 1rem 1rem 0.25rem; }
+.app-header-inner { max-width: 1400px; margin: 0 auto; }
+.tagline { margin: 0.2rem 0 0; color: var(--text-2); }
+.badge-demo {
+  display: inline-block; vertical-align: middle;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  background: var(--amber-tint); color: var(--text); border: 1px solid var(--amber);
+  border-radius: 999px; padding: 0.1rem 0.6rem;
+}
+.app-footer { max-width: 1400px; margin: 0 auto; padding: 0 1rem 2rem; color: var(--text-2); font-size: 0.9rem; }
+
+.app {
+  max-width: 1400px; margin: 0 auto; padding: 1rem;
+  display: grid; gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1000px) {
+  .app { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; }
+}
+.col { display: grid; gap: 1rem; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  min-width: 0;
+}
+
+.field-label { display: block; font-weight: 700; margin: 0.6rem 0 0.3rem; }
+.field-label:first-of-type { margin-top: 0; }
+
+.select, .input {
+  font: inherit; color: var(--text);
+  min-height: var(--touch); width: 100%;
+  border: 1px solid var(--border); border-radius: var(--radius-small);
+  background: var(--card); padding: 0.4rem 0.6rem;
+}
+.select-small { width: auto; }
+.input { max-width: 9rem; }
+.inline { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+.btn {
+  font: inherit; font-weight: 800; color: var(--text);
+  min-height: var(--touch); min-width: var(--touch);
+  padding: 0.4rem 1rem; margin-top: 0.75rem;
+  background: var(--card); border: 2px solid var(--border); border-radius: 999px;
+  cursor: pointer;
+}
+.inline .btn { margin-top: 0; }
+.btn:hover { border-color: var(--teal); }
+.btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn-primary:hover { background: var(--teal-text); border-color: var(--teal-text); }
+.btn-ghost { border-style: dashed; }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.status { margin: 0.5rem 0 0; color: var(--text-2); min-height: 1.5em; }
+.status.is-warn { color: var(--red-text); }
+.status.is-ok { color: var(--teal-text); font-weight: 700; }
+
+/* Editor: transparent textarea over a highlighted <pre> (same metrics!) */
+.editor { position: relative; border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--stage); }
+.editor-backdrop, .editor-input {
+  margin: 0; padding: 0.7rem 0.8rem;
+  font-family: var(--mono); font-size: 0.9rem; line-height: 1.55; letter-spacing: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4;
+  border: 0;
+}
+.editor-backdrop { position: absolute; inset: 0; overflow: hidden; color: var(--text); pointer-events: none; }
+.editor-input {
+  position: relative; display: block; width: 100%; min-height: 9rem; resize: none; overflow: hidden;
+  background: transparent; color: transparent; caret-color: var(--text);
+}
+.editor-input::selection { background: rgba(14, 124, 134, 0.25); color: transparent; }
+.editor-input:focus-visible { outline: 3px solid var(--amber); outline-offset: 0; border-radius: var(--radius-small); }
+mark.hl-step { background: var(--amber-tint); color: inherit; border-radius: 3px; box-shadow: 0 0 0 2px var(--amber); }
+mark.hl-error { background: var(--red-tint); color: inherit; border-radius: 3px; text-decoration: underline wavy var(--red); text-underline-offset: 3px; }
+
+/* Explanation */
+.explanation p { margin: 0 0 0.6rem; }
+.explanation code, .table-wrap code {
+  background: var(--teal-tint); color: var(--text); border-radius: 4px; padding: 0 0.25em; font-size: 0.92em;
+}
+.hint {
+  border-left: 4px solid var(--teal); background: var(--teal-tint);
+  padding: 0.5rem 0.75rem; border-radius: 0 var(--radius-small) var(--radius-small) 0; margin: 0.5rem 0 0;
+}
+.hint strong { color: var(--teal-text); }
+.error-box { border-left: 4px solid var(--red); background: var(--red-tint); padding: 0.6rem 0.8rem; border-radius: 0 var(--radius-small) var(--radius-small) 0; }
+.error-box h3 { margin: 0 0 0.3rem; font-size: 1rem; color: var(--red-text); }
+.error-original { margin: 0.5rem 0 0; font-size: 0.9rem; }
+.error-original code { background: #fff; padding: 0.1rem 0.3rem; border-radius: 4px; display: inline-block; }
+
+/* Table */
+.table-wrap { overflow-x: auto; max-height: 26rem; overflow-y: auto; }
+table.result { border-collapse: collapse; width: auto; min-width: 50%; font-size: 0.92rem; }
+table.result caption { text-align: left; color: var(--text-2); padding-bottom: 0.4rem; caption-side: top; }
+table.result th, table.result td { border-bottom: 1px solid var(--border); padding: 0.35rem 0.6rem; text-align: left; white-space: nowrap; }
+table.result th { font-family: var(--mono); font-size: 0.8rem; background: var(--stage); position: sticky; top: 0; }
+table.result td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.result tr.is-removed td { color: var(--text-2); background: #FAF3F1; }
+table.result tr.is-removed td.cell { text-decoration: line-through; text-decoration-color: var(--red); }
+.null { font-family: var(--mono); font-size: 0.8em; font-style: italic; color: var(--text-2); border: 1px dashed var(--text-2); border-radius: 4px; padding: 0 0.3em; }
+.tag-status { font-weight: 800; font-size: 0.85em; }
+.tag-status.is-removed { color: var(--red-text); }
+.tag-status.is-kept { color: var(--teal-text); }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

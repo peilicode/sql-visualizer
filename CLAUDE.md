@@ -42,7 +42,7 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 | DDL | Runs for real after a German confirmation dialog that shows the target schema and object names (Oracle commits DDL implicitly). |
 | Tasks / auto-check | Later milestone. |
 | Devices | Chrome/Edge, Safari (macOS/iPad), phones. |
-| Tooling | No Node before the end of M2 (then Playwright smoke tests). For M1, JSON is validated with `tools/validate_json.py` (project-local `.venv`). **Students never need dev tooling.** |
+| Tooling | No Node before the end of M2 (then Playwright smoke tests). Until then: `tools/validate_json.py` (project-local `.venv`) and browser tests in headless Chrome (`tools/run_browser_tests.sh`). **Students never need dev tooling.** |
 
 ## Figures and mapping
 
@@ -72,4 +72,9 @@ Accessibility: 44 px touch targets, real buttons, `aria-live` explanations, `pre
 ## Dev commands
 
 - Demo locally: `cd frontend && python3 -m http.server 8000`, then open http://localhost:8000
+- Regenerate demo step files from `data/oracle/*.sql`: `python3 tools/gen_demo.py` (never hand-edit `frontend/demo/schule|esl/*.json`)
 - Validate JSON: `.venv/bin/python tools/validate_json.py` (setup: `python3 -m venv .venv && .venv/bin/pip install jsonschema`)
+- Browser tests (core unit tests + UI smoke test, headless Chrome, no Node): `tools/run_browser_tests.sh`
+- Phone/tablet preview: serve the repo root, open `/tests/browser/viewport.html#<example>@<step>`
+- Deep link to a step: `index.html#schule/01-where-order-by.json@2`
+- Run all three checks (generate, validate, browser tests) before every commit.

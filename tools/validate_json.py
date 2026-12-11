@@ -7,7 +7,7 @@ Usage (from repo root):
 
 Without arguments, every *.json under frontend/demo/ is checked:
   - frontend/demo/mappings/*.json  -> schema/mapping.schema.json
-  - frontend/demo/index.json       -> skipped (own format, checked later)
+  - frontend/demo/index.json       -> files exist, dataset and SQL match
   - all other files                -> schema/step.schema.json + consistency checks
 Exit code 0 = all valid, 1 = errors found.
 """
@@ -103,6 +103,27 @@ def consistency_errors(doc):
     return errs
 
 
+def index_errors(index):
+    """demo/index.json: every listed file exists, belongs to its dataset and has the same SQL."""
+    errs = []
+    if index.get("formatVersion") != "1.0":
+        errs.append("index: formatVersion must be 1.0")
+    for ds in index.get("datasets", []):
+        for ex in ds.get("examples", []):
+            f = DEMO / ex["file"]
+            if not f.exists():
+                errs.append(f"index: missing file {ex['file']}")
+                continue
+            doc = load(f)
+            if doc.get("dataset") != ds["id"]:
+                errs.append(f"index: {ex['file']} has dataset {doc.get('dataset')}, listed under {ds['id']}")
+            if doc.get("statement", {}).get("sql") != ex.get("sql"):
+                errs.append(f"index: {ex['file']} sql differs from the step file")
+            if not ex.get("title"):
+                errs.append(f"index: {ex['file']} has no title")
+    return errs
+
+
 def main(argv):
     step_v = Draft202012Validator(load(ROOT / "schema" / "step.schema.json"))
     map_v = Draft202012Validator(load(ROOT / "schema" / "mapping.schema.json"))
@@ -114,7 +135,11 @@ def main(argv):
     for path in files:
         rel = path.relative_to(ROOT)
         if path.name == "index.json":
-            print(f"SKIP {rel}")
+            errs = index_errors(load(path))
+            print(f"{'FAIL' if errs else 'OK  '} {rel}")
+            for e in errs:
+                print(f"  {e}")
+            failed += bool(errs)
             continue
         try:
             doc = load(path)

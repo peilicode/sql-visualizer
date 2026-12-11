@@ -1,0 +1,115 @@
+// UI smoke tests: load the app in an iframe and click through it like a student.
+import strings from "../../frontend/js/i18n/de-AT.js";
+
+const results = [];
+async function test(name, fn) {
+  try { await fn(); results.push({ name, ok: true }); }
+  catch (e) { results.push({ name, ok: false, msg: e && e.message ? e.message : String(e) }); }
+}
+const ok = (c, m) => { if (!c) throw new Error(m || "assertion failed"); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const frame = document.getElementById("app");
+const errors = [];
+
+async function open(hash) {
+  frame.src = `../../frontend/index.html?t=${Date.now()}#${hash}`;
+  await new Promise((r) => frame.addEventListener("load", r, { once: true }));
+  frame.contentWindow.addEventListener("error", (e) => errors.push(e.message));
+  frame.contentWindow.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+  await waitFor(() => q("#step-counter").textContent || q(".error-box"), "app did not render");
+}
+const q = (sel) => frame.contentDocument.querySelector(sel);
+const qa = (sel) => [...frame.contentDocument.querySelectorAll(sel)];
+async function waitFor(fn, msg, timeout = 8000) {
+  const t0 = performance.now();
+  while (performance.now() - t0 < timeout) { if (fn()) return; await sleep(50); }
+  throw new Error(`timeout: ${msg}`);
+}
+const counter = () => q("#step-counter").textContent;
+
+await test("loads first example, 8 figures, step 1 of 4, texts from locale", async () => {
+  await open("schule/01-where-order-by.json");
+  ok(qa(".fig").length === 8, `figures: ${qa(".fig").length}`);
+  ok(counter() === "Schritt 1 von 4", counter());
+  ok(q("h1").textContent.includes(strings["app.title"]), "title");
+  ok(q("#explanation").textContent.startsWith("FROM holt alle 8 Zeilen"), q("#explanation").textContent);
+  ok(q("mark.hl-step").textContent === "FROM schueler s", "highlight");
+});
+
+await test("prediction: correct guess is revealed at the last step", async () => {
+  q("#prediction-input").value = "5";
+  q("#prediction-form button[type=submit]").click();
+  ok(q("#prediction-input").disabled, "input locked");
+  for (let i = 0; i < 3; i++) q("#btn-forward").click();
+  ok(counter() === "Schritt 4 von 4", counter());
+  ok(q("#prediction-status").textContent.startsWith("Richtig!"), q("#prediction-status").textContent);
+  ok(!q("#prediction-again").hidden, "again button");
+  ok(q("#btn-forward").disabled, "forward disabled at end");
+});
+
+await test("chips jump to a step; WHERE table marks removed rows with text", async () => {
+  qa(".chip")[1].click();
+  ok(counter() === "Schritt 2 von 4", counter());
+  ok(qa(".chip")[1].getAttribute("aria-current") === "step", "aria-current");
+  const removed = qa("tr.is-removed");
+  ok(removed.length === 3, `removed rows: ${removed.length}`);
+  ok(removed[0].textContent.includes(strings["table.statusRemoved"]), "status text, not only colour");
+  ok(qa(".fig.is-removed").length === 3, "3 figures in the pit");
+});
+
+await test("play runs to the end by itself and stops", async () => {
+  q("#btn-restart").click();
+  q("#btn-play").click();
+  ok(q("#btn-play").classList.contains("is-playing"), "playing");
+  await waitFor(() => counter() === "Schritt 4 von 4" && !q("#btn-play").classList.contains("is-playing"), "auto-play end", 15000);
+});
+
+await test("Ausführen: unknown SQL needs backend; demo SQL with other spacing plays that example", async () => {
+  const ta = q("#sql-input");
+  ta.value = "SELECT * FROM klasse";
+  ta.dispatchEvent(new Event("input"));
+  q("#run-btn").click();
+  await waitFor(() => q("#query-status").textContent === strings["query.backendNeeded"], "backendNeeded message");
+  // Same SQL as example 02, but other whitespace and a trailing semicolon
+  ta.value = "SELECT name, note   FROM schueler ORDER BY note DESC, name;";
+  ta.dispatchEvent(new Event("input"));
+  q("#run-btn").click();
+  await waitFor(() => q("#query-status").textContent.includes("Absteigend sortieren"), "matched example 02 message");
+  ok(q("#example-select").value === "schule/02-order-desc-nulls.json", "select switched");
+});
+
+await test("error example: friendly text, ORA text, error highlight, controls disabled", async () => {
+  await open("schule/05-fehler-komma.json");
+  ok(q(".error-box").textContent.includes("ORA-00923"), "ORA text");
+  ok(q("mark.hl-error").textContent === "klasse_id", "error mark");
+  ok(q("#btn-play").disabled && q("#btn-forward").disabled, "controls disabled");
+  ok(qa(".fig").length === 0, "no figures");
+});
+
+await test("15-figure limit with +N chip (21 rows)", async () => {
+  await open("esl/03-aktionspreise.json");
+  ok(qa(".fig").length === 15, `figures: ${qa(".fig").length}`);
+  ok(q(".more-chip").textContent === "+6 weitere", q(".more-chip")?.textContent);
+});
+
+await test("deep link opens a step directly", async () => {
+  await open("schule/04-fetch-first.json@5");
+  ok(counter() === "Schritt 5 von 5", counter());
+  ok(q("mark.hl-step").textContent === "FETCH FIRST 3 ROWS ONLY", "highlight FETCH");
+});
+
+await test("no JavaScript errors", async () => {
+  ok(errors.length === 0, errors.join(" | "));
+});
+
+const failed = results.filter((r) => !r.ok);
+const out = document.getElementById("out");
+for (const r of results) {
+  const line = document.createElement("div");
+  line.className = r.ok ? "pass" : "fail";
+  line.textContent = `${r.ok ? "PASS" : "FAIL"} ${r.name}${r.ok ? "" : " — " + r.msg}`;
+  out.append(line);
+}
+out.append(`\n${results.length} tests, ${failed.length} failed\n`);
+document.title = failed.length ? `ui tests: FAIL (${failed.length})` : `ui tests: PASS (${results.length})`;
+document.body.dataset.result = failed.length ? "fail" : "pass";

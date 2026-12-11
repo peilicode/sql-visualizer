@@ -1,0 +1,961 @@
+{
+  "formatVersion": "1.0",
+  "source": "demo",
+  "dataset": "esl",
+  "statement": {
+    "sql": "SELECT name, beschreibung\nFROM produkt\nWHERE beschreibung IS NULL\nORDER BY name",
+    "kind": "SELECT",
+    "sources": [
+      {
+        "table": "PRODUKT",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "PRODUKT",
+        "owner": null,
+        "columns": [
+          {
+            "name": "PRODUKT_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "PLU",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10
+          },
+          {
+            "name": "EAN",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 13
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 80
+          },
+          {
+            "name": "BESCHREIBUNG",
+            "type": "VARCHAR2",
+            "nullable": true,
+            "length": 200
+          },
+          {
+            "name": "PACKUNGSGROESSE",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 20
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_PRODUKT",
+          "columns": [
+            "PRODUKT_ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_PRODUKT_PLU",
+            "columns": [
+              "PLU"
+            ]
+          },
+          {
+            "name": "UK_PRODUKT_EAN",
+            "columns": [
+              "EAN"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 12
+      }
+    ]
+  },
+  "entities": {
+    "PRODUKT#1": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "1"
+      },
+      "values": {
+        "PRODUKT_ID": "1",
+        "PLU": "P1001",
+        "EAN": "9000000010011",
+        "NAME": "Vollmilch 1 l",
+        "BESCHREIBUNG": "Frischmilch 3,5 % Fett",
+        "PACKUNGSGROESSE": "1 l"
+      }
+    },
+    "PRODUKT#2": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "2"
+      },
+      "values": {
+        "PRODUKT_ID": "2",
+        "PLU": "P1002",
+        "EAN": "9000000010028",
+        "NAME": "Butter 250 g",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "250 g"
+      }
+    },
+    "PRODUKT#3": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "3"
+      },
+      "values": {
+        "PRODUKT_ID": "3",
+        "PLU": "P1003",
+        "EAN": "9000000010035",
+        "NAME": "Toastbrot",
+        "BESCHREIBUNG": "Weizentoast, geschnitten",
+        "PACKUNGSGROESSE": "500 g"
+      }
+    },
+    "PRODUKT#4": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "4"
+      },
+      "values": {
+        "PRODUKT_ID": "4",
+        "PLU": "P1004",
+        "EAN": "9000000010042",
+        "NAME": "Bio-Eier 10 Stk",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "10 Stk"
+      }
+    },
+    "PRODUKT#5": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "5"
+      },
+      "values": {
+        "PRODUKT_ID": "5",
+        "PLU": "P1005",
+        "EAN": "9000000010059",
+        "NAME": "Spaghetti 500 g",
+        "BESCHREIBUNG": "Hartweizennudeln",
+        "PACKUNGSGROESSE": "500 g"
+      }
+    },
+    "PRODUKT#6": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "6"
+      },
+      "values": {
+        "PRODUKT_ID": "6",
+        "PLU": "P1006",
+        "EAN": "9000000010066",
+        "NAME": "Mineralwasser 6x1,5 l",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "9 l"
+      }
+    },
+    "PRODUKT#7": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "7"
+      },
+      "values": {
+        "PRODUKT_ID": "7",
+        "PLU": "P1007",
+        "EAN": "9000000010073",
+        "NAME": "Vollmilchschokolade",
+        "BESCHREIBUNG": "Alpenmilchschokolade",
+        "PACKUNGSGROESSE": "100 g"
+      }
+    },
+    "PRODUKT#8": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "8"
+      },
+      "values": {
+        "PRODUKT_ID": "8",
+        "PLU": "P1008",
+        "EAN": "9000000010080",
+        "NAME": "Äpfel Gala 1 kg",
+        "BESCHREIBUNG": "Österreichische Äpfel",
+        "PACKUNGSGROESSE": "1 kg"
+      }
+    },
+    "PRODUKT#9": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "9"
+      },
+      "values": {
+        "PRODUKT_ID": "9",
+        "PLU": "P1009",
+        "EAN": "9000000010097",
+        "NAME": "Röstkaffee gemahlen",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "500 g"
+      }
+    },
+    "PRODUKT#10": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "10"
+      },
+      "values": {
+        "PRODUKT_ID": "10",
+        "PLU": "P1010",
+        "EAN": "9000000010103",
+        "NAME": "Olivenöl nativ extra",
+        "BESCHREIBUNG": "Kaltgepresst",
+        "PACKUNGSGROESSE": "750 ml"
+      }
+    },
+    "PRODUKT#11": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "11"
+      },
+      "values": {
+        "PRODUKT_ID": "11",
+        "PLU": "P1011",
+        "EAN": "9000000010110",
+        "NAME": "Haferflocken zart",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "500 g"
+      }
+    },
+    "PRODUKT#12": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "12"
+      },
+      "values": {
+        "PRODUKT_ID": "12",
+        "PLU": "P1012",
+        "EAN": "9000000010127",
+        "NAME": "Tomaten passiert",
+        "BESCHREIBUNG": "Passierte Tomaten",
+        "PACKUNGSGROESSE": "400 g"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "from",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 26,
+        "end": 38
+      },
+      "explanation": {
+        "key": "step.from",
+        "params": {
+          "table": "PRODUKT",
+          "rows": 12
+        }
+      },
+      "columns": [
+        {
+          "label": "PRODUKT_ID",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PRODUKT_ID"
+        },
+        {
+          "label": "PLU",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PLU"
+        },
+        {
+          "label": "EAN",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "EAN"
+        },
+        {
+          "label": "NAME",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "NAME"
+        },
+        {
+          "label": "BESCHREIBUNG",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "BESCHREIBUNG"
+        },
+        {
+          "label": "PACKUNGSGROESSE",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PACKUNGSGROESSE"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "r1",
+          "entities": [
+            "PRODUKT#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "P1001",
+            "9000000010011",
+            "Vollmilch 1 l",
+            "Frischmilch 3,5 % Fett",
+            "1 l"
+          ]
+        },
+        {
+          "rowId": "r2",
+          "entities": [
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "P1002",
+            "9000000010028",
+            "Butter 250 g",
+            null,
+            "250 g"
+          ]
+        },
+        {
+          "rowId": "r3",
+          "entities": [
+            "PRODUKT#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "P1003",
+            "9000000010035",
+            "Toastbrot",
+            "Weizentoast, geschnitten",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "r4",
+          "entities": [
+            "PRODUKT#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "P1004",
+            "9000000010042",
+            "Bio-Eier 10 Stk",
+            null,
+            "10 Stk"
+          ]
+        },
+        {
+          "rowId": "r5",
+          "entities": [
+            "PRODUKT#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "P1005",
+            "9000000010059",
+            "Spaghetti 500 g",
+            "Hartweizennudeln",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "r6",
+          "entities": [
+            "PRODUKT#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "P1006",
+            "9000000010066",
+            "Mineralwasser 6x1,5 l",
+            null,
+            "9 l"
+          ]
+        },
+        {
+          "rowId": "r7",
+          "entities": [
+            "PRODUKT#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "P1007",
+            "9000000010073",
+            "Vollmilchschokolade",
+            "Alpenmilchschokolade",
+            "100 g"
+          ]
+        },
+        {
+          "rowId": "r8",
+          "entities": [
+            "PRODUKT#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "P1008",
+            "9000000010080",
+            "Äpfel Gala 1 kg",
+            "Österreichische Äpfel",
+            "1 kg"
+          ]
+        },
+        {
+          "rowId": "r9",
+          "entities": [
+            "PRODUKT#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "P1009",
+            "9000000010097",
+            "Röstkaffee gemahlen",
+            null,
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "r10",
+          "entities": [
+            "PRODUKT#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "P1010",
+            "9000000010103",
+            "Olivenöl nativ extra",
+            "Kaltgepresst",
+            "750 ml"
+          ]
+        },
+        {
+          "rowId": "r11",
+          "entities": [
+            "PRODUKT#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "P1011",
+            "9000000010110",
+            "Haferflocken zart",
+            null,
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "r12",
+          "entities": [
+            "PRODUKT#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "P1012",
+            "9000000010127",
+            "Tomaten passiert",
+            "Passierte Tomaten",
+            "400 g"
+          ]
+        }
+      ],
+      "rowCount": 12,
+      "rowLimitHit": false
+    },
+    {
+      "id": "where",
+      "clause": "WHERE",
+      "sqlRange": {
+        "start": 39,
+        "end": 65
+      },
+      "explanation": {
+        "key": "step.where",
+        "params": {
+          "condition": "beschreibung IS NULL",
+          "kept": 5,
+          "removed": 7
+        }
+      },
+      "columns": [
+        {
+          "label": "PRODUKT_ID",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PRODUKT_ID"
+        },
+        {
+          "label": "PLU",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PLU"
+        },
+        {
+          "label": "EAN",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "EAN"
+        },
+        {
+          "label": "NAME",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "NAME"
+        },
+        {
+          "label": "BESCHREIBUNG",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "BESCHREIBUNG"
+        },
+        {
+          "label": "PACKUNGSGROESSE",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PACKUNGSGROESSE"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "r1",
+          "entities": [
+            "PRODUKT#1"
+          ],
+          "status": "removed",
+          "cells": [
+            "1",
+            "P1001",
+            "9000000010011",
+            "Vollmilch 1 l",
+            "Frischmilch 3,5 % Fett",
+            "1 l"
+          ]
+        },
+        {
+          "rowId": "r2",
+          "entities": [
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "P1002",
+            "9000000010028",
+            "Butter 250 g",
+            null,
+            "250 g"
+          ]
+        },
+        {
+          "rowId": "r3",
+          "entities": [
+            "PRODUKT#3"
+          ],
+          "status": "removed",
+          "cells": [
+            "3",
+            "P1003",
+            "9000000010035",
+            "Toastbrot",
+            "Weizentoast, geschnitten",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "r4",
+          "entities": [
+            "PRODUKT#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "P1004",
+            "9000000010042",
+            "Bio-Eier 10 Stk",
+            null,
+            "10 Stk"
+          ]
+        },
+        {
+          "rowId": "r5",
+          "entities": [
+            "PRODUKT#5"
+          ],
+          "status": "removed",
+          "cells": [
+            "5",
+            "P1005",
+            "9000000010059",
+            "Spaghetti 500 g",
+            "Hartweizennudeln",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "r6",
+          "entities": [
+            "PRODUKT#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "P1006",
+            "9000000010066",
+            "Mineralwasser 6x1,5 l",
+            null,
+            "9 l"
+          ]
+        },
+        {
+          "rowId": "r7",
+          "entities": [
+            "PRODUKT#7"
+          ],
+          "status": "removed",
+          "cells": [
+            "7",
+            "P1007",
+            "9000000010073",
+            "Vollmilchschokolade",
+            "Alpenmilchschokolade",
+            "100 g"
+          ]
+        },
+        {
+          "rowId": "r8",
+          "entities": [
+            "PRODUKT#8"
+          ],
+          "status": "removed",
+          "cells": [
+            "8",
+            "P1008",
+            "9000000010080",
+            "Äpfel Gala 1 kg",
+            "Österreichische Äpfel",
+            "1 kg"
+          ]
+        },
+        {
+          "rowId": "r9",
+          "entities": [
+            "PRODUKT#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "P1009",
+            "9000000010097",
+            "Röstkaffee gemahlen",
+            null,
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "r10",
+          "entities": [
+            "PRODUKT#10"
+          ],
+          "status": "removed",
+          "cells": [
+            "10",
+            "P1010",
+            "9000000010103",
+            "Olivenöl nativ extra",
+            "Kaltgepresst",
+            "750 ml"
+          ]
+        },
+        {
+          "rowId": "r11",
+          "entities": [
+            "PRODUKT#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "P1011",
+            "9000000010110",
+            "Haferflocken zart",
+            null,
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "r12",
+          "entities": [
+            "PRODUKT#12"
+          ],
+          "status": "removed",
+          "cells": [
+            "12",
+            "P1012",
+            "9000000010127",
+            "Tomaten passiert",
+            "Passierte Tomaten",
+            "400 g"
+          ]
+        }
+      ],
+      "rowCount": 12,
+      "rowLimitHit": false,
+      "detail": {
+        "condition": "beschreibung IS NULL"
+      },
+      "hints": [
+        {
+          "key": "hint.where.isNull"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "clause": "SELECT",
+      "sqlRange": {
+        "start": 0,
+        "end": 25
+      },
+      "explanation": {
+        "key": "step.select",
+        "params": {
+          "columns": "NAME, BESCHREIBUNG"
+        }
+      },
+      "columns": [
+        {
+          "label": "NAME",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "NAME"
+        },
+        {
+          "label": "BESCHREIBUNG",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "BESCHREIBUNG"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "r2",
+          "entities": [
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "Butter 250 g",
+            null
+          ]
+        },
+        {
+          "rowId": "r4",
+          "entities": [
+            "PRODUKT#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "Bio-Eier 10 Stk",
+            null
+          ]
+        },
+        {
+          "rowId": "r6",
+          "entities": [
+            "PRODUKT#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "Mineralwasser 6x1,5 l",
+            null
+          ]
+        },
+        {
+          "rowId": "r9",
+          "entities": [
+            "PRODUKT#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "Röstkaffee gemahlen",
+            null
+          ]
+        },
+        {
+          "rowId": "r11",
+          "entities": [
+            "PRODUKT#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "Haferflocken zart",
+            null
+          ]
+        }
+      ],
+      "rowCount": 5,
+      "rowLimitHit": false
+    },
+    {
+      "id": "orderBy",
+      "clause": "ORDER_BY",
+      "sqlRange": {
+        "start": 66,
+        "end": 79
+      },
+      "explanation": {
+        "key": "step.orderBy",
+        "params": {
+          "keys": "name"
+        }
+      },
+      "columns": [
+        {
+          "label": "NAME",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "NAME"
+        },
+        {
+          "label": "BESCHREIBUNG",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "BESCHREIBUNG"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "r4",
+          "entities": [
+            "PRODUKT#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "Bio-Eier 10 Stk",
+            null
+          ]
+        },
+        {
+          "rowId": "r2",
+          "entities": [
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "Butter 250 g",
+            null
+          ]
+        },
+        {
+          "rowId": "r11",
+          "entities": [
+            "PRODUKT#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "Haferflocken zart",
+            null
+          ]
+        },
+        {
+          "rowId": "r6",
+          "entities": [
+            "PRODUKT#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "Mineralwasser 6x1,5 l",
+            null
+          ]
+        },
+        {
+          "rowId": "r9",
+          "entities": [
+            "PRODUKT#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "Röstkaffee gemahlen",
+            null
+          ]
+        }
+      ],
+      "rowCount": 5,
+      "rowLimitHit": false,
+      "detail": {
+        "sortKeys": [
+          {
+            "label": "name",
+            "direction": "ASC",
+            "nulls": "LAST"
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "columns": [
+      {
+        "label": "NAME",
+        "sourceTable": "PRODUKT",
+        "sourceColumn": "NAME"
+      },
+      {
+        "label": "BESCHREIBUNG",
+        "sourceTable": "PRODUKT",
+        "sourceColumn": "BESCHREIBUNG"
+      }
+    ],
+    "rows": [
+      {
+        "rowId": "r4",
+        "cells": [
+          "Bio-Eier 10 Stk",
+          null
+        ]
+      },
+      {
+        "rowId": "r2",
+        "cells": [
+          "Butter 250 g",
+          null
+        ]
+      },
+      {
+        "rowId": "r11",
+        "cells": [
+          "Haferflocken zart",
+          null
+        ]
+      },
+      {
+        "rowId": "r6",
+        "cells": [
+          "Mineralwasser 6x1,5 l",
+          null
+        ]
+      },
+      {
+        "rowId": "r9",
+        "cells": [
+          "Röstkaffee gemahlen",
+          null
+        ]
+      }
+    ],
+    "rowCount": 5,
+    "rowLimitHit": false
+  },
+  "error": null
+}

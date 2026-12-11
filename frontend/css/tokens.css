@@ -1,0 +1,58 @@
+/* Design tokens (from the mockup). Text shades checked for >= 4.5:1 contrast. */
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito-latin-wght.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  --page: #F6F3EC;
+  --stage: #FBF9F4;
+  --card: #FFFFFF;
+  --border: #E3DDD0;
+  --text: #1B2430;
+  --text-2: #5B6573;
+  --teal: #0E7C86;
+  --amber: #F4B740;
+  --red: #C2412D;
+  --teal-tint: #D9EEF0;
+  --amber-tint: #FCEBC6;
+  --red-tint: #F7DDD7;
+  /* text-only shades (teal/red fail 4.5:1 as text on page/tints) */
+  --teal-text: #0B6A73;
+  --red-text: #A8361F;
+
+  /* figure body colours: 6 slots + other + NULL */
+  --fig-c0: #0E7C86;
+  --fig-c1: #F4B740;
+  --fig-c2: #E07A5F;
+  --fig-c3: #7B6CD9;
+  --fig-c4: #5E9E4A;
+  --fig-c5: #3D7EC9;
+  --fig-other: #B8B2A6;
+  --fig-none: #9FB8BB;
+  --fig-head: #FFF6E6;
+  --outline: #1B2430;
+
+  --font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius: 14px;
+  --radius-small: 8px;
+  --touch: 44px;
+  --move-ms: 900ms;
+  --fade-ms: 700ms;
+}
+
+/* No programming ligatures: students must see "<=" and "!=" exactly as typed. */
+code, pre, textarea, .mono, .prop-label, .chip, table.result th, .legend-value {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}

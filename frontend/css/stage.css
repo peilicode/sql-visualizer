@@ -1,0 +1,122 @@
+/* Stage, props, figures, controls. Figures move only via transform/opacity transitions. */
+.panel-stage { padding-bottom: 0.75rem; }
+.stage-head { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.stage-head h2 { margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+  font: inherit; font-family: var(--mono); font-size: 0.8rem; font-weight: 700; color: var(--text);
+  min-height: var(--touch); min-width: var(--touch); padding: 0 0.8rem;
+  border: 2px solid var(--border); border-radius: 999px; background: var(--card); cursor: pointer;
+}
+.chip.is-done { border-color: var(--teal); color: var(--teal-text); }
+.chip[aria-current="step"] { background: var(--amber-tint); border-color: var(--amber); color: var(--text); }
+
+.stage-scroll {
+  overflow-x: auto; overflow-y: hidden;
+  background: var(--stage); border: 1px solid var(--border); border-radius: var(--radius);
+  -webkit-overflow-scrolling: touch;
+}
+.stage { position: relative; margin: 0 auto; }
+
+/* Props */
+.prop { position: absolute; border-radius: 12px; transition: opacity var(--fade-ms) ease, box-shadow var(--fade-ms) ease; }
+.prop-label {
+  position: absolute; left: 10px; top: 4px;
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 20px);
+}
+.prop.is-active .prop-label { color: var(--text); }
+.prop.is-upcoming { opacity: 0.45; }
+.prop.is-active { box-shadow: 0 0 0 3px var(--amber); }
+
+.prop-shelf { background: var(--teal-tint); }
+.prop-shelf::after { /* wooden plank under each figure row is suggested by a bottom board */
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 8px;
+  background: #C9A46A; border-radius: 4px; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+}
+.prop-sieve {
+  border: 3px dashed var(--teal);
+  background:
+    radial-gradient(circle, var(--stage) 3px, transparent 3.5px) 0 0 / 16px 16px,
+    var(--teal-tint);
+}
+.prop-sieve .prop-label { background: var(--card); padding: 0 6px; border-radius: 6px; top: 50%; transform: translateY(-50%); }
+.prop-result { background: var(--card); border: 2px solid var(--border); }
+.prop-pit { background: repeating-linear-gradient(-45deg, #F1ECE2 0 10px, #ECE6DA 10px 20px); }
+.prop-arrow { display: flex; align-items: center; gap: 8px; }
+.prop-arrow svg { flex: 1; height: 16px; stroke: var(--teal); stroke-width: 3; fill: none; }
+.prop-arrow .arrow-text { font-weight: 800; font-size: 0.85rem; color: var(--teal-text); white-space: nowrap; }
+.prop-cut { border-left: 3px dashed var(--red); border-radius: 0; }
+.prop-cut .prop-label { top: -2px; left: 6px; color: var(--red-text); background: var(--card); padding: 0 4px; border-radius: 4px; max-width: none; }
+.prop-cut.is-upcoming { opacity: 0; }
+
+/* Figures */
+.fig {
+  position: absolute; left: 0; top: 0;
+  width: 72px; height: 100px;
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: 0 0;
+  transition: transform var(--move-ms) cubic-bezier(.4,.1,.25,1), opacity var(--fade-ms) ease, filter var(--fade-ms) ease;
+  will-change: transform;
+}
+.fig-body { width: 52px; height: 60px; overflow: visible; }
+.fig-body .torso { fill: var(--body, var(--fig-none)); stroke: var(--outline); stroke-width: 2.5; }
+.fig-body .head { fill: var(--fig-head); stroke: var(--outline); stroke-width: 2.5; }
+.fig-body .face { fill: none; stroke: var(--outline); stroke-width: 2; stroke-linecap: round; }
+.fig-body .eye { fill: var(--outline); }
+.fig.is-nullcolor .torso { fill: var(--card); stroke-dasharray: 4 3; }
+
+.fig-tag {
+  margin-top: 2px; max-width: 72px;
+  font-size: 0.72rem; font-weight: 800; line-height: 1.2;
+  background: var(--card); border: 1.5px solid var(--outline); border-radius: 6px;
+  padding: 1px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fig-badge {
+  position: absolute; top: -4px; right: -2px; min-width: 24px; height: 24px; padding: 0 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 900; font-variant-numeric: tabular-nums;
+  background: var(--amber); color: var(--text); border: 1.5px solid var(--outline); border-radius: 999px;
+  transition: transform var(--fade-ms) ease;
+}
+.fig-badge.is-null { background: var(--card); border-style: dashed; font-family: var(--mono); font-style: italic; font-size: 0.6rem; }
+.fig-badge[hidden] { display: none; }
+.fig.is-removed { opacity: 0.5; filter: grayscale(1); }
+.fig.is-removed .fig-badge { display: none; }
+
+.more-chip {
+  position: absolute; left: 0; top: 0;
+  font-weight: 900; font-size: 0.85rem; color: var(--text);
+  background: var(--card); border: 2px dashed var(--text-2); border-radius: 999px; padding: 0.3rem 0.7rem;
+  white-space: nowrap; transition: transform var(--move-ms) ease;
+}
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: center; font-size: 0.85rem; color: var(--text-2); margin: 0.5rem 0.25rem 0; }
+.legend:empty { display: none; }
+.legend-item { display: inline-flex; gap: 0.35rem; align-items: center; color: var(--text); }
+.legend-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--outline); background: var(--body); }
+.legend-dot.is-null { background: var(--card); border-style: dashed; }
+.legend-value { font-family: var(--mono); font-size: 0.8rem; }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
+.controls .btn { margin-top: 0; }
+.btn-icon { padding: 0; width: var(--touch); display: inline-flex; align-items: center; justify-content: center; }
+.btn-icon svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.btn-icon .icon-play path { fill: currentColor; }
+#btn-play .icon-pause { display: none; }
+#btn-play.is-playing .icon-pause { display: block; }
+#btn-play.is-playing .icon-play { display: none; }
+.speed { display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 700; margin-left: 0.25rem; }
+.step-counter { color: var(--text-2); margin-left: auto; font-size: 0.9rem; }
+
+.stage-error { padding: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fig, .prop, .more-chip, .fig-badge { transition: none !important; }
+}
+
+/* First frame of an example: place figures without animating from (0,0). */
+.stage.no-anim .fig, .stage.no-anim .more-chip, .stage.no-anim .prop { transition: none !important; }

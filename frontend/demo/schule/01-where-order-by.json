@@ -15,70 +15,35 @@
   "schema": {
     "tables": [
       {
-        "name": "KLASSE",
-        "owner": null,
-        "columns": [
-          {
-            "name": "ID",
-            "type": "NUMBER",
-            "precision": 3,
-            "scale": 0,
-            "nullable": false
-          },
-          {
-            "name": "KLASSE",
-            "type": "VARCHAR2",
-            "length": 10,
-            "nullable": false
-          }
-        ],
-        "primaryKey": {
-          "name": "PK_KLASSE",
-          "columns": [
-            "ID"
-          ]
-        },
-        "uniqueKeys": [
-          {
-            "name": "UK_KLASSE_NAME",
-            "columns": [
-              "KLASSE"
-            ]
-          }
-        ],
-        "foreignKeys": [],
-        "rowCount": 4
-      },
-      {
         "name": "SCHUELER",
         "owner": null,
         "columns": [
           {
             "name": "ID",
             "type": "NUMBER",
+            "nullable": false,
             "precision": 5,
-            "scale": 0,
-            "nullable": false
+            "scale": 0
           },
           {
             "name": "NAME",
             "type": "VARCHAR2",
-            "length": 40,
-            "nullable": false
+            "nullable": false,
+            "length": 40
           },
           {
             "name": "NOTE",
             "type": "NUMBER",
+            "nullable": true,
             "precision": 1,
-            "scale": 0,
-            "nullable": true
+            "scale": 0
           },
           {
             "name": "KLASSE_ID",
             "type": "NUMBER",
+            "nullable": true,
             "precision": 3,
-            "scale": 0,
-            "nullable": true
+            "scale": 0
           }
         ],
         "primaryKey": {
@@ -369,11 +334,6 @@
           "removed": 3
         }
       },
-      "hints": [
-        {
-          "key": "hint.where.nullComparison"
-        }
-      ],
       "columns": [
         {
           "label": "ID",
@@ -512,7 +472,12 @@
       "rowLimitHit": false,
       "detail": {
         "condition": "s.note <= 3"
-      }
+      },
+      "hints": [
+        {
+          "key": "hint.where.nullComparison"
+        }
+      ]
     },
     {
       "id": "select",
@@ -612,11 +577,6 @@
           "keys": "s.name"
         }
       },
-      "hints": [
-        {
-          "key": "hint.orderBy.defaultAsc"
-        }
-      ],
       "columns": [
         {
           "label": "NAME",
@@ -696,7 +656,12 @@
             "nulls": "LAST"
           }
         ]
-      }
+      },
+      "hints": [
+        {
+          "key": "hint.orderBy.defaultAsc"
+        }
+      ]
     }
   ],
   "result": {
