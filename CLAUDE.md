@@ -29,8 +29,8 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 
 | Topic | Decision |
 |---|---|
-| Distribution | Public GitHub repo (MIT, confirm the licence before the first push). Students clone it and run it **locally** against their own Oracle. Hosting it for others may come later. |
-| Demo mode | Permanent feature. Needs no Java and no DB; hosted as a static page (GitHub Pages); prepared queries only. |
+| Distribution | GitHub repo `peilicode/sql-visualizer`, **currently private, no licence** (owner decides both later). Planned: public. Students clone it and run it **locally** against their own Oracle. Hosting it for others may come later. |
+| Demo mode | Permanent feature. Needs no Java and no DB; prepared queries only. Planned hosting: GitHub Pages, which needs the repo to be public (free plan). |
 | Frontend | Vanilla JS ES modules, **no build step**, CSS transitions (position ~0.9 s, opacity ~0.7 s). The same figure stays the same DOM element across steps. |
 | Core logic | Pure, DOM-free modules in `frontend/js/core/` (testable later). DOM code goes in `frontend/js/ui/`. |
 | Backend (M5+) | Java 21 LTS, Spring Boot, Gradle (wrapper). Oracle only for now. |
@@ -57,8 +57,9 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 - The backend serves the frontend (same origin), binds to **127.0.0.1 only**, checks the `Origin` header, requires a random per-session token, and sends no CORS headers.
 - Passwords are never logged, never written to disk, and never included in error messages or JSON.
 - SELECT: exactly one statement, `READ ONLY` transaction, timeout, row limit.
-- No credentials, personal data or school-internal material in the repo (it is public). **Never** copy anything from `../Claude outputs/` (tests, solutions).
-- Before the first push: check the licence with the owner and scan the repo for secrets, personal data and internal data.
+- No credentials, personal data or school-internal material in the repo (it will become public). **Never** copy anything from `../Claude outputs/` (tests, solutions).
+- Before every push, and especially before making the repo public: scan for secrets, personal data and internal data. Ask the owner about the licence before going public.
+- Commit author for this repo: `peilicode` with the GitHub noreply email (set in the local git config only).
 
 ## Design tokens
 
