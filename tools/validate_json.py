@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Validate demo step files and mapping files.
+
+Usage (from repo root):
+    python3 -m venv .venv && .venv/bin/pip install jsonschema   # once
+    .venv/bin/python tools/validate_json.py [files...]
+
+Without arguments, every *.json under frontend/demo/ is checked:
+  - frontend/demo/mappings/*.json  -> schema/mapping.schema.json
+  - frontend/demo/index.json       -> skipped (own format, checked later)
+  - all other files                -> schema/step.schema.json + consistency checks
+Exit code 0 = all valid, 1 = errors found.
+"""
+import json
+import sys
+from pathlib import Path
+
+try:
+    from jsonschema import Draft202012Validator
+except ImportError:
+    sys.exit("jsonschema missing: .venv/bin/pip install jsonschema")
+
+ROOT = Path(__file__).resolve().parent.parent
+DEMO = ROOT / "frontend" / "demo"
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def schema_errors(validator, doc):
+    return [
+        f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}"
+        for e in sorted(validator.iter_errors(doc), key=lambda e: list(map(str, e.path)))
+    ]
+
+
+def consistency_errors(doc):
+    """Checks JSON Schema cannot express: cross references and alignment."""
+    errs = []
+    sql_len = len(doc["statement"]["sql"])
+    tables = {t["name"]: t for t in doc["schema"]["tables"]}
+    entities = doc["entities"]
+
+    def check_range(where, r):
+        if r is not None and not (0 <= r["start"] <= r["end"] <= sql_len):
+            errs.append(f"{where}: sqlRange {r} outside statement (length {sql_len})")
+
+    for eid, ent in entities.items():
+        if ent["table"] not in tables:
+            errs.append(f"entities/{eid}: unknown table {ent['table']}")
+            continue
+        if not eid.startswith(ent["table"] + "#"):
+            errs.append(f"entities/{eid}: ID must start with '{ent['table']}#'")
+        table = tables[ent["table"]]
+        colnames = {c["name"] for c in table["columns"]}
+        unknown = set(ent["values"]) - colnames
+        if unknown:
+            errs.append(f"entities/{eid}: unknown columns {sorted(unknown)}")
+        pk = table["primaryKey"]
+        if pk:
+            if set(ent["key"]) != set(pk["columns"]):
+                errs.append(f"entities/{eid}: key columns {sorted(ent['key'])} != PK {pk['columns']}")
+            expected = "|".join(ent["key"][c] or "NULL" for c in pk["columns"])
+            if eid != f"{ent['table']}#{expected}":
+                errs.append(f"entities/{eid}: ID should be {ent['table']}#{expected}")
+        elif not ent.get("rowid"):
+            errs.append(f"entities/{eid}: table without PK needs rowid")
+
+    for i, step in enumerate(doc["steps"]):
+        where = f"steps/{i} ({step['id']})"
+        check_range(where, step["sqlRange"])
+        ncol = len(step["columns"])
+        seen = set()
+        for row in step["rows"]:
+            if row["rowId"] in seen:
+                errs.append(f"{where}: duplicate rowId {row['rowId']}")
+            seen.add(row["rowId"])
+            if len(row["cells"]) != ncol:
+                errs.append(f"{where}/{row['rowId']}: {len(row['cells'])} cells, {ncol} columns")
+            for e in row["entities"]:
+                if e is not None and e not in entities:
+                    errs.append(f"{where}/{row['rowId']}: unknown entity {e}")
+        if not step["rowLimitHit"] and step["rowCount"] != len(step["rows"]):
+            errs.append(f"{where}: rowCount {step['rowCount']} != {len(step['rows'])} rows")
+
+    ids = [s["id"] for s in doc["steps"]]
+    if len(ids) != len(set(ids)):
+        errs.append("steps: duplicate step ids")
+
+    res = doc["result"]
+    if res is not None:
+        for j, row in enumerate(res["rows"]):
+            if len(row["cells"]) != len(res["columns"]):
+                errs.append(f"result/rows/{j}: cell count != column count")
+        if not res["rowLimitHit"] and res["rowCount"] != len(res["rows"]):
+            errs.append(f"result: rowCount {res['rowCount']} != {len(res['rows'])} rows")
+    if (res is None) == (doc["error"] is None):
+        errs.append("exactly one of result / error must be set")
+    if doc["error"]:
+        check_range("error", doc["error"].get("sqlRange"))
+    return errs
+
+
+def main(argv):
+    step_v = Draft202012Validator(load(ROOT / "schema" / "step.schema.json"))
+    map_v = Draft202012Validator(load(ROOT / "schema" / "mapping.schema.json"))
+    for v in (step_v, map_v):
+        Draft202012Validator.check_schema(v.schema)
+
+    files = [Path(a).resolve() for a in argv] or sorted(DEMO.rglob("*.json"))
+    failed = 0
+    for path in files:
+        rel = path.relative_to(ROOT)
+        if path.name == "index.json":
+            print(f"SKIP {rel}")
+            continue
+        try:
+            doc = load(path)
+        except (OSError, json.JSONDecodeError) as e:
+            print(f"FAIL {rel}\n  {e}")
+            failed += 1
+            continue
+        if "mappings" in path.parts:
+            errs = schema_errors(map_v, doc)
+        else:
+            errs = schema_errors(step_v, doc)
+            if not errs:  # cross checks assume a structurally valid file
+                errs = consistency_errors(doc)
+        print(f"{'FAIL' if errs else 'OK  '} {rel}")
+        for e in errs:
+            print(f"  {e}")
+        failed += bool(errs)
+    print(f"\n{len(files)} file(s), {failed} failed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sql-buehne.local/schema/mapping.schema.json",
+  "title": "SQL-Bühne figure mapping file",
+  "description": "Optional, one per data set. Overrides the automatic choice of name tag, body colour and badge column per table. Anything not listed uses the heuristics in core/mapping.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "dataset", "tables"],
+  "properties": {
+    "formatVersion": { "const": "1.0" },
+    "dataset": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+    "tables": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1, "maxLength": 128 },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "displayName": {
+            "description": "Name shown on the shelf/house, e.g. 'Schüler:innen'. Default: table name.",
+            "type": "string", "maxLength": 40
+          },
+          "nameTag": {
+            "description": "Column (or list of columns, joined with a space) shown on the name tag.",
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "minItems": 1, "maxItems": 3, "items": { "type": "string" } }
+            ]
+          },
+          "colorBy": {
+            "description": "Column whose value picks the body colour (max. 6 colours, the rest share 'andere'). null = one neutral colour.",
+            "type": ["string", "null"]
+          },
+          "badge": {
+            "description": "Default badge column when the current step does not decide it. null = no default badge.",
+            "type": ["string", "null"]
+          }
+        }
+      }
+    }
+  }
+}

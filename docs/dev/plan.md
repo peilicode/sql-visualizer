@@ -1,0 +1,93 @@
+# SQL-Bühne – development plan
+
+Status: confirmed 2026-11-25. The decisions are summarised in [../../CLAUDE.md](../../CLAUDE.md).
+
+## 1. Architecture
+
+```
+Browser (vanilla JS, ES modules, no build step)
+ ├─ core/   pure, DOM-free logic: step model, layout, figure mapping, colours, player state
+ └─ ui/     DOM rendering: stage, figures, props, table, controls, prediction
+        │  loads "step JSON" from
+        ├─ demo mode:     static files in frontend/demo/   (GitHub Pages / any static server)
+        └─ backend mode:  POST /api/run on 127.0.0.1       (milestone 5 and later)
+
+Java 21 / Spring Boot / Gradle (milestone 5 and later; serves the same frontend, same origin)
+ └─ parse (JSqlParser) → partial queries on Oracle → read Oracle's catalog → step JSON
+```
+
+Key split: the step JSON contains **facts only**. How a figure looks (name tag, body colour, badge) is
+decided in the frontend (`core/mapping.js`), so demo mode and backend mode behave the same. Later,
+the demo JSON can be recorded from the real backend.
+
+## 2. Repo layout
+
+```
+frontend/            static site root (deployed to Pages as-is)
+  index.html
+  css/               tokens, layout, stage, figure, props
+  fonts/             Nunito + JetBrains Mono (OFL), self-hosted
+  js/core/           step-model, layout, mapping, colors, player, sql-range, constants
+  js/ui/             app, stage-view, figure-view, props-view, table-view, controls-view, prediction-view, editor-view
+  js/i18n/de-AT.js   all UI text
+  demo/              index.json, schule/*.json, esl/*.json, mappings/*.json
+schema/              step.schema.json, mapping.schema.json (JSON Schema 2020-12)
+data/oracle/         schule_setup.sql, esl_setup.sql
+tools/               validate_json.py
+docs/                German docs for students/teachers; docs/dev/ = English developer notes
+backend/             milestone 5 and later
+```
+
+Editor: a plain `<textarea>`. During playback, a highlighted read-only copy of the query marks the current clause. No code editor library.
+
+## 3. Step JSON
+
+The format is defined in [../../schema/step.schema.json](../../schema/step.schema.json), with an example in
+`frontend/demo/schule/`. Principles:
+
+- Explanations are locale keys plus parameters, never finished text.
+- Values are strings; SQL NULL is JSON `null`. Types come from the column metadata.
+- Entity IDs are `TABLE#keyvalue`; a composite key gives `TABLE#v1|v2`; without a PK the backend uses ROWID.
+- A row has a list of entities: one in milestone 1, several in JOIN rows, and `null` for a missing partner.
+- Each row has a status per step.
+
+## 4. Safety plan
+
+| Area | Measure | From |
+|---|---|---|
+| Network | Bind to 127.0.0.1, same origin, check `Origin`, per-session token, no CORS | M5 |
+| Credentials | Memory only; never logged, persisted or put in errors/JSON; "Trennen" clears them | M5 |
+| SELECT | One statement (parsed), READ ONLY transaction, timeout, row limit | M5 |
+| DML | Dry run with rollback by default; the UI warns that triggers/sequences are not undone | M6 |
+| DDL | German confirmation dialog with target schema and object names; warns about the implicit COMMIT | M6 |
+| Repo | `.gitignore` from the start; before the first push: licence check + scan for secrets and personal/internal data | M1 |
+| Privacy | No login, no tracking, no external CDNs | M1 |
+
+## 5. Milestones
+
+**M1: stage, player, SELECT / WHERE / ORDER BY (demo data)**
+1. git init, `.gitignore`, structure, `step.schema.json`, `mapping.schema.json`, one example → **owner approval**
+2. `schule_setup.sql`; `esl_setup.sql` (renamed Krautkopf shop copy)
+3. Demo step JSON: about 4 school queries, about 3 shop queries, 1 error example; validated
+4. Core modules: step model, player state machine, layout, mapping/colours, SQL range
+5. UI: figure SVG; props (shelf, sieve, arrow, FETCH cut line); computed columns; result table; explanation (aria-live); prediction mode; example picker; editor; error view; reduced motion; responsive layout
+6. German docs: step format, mapping file, how to start the demo
+
+Tests: Python JSON validation; manual check in Safari and Chrome (including responsive views). No automated JS tests yet.
+
+**M2: JOINs.** INNER/LEFT/RIGHT/FULL, `(+)`, comma join (cross product + sieve), houses, threads and pairs, NULL placeholders, per-stage limit. At the end: Node (ask first) + Playwright smoke tests (Chromium and WebKit, mobile viewport).
+
+**M3: GROUP BY, HAVING, aggregates, DISTINCT.** Baskets with COUNT/Ø, the gate, a WHERE-vs-HAVING comparison, merging duplicates.
+
+**M4: DDL, ERD, constraints, DML (demo data).** "Tabellen bauen", PK/FK/UK/CHECK, an animated violation with recorded ORA- texts, INSERT/UPDATE/DELETE.
+
+**M5: Java backend for SELECT.** Spring Boot, connection form, safety measures, JSqlParser, partial queries, row identity (PK, then ROWID), catalog reading, friendly errors, notes for unsupported SQL; unit tests + Testcontainers with Oracle Free (Podman).
+
+**M6: Backend for DML/DDL.**
+
+**Later:** tasks with auto-check, the figure limit as a setting, a shared hosted instance, other database systems.
+
+## 6. Design guesses (no mockup screenshots received yet)
+
+Figure proportions and face, the look of each prop, where the controls sit, chip and prediction styling, breakpoints, icons.
+Will be adjusted once screenshots are in `docs/dev/mockup/`.

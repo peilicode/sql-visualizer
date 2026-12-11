@@ -1,0 +1,8 @@
+{
+  "formatVersion": "1.0",
+  "dataset": "esl",
+  "tables": {
+    "ESL": { "displayName": "Preisschilder", "nameTag": "HARDWARE_ID", "colorBy": "STATUS", "badge": "BATTERIE_PROZENT" },
+    "ESL_ZUWEISUNG": { "displayName": "Zuweisungen", "colorBy": "PRODUKT_ID" }
+  }
+}

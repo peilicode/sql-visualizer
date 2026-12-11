@@ -1,0 +1,46 @@
+# --- Credentials & local config (NEVER commit) ---
+.env
+.env.*
+!.env.example
+*.local.*
+*.local
+application-local.*
+config/local/
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+*.wallet
+wallet/
+cwallet.sso
+ewallet.p12
+tnsnames.ora
+sqlnet.ora
+
+# --- Python tooling (tools/) ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- Java / Gradle (backend, milestone 5+) ---
+.gradle/
+build/
+out/
+*.class
+*.log
+
+# --- Node / Playwright (milestone 2+) ---
+node_modules/
+test-results/
+playwright-report/
+
+# --- IDE / OS ---
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Claude Code local settings (personal) ---
+.claude/settings.local.json
