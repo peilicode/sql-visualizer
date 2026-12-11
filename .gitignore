@@ -44,3 +44,10 @@ Thumbs.db
 
 # --- Claude Code local settings (personal) ---
 .claude/settings.local.json
+
+# Playwright (dev only)
+tests/e2e/node_modules/
+tests/e2e/.browsers/
+tests/e2e/.npm-cache/
+tests/e2e/test-results/
+tests/e2e/playwright-report/

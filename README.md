@@ -70,6 +70,10 @@ python3 tools/gen_demo.py
 
 # Automatische Tests (braucht Google Chrome)
 tools/run_browser_tests.sh
+
+# Smoke-Tests in Chromium und WebKit (Safari), Desktop und Handy (braucht Node;
+# beim ersten Mal mit --install, lädt ca. 1 GB Browser nach tests/e2e/.browsers)
+tools/run_e2e.sh
 ```
 
 Alle Namen, Adressen und Personen in den Beispieldaten sind frei erfunden.

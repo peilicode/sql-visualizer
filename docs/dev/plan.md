@@ -150,5 +150,11 @@ Decisions taken during M2 (owner may revisit):
 
 Known gaps / not verified:
 - Copy spawn and walk animation verified by code only (headless Chrome freezes transitions).
-- Finished zones keep their height, so 3-table queries and phones give a very tall stage.
-- No Playwright / WebKit tests yet (needs Node, ask first).
+
+After the M2 review (owner decisions 2026-12-11):
+- Finished zones shrink to a labelled strip (stage gets shorter step by step; props animate top/height).
+- Node 26.15.0 via Homebrew; Playwright 1.66.0 in `tests/e2e/` (own package.json, npm cache and
+  browsers inside that folder, gitignored). 6 smoke tests × 5 projects (Chromium, WebKit desktop,
+  iPhone 15, iPad, Pixel 7): all examples step through without errors, figures really animate,
+  copies walk out of the original, houses/NULL house, reduced motion, no page overflow, 44 px controls.
+- Not verified: Node 26 LTS status; real Safari/iOS devices (WebKit engine only); screen readers.

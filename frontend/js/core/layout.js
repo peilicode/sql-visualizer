@@ -40,6 +40,9 @@ export function computeLayout(model, index, { availableWidth = Infinity } = {}) 
   const colsFor = (n) => (n === 1 ? cols1 : Math.max(1, Math.floor((innerW - 16) / cellW(n))));
   const rowsFor = (count, n) => Math.max(1, Math.ceil(count / colsFor(n)));
   const state = (at) => (at === index ? "active" : at < index ? "done" : "upcoming");
+  // A zone whose step is over shrinks to a labelled strip, so the stage stays short (phones, 3 tables).
+  const stripH = G.labelH + 8;
+  const isFinished = (at) => at < index;
 
   const props = [];
   const zoneTop = {};      // zone -> y of the first figure row
@@ -47,7 +50,7 @@ export function computeLayout(model, index, { availableWidth = Infinity } = {}) 
   let y = G.pad;
 
   // --- Shelf (FROM)
-  const shelfH = G.labelH + rowsFor(fromCount, 1) * cellH + 8;
+  const shelfH = isFinished(0) ? stripH : G.labelH + rowsFor(fromCount, 1) * cellH + 8;
   props.push({ key: "shelf", type: "shelf", x: G.pad, y, w: innerW, h: shelfH, state: state(0), stepIndex: 0 });
   zoneTop.shelf = y + G.labelH;
   y += shelfH + G.zoneGap / 2;
@@ -59,7 +62,9 @@ export function computeLayout(model, index, { availableWidth = Infinity } = {}) 
     const zone = `join${k}`;
     const zoneAt = props.length; // the zone background goes before its houses (paint order)
     let h;
-    if (model.houseSteps.has(k)) {
+    if (isFinished(k)) {
+      h = stripH;
+    } else if (model.houseSteps.has(k)) {
       const houses = packHouses(model, k, scenes[k], innerW, n - 1, cellW, cellH);
       houseLayouts[k] = houses;
       h = G.labelH + houses.height + 8;

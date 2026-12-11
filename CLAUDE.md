@@ -42,7 +42,7 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 | DDL | Runs for real after a German confirmation dialog that shows the target schema and object names (Oracle commits DDL implicitly). |
 | Tasks / auto-check | Later milestone. |
 | Devices | Chrome/Edge, Safari (macOS/iPad), phones. |
-| Tooling | No Node before the end of M2 (then Playwright smoke tests). Until then: `tools/validate_json.py` (project-local `.venv`) and browser tests in headless Chrome (`tools/run_browser_tests.sh`). **Students never need dev tooling.** |
+| Tooling | `tools/validate_json.py` (project-local `.venv`), core/UI tests in headless Chrome (`tools/run_browser_tests.sh`), Playwright smoke tests in Chromium + WebKit, desktop and phone (`tools/run_e2e.sh`; Node via Homebrew, approved 2026-12-11; npm cache and browsers stay in `tests/e2e/`). **Students never need dev tooling.** |
 
 ## Figures and mapping
 
@@ -78,4 +78,5 @@ Accessibility: 44 px touch targets, real buttons, `aria-live` explanations, `pre
 - Browser tests (core unit tests + UI smoke test, headless Chrome, no Node): `tools/run_browser_tests.sh`
 - Phone/tablet preview: serve the repo root, open `/tests/browser/viewport.html#<example>@<step>`
 - Deep link to a step: `index.html#schule/01-where-order-by.json@2`
-- Run all three checks (generate, validate, browser tests) before every commit.
+- Playwright smoke tests (Chromium, WebKit/Safari, iPhone, iPad, Android): `tools/run_e2e.sh` (first time: `tools/run_e2e.sh --install`)
+- Run all four checks (generate, validate, browser tests, e2e) before every commit.
