@@ -120,3 +120,36 @@ test("DISTINCT: a duplicate walks onto the first equal row and fades out", async
   await expect.poll(() => ben.evaluate((n) => getComputedStyle(n).opacity), { timeout: 8000 }).toBe("0");
   expect(await position(ben)).toEqual(await position(fig(page, "SCHUELER#1~0")));
 });
+
+test("constraint violation: the new figure bounces off the guard, then the statement is rolled back", async ({ page }) => {
+  await open(page, "schule/27-fehler-pk.json");
+  await page.locator("#btn-forward").click();
+  const offender = page.locator(".fig.is-violation");
+  await expect(offender).toHaveCount(1);
+  await expect(page.locator(".prop-guard")).toBeVisible();
+  const body = offender.locator(".fig-body");
+  await expect.poll(() => body.evaluate((n) => n.getAnimations().length), { timeout: 4000 }).toBeGreaterThan(0);
+  await page.locator("#btn-forward").click();
+  await expect(page.locator(".error-box")).toContainText("ORA-00001");
+  await expect(page.locator(".fig.is-violation:not(.is-hidden)")).toHaveCount(0);
+});
+
+test("schema tab: DDL builds the ERD step by step; SELECT can switch to it", async ({ page }) => {
+  const errors = await open(page, "schule/34-create-table-fk.json");
+  await expect(page.locator("#tab-stage")).toBeHidden();
+  await expect(page.locator('.erd-box[data-table="PRUEFUNG"]')).toBeVisible();
+  await expect(page.locator("path.erd-line")).toHaveCount(1);
+  for (let i = 0; i < 3; i++) await page.locator("#btn-forward").click();
+  await expect(page.locator("path.erd-line")).toHaveCount(3);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.locator("#example-select").selectOption("schule/06-inner-join.json");
+  await expect(page.locator("#tab-stage")).toBeVisible();
+  await page.locator("#tab-schema").click();
+  await expect(page.locator("#tab-schema")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".erd-box.is-used")).toHaveCount(2);
+  await page.locator("#tab-stage").click();
+  await expect(page.locator(".fig").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

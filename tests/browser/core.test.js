@@ -7,6 +7,7 @@ import { resolveLook, nameTagText, columnsMentioned, checkMapping } from "../../
 import { buildModel, figureLook, basketLook } from "../../frontend/js/core/step-model.js";
 import { sceneAt, droppedRightOnly } from "../../frontend/js/core/scene.js";
 import { computeLayout } from "../../frontend/js/core/layout.js";
+import { computeErd, ddlVisibility } from "../../frontend/js/core/erd.js";
 import { initialPlayer, playerReducer } from "../../frontend/js/core/player.js";
 import { FIGURE_LIMIT, GEOMETRY } from "../../frontend/js/core/constants.js";
 import strings from "../../frontend/js/i18n/de-AT.js";
@@ -269,11 +270,109 @@ await test("distinct: duplicates merge into the first equal row with ×n", async
   ok(!figOf(next, "SCHUELER#2~0"), "merged figure gone after DISTINCT");
 });
 
+// ---------------------------------------------------------------- M4: DML and DDL
+await test("insert: new figure in the action zone, back off the stage after ROLLBACK", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/24-insert.json"), mappings.schule || null);
+  const actK = m.steps.findIndex((s) => s.clause === "INSERT");
+  const L = computeLayout(m, actK, { availableWidth: 820 });
+  const fresh = L.figures.filter((f) => f.status === "inserted");
+  eq(fresh.length, 1);
+  eq(fresh[0].zone, "action");
+  ok(m.doc.entities[fresh[0].entityId].isNew, "entity is new");
+  ok(figureLook(m, fresh[0].entityId, fresh[0].row, actK, 0).tag, "look built");
+  const last = m.steps.length - 1;
+  eq(m.steps[last].clause, "ROLLBACK");
+  ok(!computeLayout(m, last, { availableWidth: 820 }).figures.some((f) => f.status === "inserted"), "rolled back");
+});
+await test("update: changed rows carry old → new, WHERE leaves others on the shelf", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/25-update.json"), mappings.schule || null);
+  const actK = m.steps.findIndex((s) => s.clause === "UPDATE");
+  const L = computeLayout(m, actK, { availableWidth: 820 });
+  const changed = L.figures.filter((f) => f.status === "updated");
+  eq(changed.length, m.doc.dml.rowsAffected);
+  ok(changed.every((f) => f.zone === "action" && f.row.changes.length > 0), "changes listed");
+  ok(L.figures.some((f) => f.zone === "shelf"), "unaffected rows stay on the shelf");
+});
+await test("violation: guard next to the offender, statement rollback restores the table", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/27-fehler-pk.json"), mappings.schule || null);
+  eq(m.doc.error.code, "ORA-00001");
+  const L = computeLayout(m, 1, { availableWidth: 820 });
+  const guard = L.props.find((p) => p.type === "guard");
+  ok(guard && guard.data.kind === "PK", "PK guard");
+  eq(m.steps[2].detail.transaction.kind, "STATEMENT_ROLLBACK");
+});
+await test("delete: deleted rows go to the pit", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/26-delete.json"), mappings.schule || null);
+  const actK = m.steps.findIndex((s) => s.clause === "DELETE");
+  const L = computeLayout(m, actK, { availableWidth: 820 });
+  ok(L.figures.some((f) => f.zone === "pit" && f.status === "deleted"), "pit holds the deleted row");
+  ok(L.props.find((p) => p.type === "pit").data.deleted, "pit labelled deleted");
+});
+await test("ddl: objects appear step by step; FK lines only once the constraint exists", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/34-create-table-fk.json"), mappings.schule || null);
+  const vis0 = ddlVisibility(m, 0);
+  ok(vis0("PRUEFUNG", null, "table"), "table exists at step 0");
+  ok(!vis0("PRUEFUNG", "FK_PRUEFUNG_SCHUELER"), "FK not yet");
+  ok(ddlVisibility(m, 2)("PRUEFUNG", "FK_PRUEFUNG_SCHUELER"), "FK at step 2");
+  ok(ddlVisibility(m, -1)("SCHUELER", null, "table") && !ddlVisibility(m, -1)("PRUEFUNG", null, "table"), "before: old tables only");
+  const e0 = computeErd(m, 0, { availableWidth: 900 });
+  eq(e0.lines.filter((l) => l.key.startsWith("PRUEFUNG")).length, 0);
+  ok(e0.boxes.find((b) => b.table === "PRUEFUNG").isNew, "new table flagged");
+  const e3 = computeErd(m, 3, { availableWidth: 900 });
+  eq(e3.lines.filter((l) => l.key.startsWith("PRUEFUNG")).length, 2);
+  const names = e3.boxes.map((b) => b.table);
+  ok(names.indexOf("SCHUELER") < names.indexOf("PRUEFUNG") && names.indexOf("FACH") < names.indexOf("PRUEFUNG"), "parents first");
+  const sid = e3.boxes.find((b) => b.table === "PRUEFUNG").columns.find((c) => c.name === "SCHUELER_ID");
+  eq(sid.flags.fk, ["SCHUELER"]);
+});
+await test("create index: card box with sorted values", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/36-create-index.json"), mappings.schule || null);
+  const erd = computeErd(m, 0, { availableWidth: 900 });
+  eq(erd.indexes.length, 1);
+  const vals = erd.indexes[0].cards.map((c) => c.text);
+  eq(vals, [...vals].sort());
+  ok(erd.indexes[0].isNew, "index new at its step");
+  eq(computeErd(m, -1, { availableWidth: 900 }).indexes.length, 0);
+});
+
 for (const ds of index.datasets) for (const ex of ds.examples) {
   await test(`layout: ${ex.file} – all steps, no overlap, inside stage`, async () => {
     const doc = await fetchJson(DEMO + ex.file);
     const m = buildModel(doc, mappings[doc.dataset] || null);
-    if (doc.error) { eq(doc.steps.length, 0); return; }
+    if (doc.error && !doc.dml) { eq(doc.steps.length, 0); return; }
+    if (doc.statement.kind === "DDL") {
+      for (let k = 0; k < doc.steps.length; k++) {
+        eq(computeLayout(m, k, { availableWidth: 820 }).figures.length, 0, "DDL: no figures");
+        const erd = computeErd(m, k, { availableWidth: 820 });
+        ok(erd.boxes.length > 0, `step ${k}: ERD has tables`);
+        for (const b of erd.boxes) ok(b.x >= 0 && b.x + b.w <= erd.width && b.y + b.h <= erd.height, `step ${k}: box inside`);
+      }
+      return;
+    }
+    if (m.dml) {
+      for (const width of [340, 820, 1200]) {
+        for (let k = 0; k < doc.steps.length; k++) {
+          const L = computeLayout(m, k, { availableWidth: width });
+          const spots = new Set();
+          for (const f of L.figures) {
+            const key = `${Math.round(f.x)}:${Math.round(f.y)}`;
+            ok(!spots.has(key), `step ${k} width ${width}: two figures at ${key}`);
+            spots.add(key);
+            ok(f.x >= 0 && f.x + GEOMETRY.figW * f.scale <= L.width + 1, `step ${k} width ${width}: x out of stage`);
+            ok(f.y >= 0 && f.y + GEOMETRY.figH * f.scale <= L.height + 1, `step ${k} width ${width}: y out of stage`);
+            eq(f.status, f.row.status, "figure carries its row status");
+          }
+          eq(L.figures.length, doc.steps[k].rows.filter((r) => m.dml.visible.has(r.rowId)).length, `step ${k}: every visible row placed`);
+          const chip = L.chips[0];
+          eq((chip ? chip.count : 0), doc.steps[0].rows.length - doc.steps[0].rows.filter((r) => m.dml.visible.has(r.rowId)).length,
+            `step ${k}: chip counts the rows not drawn`);
+          for (const g of L.props.filter((p) => p.type === "guard")) {
+            ok(!L.figures.some((f) => Math.round(f.x) === Math.round(g.x) && Math.round(f.y) === Math.round(g.y)), "guard has its own slot");
+          }
+        }
+      }
+      return;
+    }
     for (const width of [340, 820, 1200]) {
       for (let k = 0; k < doc.steps.length; k++) {
         const sc = sceneAt(m, k);

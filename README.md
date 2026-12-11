@@ -27,10 +27,15 @@ Mehr Details: [docs/demo-starten.md](docs/demo-starten.md)
 - **GROUP BY, HAVING, DISTINCT:** Figuren gehen in Körbe (COUNT, AVG, MIN, MAX pro Korb), Körbe gehen durchs
   HAVING-Tor, Duplikate verschmelzen bei DISTINCT; dazu typische Stolperfallen (NULL-Gruppe, COUNT(*) vs.
   COUNT(spalte), WHERE vs. HAVING, ORA-00979)
+- **INSERT, UPDATE, DELETE als Probelauf:** neue Figur („neu“), „alt → neu“, gelöschte Zeilen in der Grube,
+  am Ende ROLLBACK. Regelverletzungen (PK, UNIQUE, FK, CHECK, NOT NULL) prallen am Wächter ab – Oracle
+  nimmt die ganze Anweisung zurück
+- **Schema-Ansicht (ERD):** Tabellen mit PK/FK/UK/CHECK/NOT NULL und Fremdschlüssel-Linien; CREATE TABLE,
+  ALTER TABLE und CREATE INDEX (als sortiertes Register) bauen es Schritt für Schritt auf
 - Abspielen, Pause, Schritt vor/zurück, von vorne, Tempo – oder direkt auf einen Schritt (FROM, WHERE, …) springen
 - Die gerade arbeitende Stelle im SQL ist markiert
 - **Zwischenergebnis** als Tabelle und **„Was passiert hier?“** mit Oracle-Tipps
-- **Vorhersage:** Tipp abgeben, wie viele Zeilen herauskommen – am Ende wird aufgelöst
+- **Vorhersage:** Tipp abgeben, wie viele Zeilen herauskommen (bei DML: wie viele betroffen sind) – am Ende wird aufgelöst
 - Fehlerbeispiel mit verständlicher Erklärung **und** der Originalmeldung (`ORA-…`)
 - Links auf einen bestimmten Schritt, z. B. `#schule/01-where-order-by.json@2`
 

@@ -1,0 +1,273 @@
+{
+  "formatVersion": "1.3",
+  "source": "demo",
+  "dataset": "schule",
+  "statement": {
+    "sql": "CREATE TABLE fach (\n  id   NUMBER(3)    CONSTRAINT pk_fach PRIMARY KEY,\n  name VARCHAR2(40) NOT NULL CONSTRAINT uk_fach_name UNIQUE\n)",
+    "kind": "DDL",
+    "sources": [
+      {
+        "table": "FACH",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "KLASSE",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_KLASSE",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_KLASSE_NAME",
+            "columns": [
+              "KLASSE"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 4
+      },
+      {
+        "name": "SCHUELER",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE_ID",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_SCHUELER",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_SCHUELER_KLASSE",
+            "columns": [
+              "KLASSE_ID"
+            ],
+            "refTable": "KLASSE",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_SCHUELER_NOTE",
+            "condition": "note BETWEEN 1 AND 5"
+          }
+        ],
+        "rowCount": 8
+      },
+      {
+        "name": "FACH",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_FACH",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_FACH_NAME",
+            "columns": [
+              "NAME"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 0
+      }
+    ]
+  },
+  "entities": {},
+  "steps": [
+    {
+      "id": "ddl1",
+      "clause": "DDL",
+      "sqlRange": {
+        "start": 0,
+        "end": 17
+      },
+      "explanation": {
+        "key": "step.ddl.createTable",
+        "params": {
+          "table": "FACH",
+          "columns": 2
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.ddl.oneStatement"
+        }
+      ],
+      "columns": [],
+      "rows": [],
+      "rowCount": 0,
+      "rowLimitHit": false,
+      "detail": {
+        "ddl": {
+          "action": "CREATE_TABLE",
+          "adds": [
+            {
+              "kind": "table",
+              "table": "FACH",
+              "name": null
+            },
+            {
+              "kind": "column",
+              "table": "FACH",
+              "name": "ID"
+            },
+            {
+              "kind": "column",
+              "table": "FACH",
+              "name": "NAME"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ddl2",
+      "clause": "DDL",
+      "sqlRange": {
+        "start": 40,
+        "end": 70
+      },
+      "explanation": {
+        "key": "step.ddl.primaryKey",
+        "params": {
+          "constraint": "PK_FACH",
+          "columns": "ID"
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.ddl.pkMeans"
+        }
+      ],
+      "columns": [],
+      "rows": [],
+      "rowCount": 0,
+      "rowLimitHit": false,
+      "detail": {
+        "ddl": {
+          "action": "CREATE_TABLE",
+          "adds": [
+            {
+              "kind": "constraint",
+              "table": "FACH",
+              "name": "PK_FACH"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ddl3",
+      "clause": "DDL",
+      "sqlRange": {
+        "start": 92,
+        "end": 131
+      },
+      "explanation": {
+        "key": "step.ddl.unique",
+        "params": {
+          "constraint": "UK_FACH_NAME",
+          "columns": "NAME"
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.ddl.uniqueNull"
+        }
+      ],
+      "columns": [],
+      "rows": [],
+      "rowCount": 0,
+      "rowLimitHit": false,
+      "detail": {
+        "ddl": {
+          "action": "CREATE_TABLE",
+          "adds": [
+            {
+              "kind": "constraint",
+              "table": "FACH",
+              "name": "UK_FACH_NAME"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "result": null,
+  "error": null
+}

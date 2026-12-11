@@ -1,0 +1,678 @@
+{
+  "formatVersion": "1.3",
+  "source": "demo",
+  "dataset": "schule",
+  "statement": {
+    "sql": "INSERT INTO schueler (id, note, klasse_id)\nVALUES (9, 2, 1)",
+    "kind": "INSERT",
+    "sources": [
+      {
+        "table": "SCHUELER",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "SCHUELER",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE_ID",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_SCHUELER",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_SCHUELER_KLASSE",
+            "columns": [
+              "KLASSE_ID"
+            ],
+            "refTable": "KLASSE",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_SCHUELER_NOTE",
+            "condition": "note BETWEEN 1 AND 5"
+          }
+        ],
+        "rowCount": 8
+      }
+    ]
+  },
+  "entities": {
+    "SCHUELER#1": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "1"
+      },
+      "values": {
+        "ID": "1",
+        "NAME": "Lena",
+        "NOTE": "1",
+        "KLASSE_ID": "1"
+      }
+    },
+    "SCHUELER#2": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "2"
+      },
+      "values": {
+        "ID": "2",
+        "NAME": "Ben",
+        "NOTE": "4",
+        "KLASSE_ID": "1"
+      }
+    },
+    "SCHUELER#3": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "3"
+      },
+      "values": {
+        "ID": "3",
+        "NAME": "Clara",
+        "NOTE": "2",
+        "KLASSE_ID": "2"
+      }
+    },
+    "SCHUELER#4": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "4"
+      },
+      "values": {
+        "ID": "4",
+        "NAME": "David",
+        "NOTE": "5",
+        "KLASSE_ID": "2"
+      }
+    },
+    "SCHUELER#5": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "5"
+      },
+      "values": {
+        "ID": "5",
+        "NAME": "Anna",
+        "NOTE": "3",
+        "KLASSE_ID": "3"
+      }
+    },
+    "SCHUELER#6": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "6"
+      },
+      "values": {
+        "ID": "6",
+        "NAME": "Fatima",
+        "NOTE": "2",
+        "KLASSE_ID": "3"
+      }
+    },
+    "SCHUELER#7": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "7"
+      },
+      "values": {
+        "ID": "7",
+        "NAME": "Hannah",
+        "NOTE": "3",
+        "KLASSE_ID": null
+      }
+    },
+    "SCHUELER#8": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "8"
+      },
+      "values": {
+        "ID": "8",
+        "NAME": "Ivo",
+        "NOTE": null,
+        "KLASSE_ID": "1"
+      }
+    },
+    "SCHUELER#new1": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "9"
+      },
+      "values": {
+        "ID": "9",
+        "NAME": null,
+        "NOTE": "2",
+        "KLASSE_ID": "1"
+      },
+      "isNew": true
+    }
+  },
+  "steps": [
+    {
+      "id": "table",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 0,
+        "end": 20
+      },
+      "explanation": {
+        "key": "step.dml.table",
+        "params": {
+          "table": "SCHUELER",
+          "rows": 8,
+          "action": "INSERT"
+        }
+      },
+      "columns": [
+        {
+          "label": "ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "ID"
+        },
+        {
+          "label": "NAME",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NAME"
+        },
+        {
+          "label": "NOTE",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NOTE"
+        },
+        {
+          "label": "KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "SCHUELER#1",
+          "entities": [
+            "SCHUELER#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "Lena",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#2",
+          "entities": [
+            "SCHUELER#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "Ben",
+            "4",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#3",
+          "entities": [
+            "SCHUELER#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "Clara",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#4",
+          "entities": [
+            "SCHUELER#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "David",
+            "5",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#5",
+          "entities": [
+            "SCHUELER#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "Anna",
+            "3",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#6",
+          "entities": [
+            "SCHUELER#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "Fatima",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#7",
+          "entities": [
+            "SCHUELER#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "Hannah",
+            "3",
+            null
+          ]
+        },
+        {
+          "rowId": "SCHUELER#8",
+          "entities": [
+            "SCHUELER#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "Ivo",
+            null,
+            "1"
+          ]
+        }
+      ],
+      "rowCount": 8,
+      "rowLimitHit": false
+    },
+    {
+      "id": "insert",
+      "clause": "INSERT",
+      "sqlRange": {
+        "start": 43,
+        "end": 59
+      },
+      "explanation": {
+        "key": "step.dml.insertViolation",
+        "params": {
+          "table": "SCHUELER",
+          "rows": 1,
+          "constraint": "NOT NULL NAME"
+        }
+      },
+      "columns": [
+        {
+          "label": "ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "ID"
+        },
+        {
+          "label": "NAME",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NAME"
+        },
+        {
+          "label": "NOTE",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NOTE"
+        },
+        {
+          "label": "KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "SCHUELER#1",
+          "entities": [
+            "SCHUELER#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "Lena",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#2",
+          "entities": [
+            "SCHUELER#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "Ben",
+            "4",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#3",
+          "entities": [
+            "SCHUELER#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "Clara",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#4",
+          "entities": [
+            "SCHUELER#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "David",
+            "5",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#5",
+          "entities": [
+            "SCHUELER#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "Anna",
+            "3",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#6",
+          "entities": [
+            "SCHUELER#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "Fatima",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#7",
+          "entities": [
+            "SCHUELER#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "Hannah",
+            "3",
+            null
+          ]
+        },
+        {
+          "rowId": "SCHUELER#8",
+          "entities": [
+            "SCHUELER#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "Ivo",
+            null,
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#new1",
+          "entities": [
+            "SCHUELER#new1"
+          ],
+          "status": "violation",
+          "cells": [
+            "9",
+            null,
+            "2",
+            "1"
+          ],
+          "violation": {
+            "constraint": "NOT NULL NAME",
+            "kind": "NOT_NULL",
+            "column": "NAME"
+          }
+        }
+      ],
+      "rowCount": 9,
+      "rowLimitHit": false,
+      "hints": [
+        {
+          "key": "hint.violation.notNull"
+        }
+      ]
+    },
+    {
+      "id": "rollback",
+      "clause": "ROLLBACK",
+      "sqlRange": null,
+      "explanation": {
+        "key": "step.rollback.statement",
+        "params": {
+          "rows": 0,
+          "table": "SCHUELER"
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.rollback.statement"
+        }
+      ],
+      "columns": [
+        {
+          "label": "ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "ID"
+        },
+        {
+          "label": "NAME",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NAME"
+        },
+        {
+          "label": "NOTE",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NOTE"
+        },
+        {
+          "label": "KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "SCHUELER#1",
+          "entities": [
+            "SCHUELER#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "Lena",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#2",
+          "entities": [
+            "SCHUELER#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "Ben",
+            "4",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#3",
+          "entities": [
+            "SCHUELER#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "Clara",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#4",
+          "entities": [
+            "SCHUELER#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "David",
+            "5",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#5",
+          "entities": [
+            "SCHUELER#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "Anna",
+            "3",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#6",
+          "entities": [
+            "SCHUELER#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "Fatima",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#7",
+          "entities": [
+            "SCHUELER#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "Hannah",
+            "3",
+            null
+          ]
+        },
+        {
+          "rowId": "SCHUELER#8",
+          "entities": [
+            "SCHUELER#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "Ivo",
+            null,
+            "1"
+          ]
+        }
+      ],
+      "rowCount": 8,
+      "rowLimitHit": false,
+      "detail": {
+        "transaction": {
+          "kind": "STATEMENT_ROLLBACK"
+        }
+      }
+    }
+  ],
+  "result": null,
+  "error": {
+    "code": "ORA-01400",
+    "message": "ORA-01400: cannot insert NULL into (\"DEMO\".\"SCHUELER\".\"NAME\")",
+    "friendly": {
+      "key": "error.violation.notNull",
+      "params": {
+        "constraint": "NOT NULL NAME",
+        "table": "SCHUELER",
+        "column": "NAME"
+      }
+    },
+    "sqlRange": {
+      "start": 21,
+      "end": 42
+    }
+  },
+  "dml": {
+    "rowsAffected": 0
+  }
+}

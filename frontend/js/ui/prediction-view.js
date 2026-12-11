@@ -5,8 +5,10 @@ export function createPredictionView(i18n) {
   const status = document.getElementById("prediction-status");
   const again = document.getElementById("prediction-again");
   const submit = form.querySelector("button[type=submit]");
+  const question = document.getElementById("prediction-question");
   let guess = null;
   let revealed = false;
+  let mode = "rows"; // rows | dml | none
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -47,7 +49,8 @@ export function createPredictionView(i18n) {
     if (guess === null || revealed || !atEnd || actual === null) return;
     revealed = true;
     const ok = guess === actual;
-    setStatus(i18n.t(ok ? "prediction.correct" : "prediction.wrong", { guess, actual }), ok ? "is-ok" : "is-warn");
+    const key = ok ? "prediction.correct" : "prediction.wrong";
+    setStatus(i18n.t(mode === "dml" ? `${key}Dml` : key, { guess, actual }), ok ? "is-ok" : "is-warn");
     again.hidden = false;
   }
 
@@ -56,5 +59,13 @@ export function createPredictionView(i18n) {
     submit.disabled = !enabled || guess !== null;
   }
 
-  return { reset, update, setEnabled };
+  /** rows: result row count; dml: rows affected; none: nothing to guess (DDL). */
+  function setMode(next) {
+    mode = next;
+    question.textContent = i18n.t(mode === "dml" ? "prediction.questionDml" : "prediction.question");
+    form.hidden = mode === "none";
+    if (mode === "none") setStatus(i18n.t("prediction.noneDdl"), "");
+  }
+
+  return { reset, update, setEnabled, setMode };
 }

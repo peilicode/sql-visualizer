@@ -5,8 +5,10 @@ import { buildColorScale, colorSlot } from "./colors.js";
 import { formatValue, shorten } from "./format.js";
 import { checkMapping, columnsMentioned, nameTagText, resolveLook } from "./mapping.js";
 import { basketMembers, buildLineage, chooseVisible, entityOf, isHouseJoin } from "./scene.js";
+import { dmlVisible, isDml } from "./dml-layout.js";
 
 const SOURCE_CLAUSES = new Set(["FROM", "JOIN", "WHERE"]);
+const DML_CLAUSES = new Set(["INSERT", "UPDATE", "DELETE", "ROLLBACK"]);
 const TAG_MAX = 12;
 const BADGE_MAX = 7;
 
@@ -55,6 +57,7 @@ export function buildModel(doc, mapping = null) {
     visible: chooseVisible(doc, lineage),
     houseSteps,
     baskets: basketMembers(doc, lineage),
+    dml: isDml(doc) ? dmlVisible(doc) : null,
   };
 }
 
@@ -89,7 +92,29 @@ export function figureLook(model, entityId, row, rowStep, pos) {
   let badgeValue = null;
   let badgeType = null;
 
-  if (SOURCE_CLAUSES.has(step.clause)) {
+  if (DML_CLAUSES.has(step.clause)) {
+    // DML: the row's current values (after UPDATE), "old → new" for a changed column.
+    const types = stepColumnTypes(model, step);
+    const values = Object.fromEntries(step.columns.map((c, i) => [c.sourceColumn, row.cells[i]]));
+    tagFull = nameTagText({ ...entity, values }, look);
+    const change = row.changes?.[0];
+    if (change) {
+      const i = step.columns.findIndex((c) => c.sourceColumn === change.column);
+      const from = formatValue(change.old, types[i]).text;
+      const to = formatValue(change.new, types[i]);
+      const text = `${from}→${to.text}`;
+      return {
+        isNull: false, tag: shorten(tagFull, TAG_MAX), tagFull, badge: shorten(text, BADGE_MAX + 4), badgeFull: text,
+        badgeIsNull: false, badgeColumn: change.column, change: { column: change.column, old: from, new: to.text },
+        color: entityColor(model, entity),
+      };
+    }
+    badgeColumn = look.badge;
+    if (badgeColumn) {
+      badgeValue = values[badgeColumn] ?? null;
+      badgeType = columnType(table, badgeColumn);
+    }
+  } else if (SOURCE_CLAUSES.has(step.clause)) {
     tagFull = nameTagText(entity, look);
     if (step.clause === "WHERE") {
       badgeColumn = columnsMentionedFor(step.detail?.condition, table, source, single)[0] || look.badge;

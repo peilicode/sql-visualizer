@@ -10,6 +10,7 @@ import { GEOMETRY as G, MAX_BASKET_HEADS } from "./constants.js";
 import { entityOf, isBasket, isRightOnly, sceneAt } from "./scene.js";
 import { entityColor } from "./step-model.js";
 import { nameTagText } from "./mapping.js";
+import { computeDmlLayout } from "./dml-layout.js";
 
 /**
  * @param {object} model  from buildModel()
@@ -25,6 +26,10 @@ import { nameTagText } from "./mapping.js";
  * }}
  */
 export function computeLayout(model, index, { availableWidth = Infinity } = {}) {
+  if (model.dml) return computeDmlLayout(model, index, { availableWidth });
+  if (model.doc.statement.kind === "DDL") {
+    return { width: Math.min(availableWidth, G.minInnerWidth), height: 0, props: [], figures: [], chips: [] };
+  }
   const steps = model.steps;
   const nSources = model.sources.length;
   const scenes = steps.map((_, k) => sceneAt(model, k));

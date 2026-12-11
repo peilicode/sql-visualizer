@@ -30,6 +30,16 @@ function figureSvg() {
 }
 
 export function createStageView(stageRoot, legendRoot, i18n) {
+  /** "Regel PK_SCHUELER" with line-break chances after each "_" (long names in a narrow guard). */
+  function guardLabel(constraint) {
+    const out = [];
+    for (const part of i18n.parts("stage.guard", { constraint })) {
+      if (part.text !== undefined) { out.push(part.text); continue; }
+      String(part.value).split(/(?<=_)/).forEach((piece, i) => { if (i) out.push(document.createElement("wbr")); out.push(piece); });
+    }
+    return out;
+  }
+
   let figEls = new Map();
   let propEls = new Map();
   let chipEls = new Map();
@@ -63,6 +73,7 @@ export function createStageView(stageRoot, legendRoot, i18n) {
     const fig = el("div", { class: "fig", role: "img", dataset: { key } }, [
       el("span", { class: "fig-badge", hidden: true }),
       el("span", { class: "fig-count", hidden: true, "aria-hidden": "true" }),
+      el("span", { class: "fig-flag", hidden: true, "aria-hidden": "true" }),
       figureSvg(),
       el("span", { class: "fig-tag" }),
     ]);
@@ -139,7 +150,14 @@ export function createStageView(stageRoot, legendRoot, i18n) {
       case "result":
         return [el("span", { class: "prop-label", text: `${i18n.t("stage.result")} · ${sqlOf(p.stepIndex)}` })];
       case "pit":
-        return [el("span", { class: "prop-label", text: i18n.t("stage.pit") })];
+        return [el("span", { class: "prop-label", text: i18n.t(p.data?.deleted ? "stage.pitDeleted" : "stage.pit") })];
+      case "action":
+        return [el("span", { class: "prop-label", text: `${i18n.t("stage.action")} · ${sqlOf(p.stepIndex)}` })];
+      case "guard":
+        return [
+          el("span", { class: "guard-icon", "aria-hidden": "true", text: "⛔" }),
+          el("span", { class: "guard-label" }, guardLabel(p.data.constraint)),
+        ];
       case "cut":
         return [el("span", { class: "prop-label", text: i18n.t("stage.cut", { rows: p.data.rows }) })];
       case "arrow": {
@@ -207,8 +225,20 @@ export function createStageView(stageRoot, legendRoot, i18n) {
       let label = look.isNull ? i18n.t("stage.figureNull")
         : look.badge ? i18n.t("stage.figureBadge", { tag: look.tagFull, column: look.badgeColumn, badge: look.badgeFull })
         : i18n.t("stage.figure", { tag: look.tagFull });
+      if (look.change) label = i18n.t("stage.figureChange", { label: look.tagFull, ...look.change });
       if (f.count > 1) label = i18n.t("stage.figureCount", { label, count: f.count });
+      if (f.status === "inserted") label = i18n.t("stage.figureNew", { label });
+      if (f.status === "violation") {
+        label = i18n.t("stage.figureViolation", { label, constraint: f.row.violation.constraint });
+      }
       if (removed) label = i18n.t("stage.figureRemoved", { label });
+      const isNew = f.status === "inserted" || (f.status === "violation" && !!model.doc.entities[f.entityId]?.isNew);
+      node.classList.toggle("is-new", isNew);
+      const flag = node.querySelector(".fig-flag");
+      flag.hidden = !isNew;
+      flag.textContent = isNew ? i18n.t("erd.new") : "";
+      node.classList.toggle("is-changed", f.status === "updated");
+      node.classList.toggle("is-violation", f.status === "violation");
       node.setAttribute("aria-label", label);
       node.setAttribute("aria-hidden", f.hidden ? "true" : "false");
       node.title = f.hidden ? "" : label;

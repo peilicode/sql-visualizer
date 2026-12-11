@@ -103,6 +103,22 @@ klasse, COUNT(s.id) = 0 for 3DHIF), shop set (ESL per status with Ø battery, pr
 HAVING on a branch count), error example ORA-00979 (message text unverified, re-record in M5).
 
 **M4: DDL, ERD, constraints, DML (demo data).** "Tabellen bauen", PK/FK/UK/CHECK, an animated violation with recorded ORA- texts, INSERT/UPDATE/DELETE.
+Decisions (2026-12-11): DML reuses the stage. The target table is the shelf; WHERE moves the affected
+rows into an action zone (unaffected rows stay on the shelf); INSERT spawns a new figure ("neu"),
+UPDATE shows "alt → neu" on the badge and in the table, DELETE sends rows to a "gelöscht" pit; a last
+ROLLBACK step restores everything (demo = dry run). A constraint violation: the offending figure bounces
+off a guard showing the constraint, then the whole statement is undone (statement-level rollback).
+ORA texts: documented wording now (marked unverified in the generator), re-recorded against Oracle
+Free in M5 (no Podman install in M4). DDL: a "Schema" view (tab next to the stage) with an ERD (table
+boxes, column icons for PK/FK/UK/CHECK/NOT NULL, FK lines); DDL demos build it step by step; also
+available for SELECT/DML examples. CREATE INDEX: a sorted card box next to the table (indexed values,
+each pointing to its row; no performance claims). Step format 1.3 (approved): DML statuses
+`inserted`/`updated` (+ `changes` old/new)/`deleted`/`violation` (+ `violation` constraint/kind),
+`isNew` on inserted entities, clause `ROLLBACK` with `detail.transaction` (ROLLBACK or
+STATEMENT_ROLLBACK), top-level `dml.rowsAffected`; DDL steps with `detail.ddl` (action + `adds`), the
+ERD hides objects until their step. Demo sets: DML basics, violations (ORA-00001 PK and UK, 02291,
+02292, 02290 with statement rollback, 01400), DDL build (fach, pruefung with FKs, ADD CHECK, CREATE
+INDEX, ORA-00955), shop DML.
 
 **M5: Java backend for SELECT.** Spring Boot, connection form, safety measures, JSqlParser, partial queries, row identity (PK, then ROWID), catalog reading, friendly errors, notes for unsupported SQL; unit tests + Testcontainers with Oracle Free (Podman).
 
@@ -196,3 +212,34 @@ Known gaps / not verified:
 - AVG over repeating decimals is generated with 38 significant digits; Oracle's exact digit count is not
   verified (the demo SELECT rounds it).
 - On phones only one basket fits per line, so grouped stages are tall.
+
+## M4 result (2026-12-11)
+
+Built:
+- Step format 1.3 (as approved): DML statuses with `changes` / `violation`, `isNew` entities, ROLLBACK
+  step with `detail.transaction`, `dml.rowsAffected`, DDL steps with `detail.ddl`, `table.indexes`.
+- Generator: INSERT/UPDATE/DELETE with WHERE, constraint checks in the order NOT NULL, CHECK, PK, UK,
+  FK, FK child; numeric UPDATE rounded to the column scale; CREATE TABLE (one step per column block and
+  per constraint), ALTER TABLE ADD CHECK, CREATE INDEX, ORA-00955. Demo files: schule/24–37, esl/09–10.
+- Validator: new-row ids, violation/changes consistency, ROLLBACK needs `transaction`, DDL adds must
+  exist in the schema, DML needs `dml`.
+- Core: `dml-layout.js` (shelf with stable slots, sieve, action zone with a reserved guard slot,
+  "gelöscht" pit; affected rows are drawn first when the table has more than 15 rows);
+  `erd.js` (visibility per step, table grid with parents first, FK elbow lines, index card boxes).
+- UI: tabs "Bühne" / "Schema" (DDL shows only "Schema"), ERD view, structure table for DDL, "neu" flag,
+  old → new in the table, guard with bounce, ORA error shown with the last step of a failed DML,
+  prediction asks "Wie viele Zeilen sind betroffen?" for DML and is off for DDL, DDL step chips named
+  after the object (CREATE TABLE, PRIMARY KEY, FOREIGN KEY, …).
+- Checks: 49 JSON files; 78 core + 21 UI tests; 10 Playwright tests × 5 projects.
+
+Decisions taken during M4 (owner may revisit):
+- The stage heading is now visually hidden (the tabs say "Bühne" / "Schema"); screen readers still get it.
+- UPDATE processes rows in table order; Oracle does not define an order, so which row "hits" a CHECK
+  first is a demo choice. The result (whole statement undone) is the same.
+
+Known gaps / not verified:
+- All new ORA texts (00001, 02291, 02292, 02290, 01400, 00955) use the documented classic wording;
+  re-record against Oracle Free in M5. The demo owner name is `DEMO`.
+- The ERD is a simple grid (no crossing minimisation); with many tables lines can cross. Phones show one
+  table per row and scroll sideways for the FK lanes.
+- Index cards show at most 8 values, then "+n".

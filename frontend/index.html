@@ -38,7 +38,7 @@
       <section class="panel" aria-labelledby="pred-h">
         <h2 id="pred-h" data-i18n="prediction.heading"></h2>
         <form id="prediction-form" class="prediction-form" novalidate>
-          <label class="field-label" for="prediction-input" data-i18n="prediction.question"></label>
+          <label id="prediction-question" class="field-label" for="prediction-input" data-i18n="prediction.question"></label>
           <div class="inline">
             <input id="prediction-input" class="input" type="number" min="0" step="1" inputmode="numeric"
                    data-i18n-aria="prediction.inputLabel">
@@ -53,13 +53,24 @@
     <div class="col col-right">
       <section class="panel panel-stage" aria-labelledby="stage-h">
         <div class="stage-head">
-          <h2 id="stage-h" data-i18n="stage.heading"></h2>
+          <h2 id="stage-h" class="visually-hidden" data-i18n="stage.heading"></h2>
+          <div class="view-tabs" role="tablist" data-i18n-aria="stage.tabsLabel">
+            <button id="tab-stage" class="view-tab" type="button" role="tab" aria-selected="true"
+                    aria-controls="view-stage" data-i18n="stage.tabStage"></button>
+            <button id="tab-schema" class="view-tab" type="button" role="tab" aria-selected="false"
+                    aria-controls="view-schema" tabindex="-1" data-i18n="stage.tabSchema"></button>
+          </div>
           <div id="step-chips" class="chips" role="group" data-i18n-aria="controls.steps"></div>
         </div>
-        <div class="stage-scroll">
-          <div id="stage" class="stage" role="group" data-i18n-aria="stage.label"></div>
+        <div id="view-stage" role="tabpanel" aria-labelledby="tab-stage">
+          <div class="stage-scroll">
+            <div id="stage" class="stage" role="group" data-i18n-aria="stage.label"></div>
+          </div>
+          <div id="legend" class="legend"></div>
         </div>
-        <div id="legend" class="legend"></div>
+        <div id="view-schema" role="tabpanel" aria-labelledby="tab-schema" hidden>
+          <div id="erd" class="erd-scroll"></div>
+        </div>
         <div class="controls" role="group" data-i18n-aria="controls.label">
           <button id="btn-restart" class="btn btn-icon" type="button" data-i18n-aria="controls.restart">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5l-10 7 10 7z"/></svg>

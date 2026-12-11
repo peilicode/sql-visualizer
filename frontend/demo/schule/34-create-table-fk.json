@@ -1,0 +1,392 @@
+{
+  "formatVersion": "1.3",
+  "source": "demo",
+  "dataset": "schule",
+  "statement": {
+    "sql": "CREATE TABLE pruefung (\n  id          NUMBER(6) CONSTRAINT pk_pruefung PRIMARY KEY,\n  schueler_id NUMBER(5) NOT NULL\n              CONSTRAINT fk_pruefung_schueler REFERENCES schueler (id),\n  fach_id     NUMBER(3) NOT NULL\n              CONSTRAINT fk_pruefung_fach REFERENCES fach (id),\n  note        NUMBER(1),\n  datum       DATE NOT NULL\n)",
+    "kind": "DDL",
+    "sources": [
+      {
+        "table": "PRUEFUNG",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "KLASSE",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_KLASSE",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_KLASSE_NAME",
+            "columns": [
+              "KLASSE"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 4
+      },
+      {
+        "name": "SCHUELER",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE_ID",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_SCHUELER",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_SCHUELER_KLASSE",
+            "columns": [
+              "KLASSE_ID"
+            ],
+            "refTable": "KLASSE",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_SCHUELER_NOTE",
+            "condition": "note BETWEEN 1 AND 5"
+          }
+        ],
+        "rowCount": 8
+      },
+      {
+        "name": "FACH",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_FACH",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_FACH_NAME",
+            "columns": [
+              "NAME"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 0
+      },
+      {
+        "name": "PRUEFUNG",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "SCHUELER_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "FACH_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "DATUM",
+            "type": "DATE",
+            "nullable": false
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_PRUEFUNG",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_PRUEFUNG_SCHUELER",
+            "columns": [
+              "SCHUELER_ID"
+            ],
+            "refTable": "SCHUELER",
+            "refColumns": [
+              "ID"
+            ]
+          },
+          {
+            "name": "FK_PRUEFUNG_FACH",
+            "columns": [
+              "FACH_ID"
+            ],
+            "refTable": "FACH",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [],
+        "rowCount": 0
+      }
+    ]
+  },
+  "entities": {},
+  "steps": [
+    {
+      "id": "ddl1",
+      "clause": "DDL",
+      "sqlRange": {
+        "start": 0,
+        "end": 21
+      },
+      "explanation": {
+        "key": "step.ddl.createTable",
+        "params": {
+          "table": "PRUEFUNG",
+          "columns": 5
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.ddl.fromPrevious"
+        }
+      ],
+      "columns": [],
+      "rows": [],
+      "rowCount": 0,
+      "rowLimitHit": false,
+      "detail": {
+        "ddl": {
+          "action": "CREATE_TABLE",
+          "adds": [
+            {
+              "kind": "table",
+              "table": "PRUEFUNG",
+              "name": null
+            },
+            {
+              "kind": "column",
+              "table": "PRUEFUNG",
+              "name": "ID"
+            },
+            {
+              "kind": "column",
+              "table": "PRUEFUNG",
+              "name": "SCHUELER_ID"
+            },
+            {
+              "kind": "column",
+              "table": "PRUEFUNG",
+              "name": "FACH_ID"
+            },
+            {
+              "kind": "column",
+              "table": "PRUEFUNG",
+              "name": "NOTE"
+            },
+            {
+              "kind": "column",
+              "table": "PRUEFUNG",
+              "name": "DATUM"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ddl2",
+      "clause": "DDL",
+      "sqlRange": {
+        "start": 48,
+        "end": 82
+      },
+      "explanation": {
+        "key": "step.ddl.primaryKey",
+        "params": {
+          "constraint": "PK_PRUEFUNG",
+          "columns": "ID"
+        }
+      },
+      "hints": [],
+      "columns": [],
+      "rows": [],
+      "rowCount": 0,
+      "rowLimitHit": false,
+      "detail": {
+        "ddl": {
+          "action": "CREATE_TABLE",
+          "adds": [
+            {
+              "kind": "constraint",
+              "table": "PRUEFUNG",
+              "name": "PK_PRUEFUNG"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ddl3",
+      "clause": "DDL",
+      "sqlRange": {
+        "start": 131,
+        "end": 187
+      },
+      "explanation": {
+        "key": "step.ddl.foreignKey",
+        "params": {
+          "constraint": "FK_PRUEFUNG_SCHUELER",
+          "columns": "SCHUELER_ID",
+          "refTable": "SCHUELER"
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.ddl.fkMeans"
+        }
+      ],
+      "columns": [],
+      "rows": [],
+      "rowCount": 0,
+      "rowLimitHit": false,
+      "detail": {
+        "ddl": {
+          "action": "CREATE_TABLE",
+          "adds": [
+            {
+              "kind": "constraint",
+              "table": "PRUEFUNG",
+              "name": "FK_PRUEFUNG_SCHUELER"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ddl4",
+      "clause": "DDL",
+      "sqlRange": {
+        "start": 236,
+        "end": 284
+      },
+      "explanation": {
+        "key": "step.ddl.foreignKey",
+        "params": {
+          "constraint": "FK_PRUEFUNG_FACH",
+          "columns": "FACH_ID",
+          "refTable": "FACH"
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.ddl.parentFirst"
+        }
+      ],
+      "columns": [],
+      "rows": [],
+      "rowCount": 0,
+      "rowLimitHit": false,
+      "detail": {
+        "ddl": {
+          "action": "CREATE_TABLE",
+          "adds": [
+            {
+              "kind": "constraint",
+              "table": "PRUEFUNG",
+              "name": "FK_PRUEFUNG_FACH"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "result": null,
+  "error": null
+}

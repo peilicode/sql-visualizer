@@ -26,9 +26,10 @@ export function createControlsView(i18n, { onAction }) {
 
   let chipEls = [];
 
-  function setup(steps) {
+  /** labels: optional chip texts (e.g. the object a DDL step adds); default is the clause name. */
+  function setup(steps, labels = []) {
     chipEls = steps.map((s, i) => {
-      const chip = el("button", { class: "chip", type: "button", text: i18n.t(`clause.${s.clause}`) });
+      const chip = el("button", { class: "chip", type: "button", text: labels[i] || i18n.t(`clause.${s.clause}`) });
       chip.addEventListener("click", () => onAction({ type: "goto", index: i }));
       return chip;
     });

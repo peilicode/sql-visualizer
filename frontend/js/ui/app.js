@@ -13,6 +13,8 @@ import { createExplainView } from "./explain-view.js";
 import { createEditorView } from "./editor-view.js";
 import { createControlsView } from "./controls-view.js";
 import { createPredictionView } from "./prediction-view.js";
+import { createErdView } from "./erd-view.js";
+import { ddlStepKind } from "../core/erd.js";
 
 const DEMO_BASE = "demo/";
 const i18n = createTranslator(strings);
@@ -26,10 +28,12 @@ const app = {
   timer: null,
   mappings: new Map(), // dataset -> mapping|null
   loadToken: 0,
+  view: "stage",      // stage | schema (chosen tab)
 };
 
 const stage = createStageView($("stage"), $("legend"), i18n);
 const table = createTableView($("table-wrap"), i18n);
+const erd = createErdView($("erd"), i18n);
 const explain = createExplainView($("explanation"), i18n);
 const prediction = createPredictionView(i18n);
 const queryStatus = $("query-status");
@@ -46,10 +50,22 @@ let resizeTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (app.model && !app.model.doc.error) render({ instant: true });
+    if (app.model && !stepless()) render({ instant: true });
   }, 150);
 });
 $("run-btn").addEventListener("click", run);
+for (const [id, view] of [["tab-stage", "stage"], ["tab-schema", "schema"]]) {
+  $(id).addEventListener("click", () => selectView(view));
+  $(id).addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const other = view === "stage" ? "schema" : "stage";
+    if (!$(`tab-${other}`).hidden) {
+      selectView(other);
+      $(`tab-${other}`).focus();
+    }
+  });
+}
 
 init();
 
@@ -77,7 +93,7 @@ async function init() {
     select.value = first.file;
     await loadExample(first.file);
     const n = Number.parseInt(hashStep, 10);
-    if (first.file === hashFile && n > 1 && app.model && !app.model.doc.error) {
+    if (first.file === hashFile && n > 1 && app.model && !stepless()) {
       // Opening a link to step n shows that step directly (no replay of the movement).
       app.player = playerReducer(app.player, { type: "goto", index: n - 1 });
       render({ instant: true });
@@ -108,8 +124,13 @@ async function loadExample(file) {
   app.player = initialPlayer(doc.steps.length);
   editor.setSql(doc.statement.sql);
   prediction.reset();
+  const isDdl = doc.statement.kind === "DDL";
+  prediction.setMode(isDdl ? "none" : doc.dml ? "dml" : "rows");
+  // DDL has no rows to move: only the schema view.
+  $("tab-stage").hidden = isDdl;
+  selectView(isDdl ? "schema" : app.view === "schema" ? "schema" : "stage", { remember: false });
 
-  if (doc.error) {
+  if (stepless()) {
     stage.showError();
     table.clear();
     explain.showError(doc.error);
@@ -117,12 +138,16 @@ async function loadExample(file) {
     controls.update(app.player, false);
     editor.highlight(doc.error.sqlRange, "error");
     prediction.setEnabled(false);
+    erd.render(app.model, -1);
     return;
   }
-  prediction.setEnabled(true);
+  prediction.setEnabled(!isDdl);
   stage.reset(app.model);
   stage.setSpeed(app.player.speed, MOVE_MS, FADE_MS);
-  controls.setup(app.model.steps);
+  controls.setup(app.model.steps, app.model.steps.map((s) => {
+    const kind = s.clause === "DDL" ? ddlStepKind(app.model, s) : null;
+    return kind ? i18n.t(`clause.ddl.${kind}`) : null;
+  }));
   render({ instant: true });
 }
 
@@ -139,7 +164,7 @@ async function loadMapping(dataset) {
 }
 
 function dispatch(action) {
-  if (!app.model || app.model.doc.error) return;
+  if (!app.model || stepless()) return;
   const before = app.player;
   app.player = playerReducer(app.player, action);
   if (action.type === "speed") stage.setSpeed(app.player.speed, MOVE_MS, FADE_MS);
@@ -154,10 +179,32 @@ function render({ instant = false } = {}) {
   history.replaceState(null, "", `#${file}${player.index > 0 ? `@${player.index + 1}` : ""}`);
   stage.render(model, player.index, { instant });
   table.render(model, player.index);
-  explain.render(step, player.index === 0 ? model.doc.notices || [] : []);
-  editor.highlight(step.sqlRange, "step");
+  // A statement that ran but failed (constraint violation) shows its ORA error with the last step.
+  explain.render(step, player.index === 0 ? model.doc.notices || [] : [], isAtEnd(player) ? model.doc.error || null : null);
+  editor.highlight(step.sqlRange || null, "step");
   controls.update(player, true);
-  prediction.update(isAtEnd(player), model.doc.result ? model.doc.result.rowCount : null);
+  if (!$("view-schema").hidden) erd.render(model, player.index);
+  const actual = model.doc.dml ? model.doc.dml.rowsAffected : model.doc.result ? model.doc.result.rowCount : null;
+  prediction.update(isAtEnd(player), actual);
+}
+
+/** Switch between the stage and the schema (ERD) tab. */
+function selectView(view, { remember = true } = {}) {
+  if (remember) app.view = view;
+  const schema = view === "schema";
+  $("view-stage").hidden = schema;
+  $("view-schema").hidden = !schema;
+  for (const [id, on] of [["tab-stage", !schema], ["tab-schema", schema]]) {
+    $(id).setAttribute("aria-selected", String(on));
+    $(id).tabIndex = on ? 0 : -1;
+  }
+  if (schema && app.model) erd.render(app.model, stepless() ? -1 : app.player.index);
+  else if (!schema && app.model && !stepless() && remember) render({ instant: true });
+}
+
+/** Error documents without steps (parse/semantic errors): nothing to play. */
+function stepless() {
+  return Boolean(app.model?.doc.error) && app.model.doc.steps.length === 0;
 }
 
 function schedule() {
@@ -175,7 +222,7 @@ function stopTimer() {
 /** "Ausführen": replay the loaded example, or find a demo example with the same SQL. */
 async function run() {
   if (!editor.isModified()) {
-    if (app.model && !app.model.doc.error) {
+    if (app.model && !stepless()) {
       dispatch({ type: "restart" });
       dispatch({ type: "play" });
     }

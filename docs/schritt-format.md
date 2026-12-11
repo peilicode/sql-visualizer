@@ -21,14 +21,15 @@ Das genaue Schema steht in [`schema/step.schema.json`](../schema/step.schema.jso
 
 | Feld | Inhalt |
 |---|---|
-| `formatVersion` | `"1.2"` (1.1 = JOINs, 1.2 = GROUP BY/HAVING/DISTINCT; ältere Dateien bleiben gültig) |
+| `formatVersion` | `"1.3"` (1.1 = JOINs, 1.2 = GROUP BY/HAVING/DISTINCT, 1.3 = DML/DDL; ältere Dateien bleiben gültig) |
 | `source` | `demo` oder `oracle` |
 | `dataset` | Name des Datensatzes (wählt die Zuordnungsdatei), z. B. `schule` |
 | `statement` | SQL-Text, Art (`SELECT`, …), Quelltabellen mit Alias |
 | `schema.tables` | Tabellen wie im Oracle-Data-Dictionary: Spalten, Typen, PK, UK, FK, CHECK |
 | `entities` | Alle Quellzeilen (Figuren) mit Schlüssel und allen Spaltenwerten |
 | `steps` | Die Schritte in logischer Reihenfolge (siehe unten) |
-| `result` | Endergebnis – oder `null`, wenn ein Fehler aufgetreten ist |
+| `result` | Endergebnis (bei DML: die Tabelle danach) – oder `null` bei einem Fehler und bei DDL |
+| `dml` | nur bei INSERT/UPDATE/DELETE: `rowsAffected` (wie viele Zeilen betroffen sind) |
 | `error` | Oracle-Fehler (`code`, Originalmeldung, verständliche Erklärung, Stelle im SQL) – oder `null` |
 
 ## Ein Schritt
@@ -121,3 +122,26 @@ Ab dem GROUP-BY-Schritt ist jede Zeile eine **Gruppe** (auf der Bühne ein Korb)
 Auf der Bühne gehen die Figuren in Körbe; im Korb sind höchstens 6 kleine Köpfe zu sehen, dann „+n“.
 Der Korb zeigt die Aggregate und wandert als Zeile weiter: durchs HAVING-Tor, ins Ergebnis, durchs ORDER BY.
 Bei DISTINCT gehen Duplikate zur ersten gleichen Zeile und verschwinden dort („×n“).
+
+## INSERT, UPDATE, DELETE
+
+Die Bühne zeigt die **Zieltabelle**. Die Schritte: FROM (die Tabelle, wie sie vorher ist) → WHERE (falls
+vorhanden) → die Aktion (`INSERT`, `UPDATE` oder `DELETE`) → `ROLLBACK`.
+
+- Neue Zeilen haben die Kennung `TABELLE#new1` und im Eintrag unter `entities` `"isNew": true`.
+- Status im Aktionsschritt: `inserted`, `updated` (mit `changes`: `[{ "column", "old", "new" }]`),
+  `deleted`, oder `violation` (mit `violation`: `constraint`, `kind` = `PK` / `UK` / `FK` / `FK_CHILD` /
+  `CHECK` / `NOT_NULL`, optional `column`). Nicht betroffene Zeilen sind `kept`.
+- Der letzte Schritt hat `"clause": "ROLLBACK"` und `detail.transaction.kind`: `ROLLBACK` (Probelauf, die
+  Demo speichert nie) oder `STATEMENT_ROLLBACK` (eine Regel wurde verletzt, Oracle nimmt die ganze
+  Anweisung zurück). `COMMIT` ist für „wirklich speichern“ vorgesehen.
+- Bei einer Regelverletzung gibt es Schritte **und** `error` (der ORA-Text erscheint beim letzten Schritt).
+
+## CREATE TABLE, ALTER TABLE, CREATE INDEX
+
+DDL-Schritte haben `"clause": "DDL"` und `detail.ddl`: `action` (`CREATE_TABLE`, `ALTER_TABLE`,
+`CREATE_INDEX`) und `adds` – die Objekte, die in diesem Schritt dazukommen
+(`kind` = `table` / `column` / `constraint` / `index`, `table`, `name`). `schema.tables` beschreibt den
+Zustand **danach**; die Ansicht „Schema“ blendet jedes Objekt erst ab seinem Schritt ein. DDL-Schritte
+haben keine Zeilen; `result` ist `null`. Indizes stehen in `schema.tables[].indexes`
+(`name`, `columns`, `unique`).

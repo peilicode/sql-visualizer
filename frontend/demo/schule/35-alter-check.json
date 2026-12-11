@@ -1,0 +1,233 @@
+{
+  "formatVersion": "1.3",
+  "source": "demo",
+  "dataset": "schule",
+  "statement": {
+    "sql": "ALTER TABLE pruefung\nADD CONSTRAINT ck_pruefung_note CHECK (note BETWEEN 1 AND 5)",
+    "kind": "DDL",
+    "sources": [
+      {
+        "table": "PRUEFUNG",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "SCHUELER",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE_ID",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_SCHUELER",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_SCHUELER_KLASSE",
+            "columns": [
+              "KLASSE_ID"
+            ],
+            "refTable": "KLASSE",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_SCHUELER_NOTE",
+            "condition": "note BETWEEN 1 AND 5"
+          }
+        ],
+        "rowCount": 8
+      },
+      {
+        "name": "FACH",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_FACH",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_FACH_NAME",
+            "columns": [
+              "NAME"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 0
+      },
+      {
+        "name": "PRUEFUNG",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "SCHUELER_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "FACH_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "DATUM",
+            "type": "DATE",
+            "nullable": false
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_PRUEFUNG",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_PRUEFUNG_SCHUELER",
+            "columns": [
+              "SCHUELER_ID"
+            ],
+            "refTable": "SCHUELER",
+            "refColumns": [
+              "ID"
+            ]
+          },
+          {
+            "name": "FK_PRUEFUNG_FACH",
+            "columns": [
+              "FACH_ID"
+            ],
+            "refTable": "FACH",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_PRUEFUNG_NOTE",
+            "condition": "note BETWEEN 1 AND 5"
+          }
+        ],
+        "rowCount": 0
+      }
+    ]
+  },
+  "entities": {},
+  "steps": [
+    {
+      "id": "ddl1",
+      "clause": "DDL",
+      "sqlRange": {
+        "start": 21,
+        "end": 81
+      },
+      "explanation": {
+        "key": "step.ddl.check",
+        "params": {
+          "constraint": "CK_PRUEFUNG_NOTE",
+          "condition": "note BETWEEN 1 AND 5"
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.ddl.checkExisting"
+        },
+        {
+          "key": "hint.check.nullPasses"
+        }
+      ],
+      "columns": [],
+      "rows": [],
+      "rowCount": 0,
+      "rowLimitHit": false,
+      "detail": {
+        "ddl": {
+          "action": "ALTER_TABLE",
+          "adds": [
+            {
+              "kind": "constraint",
+              "table": "PRUEFUNG",
+              "name": "CK_PRUEFUNG_NOTE"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "result": null,
+  "error": null
+}

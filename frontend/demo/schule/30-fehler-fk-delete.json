@@ -1,0 +1,442 @@
+{
+  "formatVersion": "1.3",
+  "source": "demo",
+  "dataset": "schule",
+  "statement": {
+    "sql": "DELETE FROM klasse\nWHERE id = 1",
+    "kind": "DELETE",
+    "sources": [
+      {
+        "table": "KLASSE",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "KLASSE",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_KLASSE",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_KLASSE_NAME",
+            "columns": [
+              "KLASSE"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 4
+      }
+    ]
+  },
+  "entities": {
+    "KLASSE#1": {
+      "table": "KLASSE",
+      "key": {
+        "ID": "1"
+      },
+      "values": {
+        "ID": "1",
+        "KLASSE": "3AHIF"
+      }
+    },
+    "KLASSE#2": {
+      "table": "KLASSE",
+      "key": {
+        "ID": "2"
+      },
+      "values": {
+        "ID": "2",
+        "KLASSE": "3BHIF"
+      }
+    },
+    "KLASSE#3": {
+      "table": "KLASSE",
+      "key": {
+        "ID": "3"
+      },
+      "values": {
+        "ID": "3",
+        "KLASSE": "3CHIF"
+      }
+    },
+    "KLASSE#4": {
+      "table": "KLASSE",
+      "key": {
+        "ID": "4"
+      },
+      "values": {
+        "ID": "4",
+        "KLASSE": "3DHIF"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "table",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 0,
+        "end": 18
+      },
+      "explanation": {
+        "key": "step.dml.table",
+        "params": {
+          "table": "KLASSE",
+          "rows": 4,
+          "action": "DELETE"
+        }
+      },
+      "columns": [
+        {
+          "label": "ID",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "ID"
+        },
+        {
+          "label": "KLASSE",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "KLASSE"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "KLASSE#1",
+          "entities": [
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "3AHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#2",
+          "entities": [
+            "KLASSE#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "3BHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#3",
+          "entities": [
+            "KLASSE#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "3CHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#4",
+          "entities": [
+            "KLASSE#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3DHIF"
+          ]
+        }
+      ],
+      "rowCount": 4,
+      "rowLimitHit": false
+    },
+    {
+      "id": "where",
+      "clause": "WHERE",
+      "sqlRange": {
+        "start": 19,
+        "end": 31
+      },
+      "explanation": {
+        "key": "step.dml.where",
+        "params": {
+          "condition": "id = 1",
+          "affected": 1,
+          "action": "DELETE"
+        }
+      },
+      "columns": [
+        {
+          "label": "ID",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "ID"
+        },
+        {
+          "label": "KLASSE",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "KLASSE"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "KLASSE#1",
+          "entities": [
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "3AHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#2",
+          "entities": [
+            "KLASSE#2"
+          ],
+          "status": "removed",
+          "cells": [
+            "2",
+            "3BHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#3",
+          "entities": [
+            "KLASSE#3"
+          ],
+          "status": "removed",
+          "cells": [
+            "3",
+            "3CHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#4",
+          "entities": [
+            "KLASSE#4"
+          ],
+          "status": "removed",
+          "cells": [
+            "4",
+            "3DHIF"
+          ]
+        }
+      ],
+      "rowCount": 4,
+      "rowLimitHit": false,
+      "detail": {
+        "condition": "id = 1"
+      }
+    },
+    {
+      "id": "delete",
+      "clause": "DELETE",
+      "sqlRange": {
+        "start": 0,
+        "end": 18
+      },
+      "explanation": {
+        "key": "step.dml.deleteViolation",
+        "params": {
+          "table": "KLASSE",
+          "rows": 1,
+          "constraint": "FK_SCHUELER_KLASSE"
+        }
+      },
+      "columns": [
+        {
+          "label": "ID",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "ID"
+        },
+        {
+          "label": "KLASSE",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "KLASSE"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "KLASSE#1",
+          "entities": [
+            "KLASSE#1"
+          ],
+          "status": "violation",
+          "cells": [
+            "1",
+            "3AHIF"
+          ],
+          "violation": {
+            "constraint": "FK_SCHUELER_KLASSE",
+            "kind": "FK_CHILD",
+            "column": null
+          }
+        },
+        {
+          "rowId": "KLASSE#2",
+          "entities": [
+            "KLASSE#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "3BHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#3",
+          "entities": [
+            "KLASSE#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "3CHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#4",
+          "entities": [
+            "KLASSE#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3DHIF"
+          ]
+        }
+      ],
+      "rowCount": 4,
+      "rowLimitHit": false,
+      "hints": [
+        {
+          "key": "hint.violation.fkChild"
+        }
+      ]
+    },
+    {
+      "id": "rollback",
+      "clause": "ROLLBACK",
+      "sqlRange": null,
+      "explanation": {
+        "key": "step.rollback.statement",
+        "params": {
+          "rows": 0,
+          "table": "KLASSE"
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.rollback.statement"
+        }
+      ],
+      "columns": [
+        {
+          "label": "ID",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "ID"
+        },
+        {
+          "label": "KLASSE",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "KLASSE"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "KLASSE#1",
+          "entities": [
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "3AHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#2",
+          "entities": [
+            "KLASSE#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "3BHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#3",
+          "entities": [
+            "KLASSE#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "3CHIF"
+          ]
+        },
+        {
+          "rowId": "KLASSE#4",
+          "entities": [
+            "KLASSE#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3DHIF"
+          ]
+        }
+      ],
+      "rowCount": 4,
+      "rowLimitHit": false,
+      "detail": {
+        "transaction": {
+          "kind": "STATEMENT_ROLLBACK"
+        }
+      }
+    }
+  ],
+  "result": null,
+  "error": {
+    "code": "ORA-02292",
+    "message": "ORA-02292: integrity constraint (DEMO.FK_SCHUELER_KLASSE) violated - child record found",
+    "friendly": {
+      "key": "error.violation.fkChild",
+      "params": {
+        "constraint": "FK_SCHUELER_KLASSE",
+        "table": "KLASSE",
+        "column": ""
+      }
+    },
+    "sqlRange": {
+      "start": 0,
+      "end": 18
+    }
+  },
+  "dml": {
+    "rowsAffected": 0
+  }
+}

@@ -63,7 +63,10 @@ def consistency_errors(doc):
             if set(ent["key"]) != set(pk["columns"]):
                 errs.append(f"entities/{eid}: key columns {sorted(ent['key'])} != PK {pk['columns']}")
             expected = "|".join(ent["key"][c] or "NULL" for c in pk["columns"])
-            if eid != f"{ent['table']}#{expected}":
+            if ent.get("isNew"):
+                if not eid.startswith(f"{ent['table']}#new"):
+                    errs.append(f"entities/{eid}: new rows use the ID {ent['table']}#new<n>")
+            elif eid != f"{ent['table']}#{expected}":
                 errs.append(f"entities/{eid}: ID should be {ent['table']}#{expected}")
         elif not ent.get("rowid"):
             errs.append(f"entities/{eid}: table without PK needs rowid")
@@ -106,6 +109,28 @@ def consistency_errors(doc):
             elif len(row["entities"]) != expected_entities:
                 errs.append(f"{where}/{row['rowId']}: {len(row['entities'])} entities, expected {expected_entities}")
                 break
+        for row in step["rows"]:
+            if (row["status"] == "violation") != ("violation" in row):
+                errs.append(f"{where}/{row['rowId']}: 'violation' status and field go together")
+            if "changes" in row and row["status"] not in ("updated", "violation"):
+                errs.append(f"{where}/{row['rowId']}: 'changes' only for updated rows")
+        if step["clause"] == "ROLLBACK" and not (step.get("detail") or {}).get("transaction"):
+            errs.append(f"{where}: ROLLBACK step without detail.transaction")
+        if step["clause"] == "DDL":
+            ddl = (step.get("detail") or {}).get("ddl")
+            if not ddl:
+                errs.append(f"{where}: DDL step without detail.ddl")
+            else:
+                for a in ddl["adds"]:
+                    t = tables.get(a["table"])
+                    names = set()
+                    if t:
+                        names = ({c["name"] for c in t["columns"]} if a["kind"] == "column" else
+                                 {i["name"] for i in t.get("indexes", [])} if a["kind"] == "index" else
+                                 {x.get("name") for x in [t["primaryKey"] or {}] + t["uniqueKeys"]
+                                  + t["foreignKeys"] + t.get("checks", [])})
+                    if not t or (a["kind"] != "table" and a["name"] not in names):
+                        errs.append(f"{where}: adds unknown {a['kind']} {a['table']}.{a.get('name')}")
         kept_ids = {r["rowId"] for r in step["rows"] if r["status"] != "merged"}
         for row in step["rows"]:
             if (row["status"] == "merged") != ("mergedInto" in row):
@@ -137,8 +162,14 @@ def consistency_errors(doc):
                 errs.append(f"result/rows/{j}: cell count != column count")
         if not res["rowLimitHit"] and res["rowCount"] != len(res["rows"]):
             errs.append(f"result: rowCount {res['rowCount']} != {len(res['rows'])} rows")
-    if (res is None) == (doc["error"] is None):
+    kind = doc["statement"]["kind"]
+    if kind == "DDL":
+        if res is not None:
+            errs.append("DDL: result must be null")
+    elif (res is None) == (doc["error"] is None):
         errs.append("exactly one of result / error must be set")
+    if kind in ("INSERT", "UPDATE", "DELETE") and "dml" not in doc:
+        errs.append("DML statement without 'dml' facts")
     if doc["error"]:
         check_range("error", doc["error"].get("sqlRange"))
     return errs

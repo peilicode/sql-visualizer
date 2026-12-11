@@ -119,6 +119,76 @@
           "file": "schule/23-fehler-group-by.json",
           "title": "Fehler: Spalte nicht in GROUP BY",
           "sql": "SELECT s.name, COUNT(*)\nFROM schueler s\nGROUP BY s.klasse_id"
+        },
+        {
+          "file": "schule/24-insert.json",
+          "title": "INSERT: neue Schülerin",
+          "sql": "INSERT INTO schueler (id, name, note, klasse_id)\nVALUES (9, 'Jana', 2, 3)"
+        },
+        {
+          "file": "schule/25-update.json",
+          "title": "UPDATE: Noten verbessern",
+          "sql": "UPDATE schueler\nSET note = note - 1\nWHERE klasse_id = 2"
+        },
+        {
+          "file": "schule/26-delete.json",
+          "title": "DELETE: Schüler ohne Note",
+          "sql": "DELETE FROM schueler\nWHERE note IS NULL"
+        },
+        {
+          "file": "schule/27-fehler-pk.json",
+          "title": "Fehler: Primärschlüssel doppelt",
+          "sql": "INSERT INTO schueler (id, name, note, klasse_id)\nVALUES (1, 'Max', 2, 1)"
+        },
+        {
+          "file": "schule/28-fehler-unique.json",
+          "title": "Fehler: Klassenname schon vergeben",
+          "sql": "INSERT INTO klasse (id, klasse)\nVALUES (5, '3AHIF')"
+        },
+        {
+          "file": "schule/29-fehler-fk.json",
+          "title": "Fehler: Klasse gibt es nicht",
+          "sql": "INSERT INTO schueler (id, name, note, klasse_id)\nVALUES (9, 'Jana', 2, 9)"
+        },
+        {
+          "file": "schule/30-fehler-fk-delete.json",
+          "title": "Fehler: Klasse hat noch Schüler:innen",
+          "sql": "DELETE FROM klasse\nWHERE id = 1"
+        },
+        {
+          "file": "schule/31-fehler-check.json",
+          "title": "Fehler: Note 6 – alles wird zurückgenommen",
+          "sql": "UPDATE schueler\nSET note = note + 1"
+        },
+        {
+          "file": "schule/32-fehler-not-null.json",
+          "title": "Fehler: Name fehlt",
+          "sql": "INSERT INTO schueler (id, note, klasse_id)\nVALUES (9, 2, 1)"
+        },
+        {
+          "file": "schule/33-create-table.json",
+          "title": "CREATE TABLE: Tabelle fach bauen",
+          "sql": "CREATE TABLE fach (\n  id   NUMBER(3)    CONSTRAINT pk_fach PRIMARY KEY,\n  name VARCHAR2(40) NOT NULL CONSTRAINT uk_fach_name UNIQUE\n)"
+        },
+        {
+          "file": "schule/34-create-table-fk.json",
+          "title": "CREATE TABLE mit Fremdschlüsseln",
+          "sql": "CREATE TABLE pruefung (\n  id          NUMBER(6) CONSTRAINT pk_pruefung PRIMARY KEY,\n  schueler_id NUMBER(5) NOT NULL\n              CONSTRAINT fk_pruefung_schueler REFERENCES schueler (id),\n  fach_id     NUMBER(3) NOT NULL\n              CONSTRAINT fk_pruefung_fach REFERENCES fach (id),\n  note        NUMBER(1),\n  datum       DATE NOT NULL\n)"
+        },
+        {
+          "file": "schule/35-alter-check.json",
+          "title": "ALTER TABLE: Regel nachträglich hinzufügen",
+          "sql": "ALTER TABLE pruefung\nADD CONSTRAINT ck_pruefung_note CHECK (note BETWEEN 1 AND 5)"
+        },
+        {
+          "file": "schule/36-create-index.json",
+          "title": "CREATE INDEX: ein sortiertes Register",
+          "sql": "CREATE INDEX ix_schueler_name\nON schueler (name)"
+        },
+        {
+          "file": "schule/37-fehler-name-vergeben.json",
+          "title": "Fehler: Tabelle gibt es schon",
+          "sql": "CREATE TABLE klasse (\n  id NUMBER(3)\n)"
         }
       ]
     },
@@ -165,6 +235,16 @@
           "file": "esl/08-having-filiale.json",
           "title": "Filialen mit mindestens 7 Preisen",
           "sql": "SELECT filiale_id, COUNT(*) AS preise\nFROM preis\nGROUP BY filiale_id\nHAVING COUNT(*) >= 7\nORDER BY filiale_id"
+        },
+        {
+          "file": "esl/09-aktion-billiger.json",
+          "title": "Aktionspreise um 10 % senken",
+          "sql": "UPDATE preis\nSET betrag = betrag * 0.9\nWHERE preistyp = 'AKTION'"
+        },
+        {
+          "file": "esl/10-zuweisungen-aufraeumen.json",
+          "title": "Alte Zuweisungen löschen",
+          "sql": "DELETE FROM esl_zuweisung\nWHERE entfernt_am IS NOT NULL"
         }
       ]
     }

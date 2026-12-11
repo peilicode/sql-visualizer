@@ -151,6 +151,58 @@ await test("error example ORA-00979", async () => {
   ok(q("mark.hl-error").textContent === "s.name", "error highlight");
 });
 
+await test("INSERT: new figure flagged, table says neu, DML prediction question", async () => {
+  await open("schule/24-insert.json@2");
+  ok(qa(".fig.is-new").length === 1, `new figures: ${qa(".fig.is-new").length}`);
+  ok(q(".fig.is-new .fig-flag").textContent === strings["erd.new"], "flag text from locale");
+  ok(q("table.result").textContent.includes(strings["table.statusInserted"]), "status neu");
+  ok(q("#prediction-question").textContent === strings["prediction.questionDml"], q("#prediction-question").textContent);
+});
+
+await test("UPDATE: old → new in the table, changed figures", async () => {
+  await open("schule/25-update.json@3");
+  ok(qa(".fig.is-changed").length === 2, `changed: ${qa(".fig.is-changed").length}`);
+  ok(qa("table.result del").length >= 2, "old values struck through");
+  ok(q(".prop-action"), "action zone");
+});
+
+await test("violation: guard, ORA error at the last step, statement rollback", async () => {
+  await open("schule/27-fehler-pk.json@2");
+  ok(q(".prop-guard") && q(".prop-guard").textContent.includes("PK_SCHUELER"), q(".prop-guard")?.textContent);
+  ok(qa(".fig.is-violation").length === 1, "offender");
+  ok(!q(".error-box"), "no error box before the end");
+  q("#btn-forward").click();
+  ok(counter() === "Schritt 3 von 3", counter());
+  ok(q(".error-box").textContent.includes("ORA-00001"), "ORA text at the end");
+  ok(!q(".fig.is-violation:not(.is-hidden)"), "offender gone after rollback");
+});
+
+await test("DDL: schema tab only, structure table, FK line appears", async () => {
+  await open("schule/34-create-table-fk.json");
+  ok(q("#tab-stage").hidden && q("#tab-schema").getAttribute("aria-selected") === "true", "schema tab selected");
+  ok(!q("#view-schema").hidden && q("#view-stage").hidden, "schema panel shown");
+  ok(q('.erd-box.is-new[data-table="PRUEFUNG"]'), "new table box");
+  ok(qa("path.erd-line").length === 1, `lines before FK: ${qa("path.erd-line").length}`); // only SCHUELER → KLASSE
+  ok(q("table.structure caption").textContent.includes("PRUEFUNG"), "structure table");
+  ok(q("#prediction-form").hidden, "no prediction for DDL");
+  q("#btn-forward").click(); q("#btn-forward").click();
+  ok(qa("path.erd-line").length === 2, `lines after FK_PRUEFUNG_SCHUELER: ${qa("path.erd-line").length}`);
+  q("#btn-forward").click();
+  ok(qa("path.erd-line").length === 3, `lines: ${qa("path.erd-line").length}`);
+  ok(q("path.erd-line.is-new"), "new FK line highlighted");
+});
+
+await test("CREATE INDEX: card box; SELECT example can open the schema tab", async () => {
+  await open("schule/36-create-index.json");
+  ok(q(".erd-index.is-new") && qa(".erd-card").length > 0, "index cards");
+  await open("schule/01-where-order-by.json");
+  ok(!q("#tab-stage").hidden && q("#view-schema").hidden, "stage first for SELECT");
+  q("#tab-schema").click();
+  ok(!q("#view-schema").hidden && q('.erd-box.is-used[data-table="SCHUELER"]'), "used table highlighted");
+  q("#tab-stage").click();
+  ok(!q("#view-stage").hidden && qa(".fig").length === 8, "back to the stage");
+});
+
 await test("no JavaScript errors", async () => {
   ok(errors.length === 0, errors.join(" | "));
 });

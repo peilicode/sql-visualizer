@@ -192,7 +192,7 @@ def msg(key, **params):
 # A "tuple" is one row of the (joined) intermediate result: {source_key: row dict or None}.
 # Spec lambdas get the plain row for single-table queries and the tuple for joins.
 
-FORMAT_VERSION = "1.2"
+FORMAT_VERSION = "1.3"
 
 
 def build(spec):
@@ -1032,6 +1032,424 @@ def error_example():
     }
 
 
+# ---------------------------------------------------------------- M4: DML (dry run) and DDL
+# ORA message texts below are the documented classic wording; the schema owner is shown as DEMO.
+# Not verified against a real Oracle yet: re-record them against Oracle Free in milestone 5.
+OWNER = "DEMO"
+
+# CHECK constraints as Python predicates: True / False / None (UNKNOWN passes a CHECK, like in Oracle).
+CHECK_PREDICATES = {
+    "CK_SCHUELER_NOTE": lambda r: None if r["NOTE"] is None else 1 <= Decimal(r["NOTE"]) <= 5,
+    "CK_PREIS_BETRAG": lambda r: Decimal(r["BETRAG"]) > 0,
+}
+
+ORA = {
+    "PK": ("ORA-00001", "ORA-00001: unique constraint ({owner}.{name}) violated"),
+    "UK": ("ORA-00001", "ORA-00001: unique constraint ({owner}.{name}) violated"),
+    "FK": ("ORA-02291", "ORA-02291: integrity constraint ({owner}.{name}) violated - parent key not found"),
+    "FK_CHILD": ("ORA-02292", "ORA-02292: integrity constraint ({owner}.{name}) violated - child record found"),
+    "CHECK": ("ORA-02290", "ORA-02290: check constraint ({owner}.{name}) violated"),
+    "NOT_NULL": ("ORA-01400", 'ORA-01400: cannot insert NULL into ("{owner}"."{table}"."{column}")'),
+}
+
+
+KIND_KEY = {"PK": "pk", "UK": "uk", "FK": "fk", "FK_CHILD": "fkChild", "CHECK": "check", "NOT_NULL": "notNull"}
+
+
+def find_violation(dataset, table, row, others, kind_of_change, old=None):
+    """First constraint `row` breaks, given the other rows of the table after the change.
+    Returns {"constraint", "kind", "column"} or None. Order: NOT NULL, CHECK, PK, UK, FK, FK_CHILD."""
+    meta = TABLES[table]
+    data = DATA[dataset]
+    if kind_of_change in ("INSERT", "UPDATE"):
+        for c in meta["columns"]:
+            if not c["nullable"] and row[c["name"]] is None:
+                return {"constraint": f"NOT NULL {c['name']}", "kind": "NOT_NULL", "column": c["name"]}
+        for ck_ in meta["checks"]:
+            pred = CHECK_PREDICATES.get(ck_["name"])
+            if pred and pred(row) is False:
+                return {"constraint": ck_["name"], "kind": "CHECK", "column": None}
+        keys = [("PK", meta["primaryKey"])] + [("UK", u) for u in meta["uniqueKeys"]]
+        for kind, key in keys:
+            vals = [row[c] for c in key["columns"]]
+            if any(v is None for v in vals):
+                continue
+            if any([o[c] for c in key["columns"]] == vals for o in others):
+                return {"constraint": key["name"], "kind": kind, "column": None}
+        for f in meta["foreignKeys"]:
+            vals = [row[c] for c in f["columns"]]
+            if any(v is None for v in vals) or f["refTable"] not in data:
+                continue
+            if not any([p[c] for c in f["refColumns"]] == vals for p in data[f["refTable"]]):
+                return {"constraint": f["name"], "kind": "FK", "column": None}
+    if kind_of_change in ("DELETE", "UPDATE"):
+        source = old or row
+        for child, cmeta in TABLES.items():
+            for f in cmeta["foreignKeys"]:
+                if f["refTable"] != table or child not in data:
+                    continue
+                if kind_of_change == "UPDATE" and [row[c] for c in f["refColumns"]] == [source[c] for c in f["refColumns"]]:
+                    continue
+                vals = [source[c] for c in f["refColumns"]]
+                if any([ch[c] for c in f["columns"]] == vals for ch in data[child]):
+                    return {"constraint": f["name"], "kind": "FK_CHILD", "column": None}
+    return None
+
+
+def build_dml(spec):
+    sql, kind, table = spec["sql"], spec["kind"], spec["table"]
+    data = DATA[spec["dataset"]]
+    meta = TABLES[table]
+    pkcols = meta["primaryKey"]["columns"]
+    colnames = [c["name"] for c in meta["columns"]]
+    rows = [dict(r) for r in data[table]]
+
+    def eid(r): return f"{table}#" + "|".join(r[c] or "NULL" for c in pkcols)
+    entities = {eid(r): {"table": table, "key": {c: r[c] for c in pkcols}, "values": dict(r)} for r in rows}
+    ids = {id(r): eid(r) for r in rows}
+    columns = [{"label": c, "sourceTable": table, "sourceColumn": c} for c in colnames]
+    cells = lambda r: [r[c] for c in colnames]
+
+    def mk(r, status, note=None, **extra):
+        d = {"rowId": ids[id(r)], "entities": [ids[id(r)]], "status": status, "cells": cells(r)}
+        if note:
+            d["note"] = note
+        d.update(extra)
+        return d
+
+    steps = [{"id": "table", "clause": "FROM", "sqlRange": rng(sql, spec["tableText"]),
+              "explanation": msg("step.dml.table", table=table, rows=len(rows), action=kind),
+              "columns": columns, "rows": [mk(r, "kept") for r in rows], "rowCount": len(rows), "rowLimitHit": False}]
+
+    affected = rows
+    if "where" in spec:
+        w = spec["where"]
+        out, affected = [], []
+        for r in rows:
+            res = w["pred"](r)
+            note = msg("note.where.nullIsUnknown", column=w["nullColumn"]) if res is None else None
+            out.append(mk(r, "kept" if res else "removed", note))
+            if res:
+                affected.append(r)
+        steps.append({"id": "where", "clause": "WHERE", "sqlRange": rng(sql, w["text"]),
+                      "explanation": msg("step.dml.where", condition=w["condition"], affected=len(affected),
+                                         action=kind),
+                      "columns": columns, "rows": out, "rowCount": len(out), "rowLimitHit": False,
+                      "detail": {"condition": w["condition"]}})
+
+    violation, offender, after_rows, done = None, None, [r for r in rows], 0
+    action_rows = []
+    if kind == "INSERT":
+        new = {c: spec["values"].get(c) for c in colnames}
+        entities[f"{table}#new1"] = {"table": table, "key": {c: new[c] for c in pkcols}, "values": dict(new),
+                                     "isNew": True}
+        ids[id(new)] = f"{table}#new1"
+        violation = find_violation(spec["dataset"], table, new, rows, "INSERT")
+        action_rows = [mk(r, "kept") for r in rows]
+        if violation:
+            offender = new
+            action_rows.append(mk(new, "violation", violation=violation))
+        else:
+            action_rows.append(mk(new, "inserted"))
+            after_rows = rows + [new]
+            done = 1
+    else:
+        aff = {id(r) for r in affected}
+        result_rows = []
+        stopped = False
+        for r in rows:
+            if id(r) not in aff:
+                action_rows.append(mk(r, "kept"))
+                result_rows.append(r)
+                continue
+            if stopped:
+                action_rows.append(mk(r, "kept", msg("note.dml.notReached")))
+                result_rows.append(r)
+                continue
+            if kind == "DELETE":
+                v = find_violation(spec["dataset"], table, r, [], "DELETE")
+                if v:
+                    violation, offender, stopped = v, r, True
+                    action_rows.append(mk(r, "violation", violation=v))
+                    result_rows.append(r)
+                else:
+                    action_rows.append(mk(r, "deleted"))
+                    done += 1
+            else:  # UPDATE
+                new = dict(r)
+                for c, fn in spec["set"].items():
+                    new[c] = fn(r)
+                changes = [{"column": c, "old": r[c], "new": new[c]} for c in spec["set"] if r[c] != new[c]
+                           or c in spec["set"]]
+                others = [o for o in rows if o is not r]
+                v = find_violation(spec["dataset"], table, new, others, "UPDATE", old=r)
+                ids[id(new)] = ids[id(r)]
+                if v:
+                    violation, offender, stopped = v, r, True
+                    action_rows.append(mk(new, "violation", changes=changes, violation=v))
+                    result_rows.append(r)
+                else:
+                    action_rows.append(mk(new, "updated", changes=changes))
+                    result_rows.append(new)
+                    done += 1
+        after_rows = result_rows
+    act = spec["action"]
+    action_params = dict(table=table, rows=done if not violation else len([x for x in action_rows
+                                                                           if x["status"] != "kept"]))
+    step = {"id": kind.lower(), "clause": kind, "sqlRange": rng(sql, act["text"]),
+            "explanation": msg(f"step.dml.{kind.lower()}" + ("Violation" if violation else ""),
+                               **action_params, **(act.get("params") or {}),
+                               **({"constraint": violation["constraint"]} if violation else {})),
+            "columns": columns, "rows": action_rows, "rowCount": len(action_rows), "rowLimitHit": False}
+    hints = list(act.get("hints", []))
+    if violation:
+        hints.append(f"hint.violation.{KIND_KEY[violation['kind']]}")
+    if hints:
+        step["hints"] = [msg(h) for h in hints]
+    steps.append(step)
+
+    steps.append({"id": "rollback", "clause": "ROLLBACK", "sqlRange": None,
+                  "explanation": msg("step.rollback.statement" if violation else "step.rollback.demo",
+                                     rows=done, table=table),
+                  "hints": [msg("hint.rollback.statement" if violation else "hint.rollback.demo")],
+                  "columns": columns, "rows": [mk(r, "kept") for r in rows], "rowCount": len(rows),
+                  "rowLimitHit": False,
+                  "detail": {"transaction": {"kind": "STATEMENT_ROLLBACK" if violation else "ROLLBACK"}}})
+
+    error = None
+    if violation:
+        code, text = ORA[violation["kind"]]
+        error = {"code": code,
+                 "message": text.format(owner=OWNER, name=violation["constraint"], table=table,
+                                        column=violation.get("column")),
+                 "friendly": msg(f"error.violation.{KIND_KEY[violation['kind']]}", constraint=violation["constraint"],
+                                 table=table, column=violation.get("column") or ""),
+                 "sqlRange": rng(sql, spec["errorText"])}
+    return {
+        "formatVersion": FORMAT_VERSION, "source": "demo", "dataset": spec["dataset"],
+        "statement": {"sql": sql, "kind": kind, "sources": [{"table": table, "alias": None}]},
+        "schema": {"tables": [dict(name=table, owner=None, **TABLES[table], rowCount=len(rows))]},
+        "entities": entities, "steps": steps,
+        "result": None if violation else {"columns": columns,
+                                           "rows": [{"rowId": ids[id(r)], "cells": cells(r)} for r in after_rows],
+                                           "rowCount": len(after_rows), "rowLimitHit": False},
+        "error": error,
+        "dml": {"rowsAffected": 0 if violation else done},
+    }
+
+
+def num_op(col, fn, scale):
+    """Arithmetic on a NUMBER column, rounded to the column scale like Oracle stores it (NULL stays NULL)."""
+    def f(r):
+        v = r[col]
+        if v is None:
+            return None
+        res = fn(Decimal(v))
+        q = Decimal(1).scaleb(-scale)
+        return fmt_num(res.quantize(q, rounding="ROUND_HALF_UP"))
+    return f
+
+
+SCHUELER_INSERT = "INSERT INTO schueler (id, name, note, klasse_id)"
+
+DML_SPECS = [
+    {"file": "schule/24-insert.json", "dataset": "schule", "title": "INSERT: neue Schülerin",
+     "sql": f"{SCHUELER_INSERT}\nVALUES (9, 'Jana', 2, 3)", "kind": "INSERT", "table": "SCHUELER",
+     "tableText": "INSERT INTO schueler", "values": {"ID": "9", "NAME": "Jana", "NOTE": "2", "KLASSE_ID": "3"},
+     "action": {"text": "VALUES (9, 'Jana', 2, 3)"}, "errorText": "VALUES"},
+    {"file": "schule/25-update.json", "dataset": "schule", "title": "UPDATE: Noten verbessern",
+     "sql": "UPDATE schueler\nSET note = note - 1\nWHERE klasse_id = 2", "kind": "UPDATE", "table": "SCHUELER",
+     "tableText": "UPDATE schueler", "set": {"NOTE": num_op("NOTE", lambda v: v - 1, 0)},
+     "where": {"text": "WHERE klasse_id = 2", "condition": "klasse_id = 2", "nullColumn": "KLASSE_ID",
+               "pred": lambda r: None if r["KLASSE_ID"] is None else r["KLASSE_ID"] == "2"},
+     "action": {"text": "SET note = note - 1", "hints": ["hint.update.whereMatters"]}, "errorText": "SET"},
+    {"file": "schule/26-delete.json", "dataset": "schule", "title": "DELETE: Schüler ohne Note",
+     "sql": "DELETE FROM schueler\nWHERE note IS NULL", "kind": "DELETE", "table": "SCHUELER",
+     "tableText": "DELETE FROM schueler",
+     "where": {"text": "WHERE note IS NULL", "condition": "note IS NULL", "nullColumn": "NOTE",
+               "pred": lambda r: r["NOTE"] is None},
+     "action": {"text": "DELETE FROM schueler", "hints": ["hint.delete.whereMatters"]}, "errorText": "DELETE"},
+    {"file": "schule/27-fehler-pk.json", "dataset": "schule", "title": "Fehler: Primärschlüssel doppelt",
+     "sql": f"{SCHUELER_INSERT}\nVALUES (1, 'Max', 2, 1)", "kind": "INSERT", "table": "SCHUELER",
+     "tableText": "INSERT INTO schueler", "values": {"ID": "1", "NAME": "Max", "NOTE": "2", "KLASSE_ID": "1"},
+     "action": {"text": "VALUES (1, 'Max', 2, 1)"}, "errorText": "1"},
+    {"file": "schule/28-fehler-unique.json", "dataset": "schule", "title": "Fehler: Klassenname schon vergeben",
+     "sql": "INSERT INTO klasse (id, klasse)\nVALUES (5, '3AHIF')", "kind": "INSERT", "table": "KLASSE",
+     "tableText": "INSERT INTO klasse", "values": {"ID": "5", "KLASSE": "3AHIF"},
+     "action": {"text": "VALUES (5, '3AHIF')"}, "errorText": "'3AHIF'"},
+    {"file": "schule/29-fehler-fk.json", "dataset": "schule", "title": "Fehler: Klasse gibt es nicht",
+     "sql": f"{SCHUELER_INSERT}\nVALUES (9, 'Jana', 2, 9)", "kind": "INSERT", "table": "SCHUELER",
+     "tableText": "INSERT INTO schueler", "values": {"ID": "9", "NAME": "Jana", "NOTE": "2", "KLASSE_ID": "9"},
+     "action": {"text": "VALUES (9, 'Jana', 2, 9)"}, "errorText": "9)"},
+    {"file": "schule/30-fehler-fk-delete.json", "dataset": "schule", "title": "Fehler: Klasse hat noch Schüler:innen",
+     "sql": "DELETE FROM klasse\nWHERE id = 1", "kind": "DELETE", "table": "KLASSE", "tableText": "DELETE FROM klasse",
+     "where": {"text": "WHERE id = 1", "condition": "id = 1", "nullColumn": "ID", "pred": lambda r: r["ID"] == "1"},
+     "action": {"text": "DELETE FROM klasse"}, "errorText": "DELETE FROM klasse"},
+    {"file": "schule/31-fehler-check.json", "dataset": "schule", "title": "Fehler: Note 6 – alles wird zurückgenommen",
+     "sql": "UPDATE schueler\nSET note = note + 1", "kind": "UPDATE", "table": "SCHUELER",
+     "tableText": "UPDATE schueler", "set": {"NOTE": num_op("NOTE", lambda v: v + 1, 0)},
+     "action": {"text": "SET note = note + 1", "hints": ["hint.check.nullPasses"]}, "errorText": "note + 1"},
+    {"file": "schule/32-fehler-not-null.json", "dataset": "schule", "title": "Fehler: Name fehlt",
+     "sql": "INSERT INTO schueler (id, note, klasse_id)\nVALUES (9, 2, 1)", "kind": "INSERT", "table": "SCHUELER",
+     "tableText": "INSERT INTO schueler", "values": {"ID": "9", "NOTE": "2", "KLASSE_ID": "1"},
+     "action": {"text": "VALUES (9, 2, 1)"}, "errorText": "(id, note, klasse_id)"},
+    {"file": "esl/09-aktion-billiger.json", "dataset": "esl", "title": "Aktionspreise um 10 % senken",
+     "sql": "UPDATE preis\nSET betrag = betrag * 0.9\nWHERE preistyp = 'AKTION'", "kind": "UPDATE", "table": "PREIS",
+     "tableText": "UPDATE preis", "set": {"BETRAG": num_op("BETRAG", lambda v: v * Decimal("0.9"), 2)},
+     "where": {"text": "WHERE preistyp = 'AKTION'", "condition": "preistyp = 'AKTION'", "nullColumn": "PREISTYP",
+               "pred": lambda r: r["PREISTYP"] == "AKTION"},
+     "action": {"text": "SET betrag = betrag * 0.9", "hints": ["hint.update.scaleRounding"]}, "errorText": "SET"},
+    {"file": "esl/10-zuweisungen-aufraeumen.json", "dataset": "esl", "title": "Alte Zuweisungen löschen",
+     "sql": "DELETE FROM esl_zuweisung\nWHERE entfernt_am IS NOT NULL", "kind": "DELETE", "table": "ESL_ZUWEISUNG",
+     "tableText": "DELETE FROM esl_zuweisung",
+     "where": {"text": "WHERE entfernt_am IS NOT NULL", "condition": "entfernt_am IS NOT NULL",
+               "nullColumn": "ENTFERNT_AM", "pred": lambda r: r["ENTFERNT_AM"] is not None},
+     "action": {"text": "DELETE FROM esl_zuweisung"}, "errorText": "DELETE"},
+]
+
+# Demo-only tables for the DDL examples (they are what the DDL statements create).
+DDL_TABLES = {
+    "FACH": {
+        "columns": [col("ID", "NUMBER", False, precision=3, scale=0),
+                    col("NAME", "VARCHAR2", False, length=40)],
+        "primaryKey": pk("PK_FACH", "ID"), "uniqueKeys": [uk("UK_FACH_NAME", "NAME")],
+        "foreignKeys": [], "checks": []},
+    "PRUEFUNG": {
+        "columns": [col("ID", "NUMBER", False, precision=6, scale=0),
+                    col("SCHUELER_ID", "NUMBER", False, precision=5, scale=0),
+                    col("FACH_ID", "NUMBER", False, precision=3, scale=0),
+                    col("NOTE", "NUMBER", True, precision=1, scale=0),
+                    col("DATUM", "DATE", False)],
+        "primaryKey": pk("PK_PRUEFUNG", "ID"), "uniqueKeys": [],
+        "foreignKeys": [fk("FK_PRUEFUNG_SCHUELER", ["SCHUELER_ID"], "SCHUELER", ["ID"]),
+                        fk("FK_PRUEFUNG_FACH", ["FACH_ID"], "FACH", ["ID"])],
+        "checks": []},
+}
+
+FACH_SQL = ("CREATE TABLE fach (\n  id   NUMBER(3)    CONSTRAINT pk_fach PRIMARY KEY,\n"
+            "  name VARCHAR2(40) NOT NULL CONSTRAINT uk_fach_name UNIQUE\n)")
+PRUEFUNG_SQL = ("CREATE TABLE pruefung (\n  id          NUMBER(6) CONSTRAINT pk_pruefung PRIMARY KEY,\n"
+                "  schueler_id NUMBER(5) NOT NULL\n"
+                "              CONSTRAINT fk_pruefung_schueler REFERENCES schueler (id),\n"
+                "  fach_id     NUMBER(3) NOT NULL\n"
+                "              CONSTRAINT fk_pruefung_fach REFERENCES fach (id),\n"
+                "  note        NUMBER(1),\n  datum       DATE NOT NULL\n)")
+
+
+def table_meta(name, drop=()):
+    """Schema entry for a table; `drop` removes constraints/indexes by name (state before the statement)."""
+    meta = json.loads(json.dumps(TABLES.get(name) or DDL_TABLES[name]))
+    meta["uniqueKeys"] = [u for u in meta["uniqueKeys"] if u["name"] not in drop]
+    meta["checks"] = [c for c in meta["checks"] if c["name"] not in drop]
+    meta["foreignKeys"] = [f for f in meta["foreignKeys"] if f["name"] not in drop]
+    return meta
+
+
+def build_ddl(spec):
+    sql = spec["sql"]
+    tables = []
+    for name, meta in spec["tables"]:
+        rows = DATA["schule"].get(name)
+        tables.append(dict(name=name, owner=None, **meta, rowCount=len(rows) if rows is not None else 0))
+    steps = []
+    for i, st in enumerate(spec["steps"]):
+        steps.append({"id": f"ddl{i + 1}", "clause": "DDL", "sqlRange": rng(sql, st["text"]),
+                      "explanation": msg(st["key"], **st.get("params", {})),
+                      "hints": [msg(h) for h in st.get("hints", [])],
+                      "columns": [], "rows": [], "rowCount": 0, "rowLimitHit": False,
+                      "detail": {"ddl": {"action": spec["action"], "adds": st["adds"]}}})
+    entities = {}
+    for name in spec.get("entitiesOf", []):
+        meta = TABLES[name]
+        for r in DATA["schule"][name]:
+            key = {c: r[c] for c in meta["primaryKey"]["columns"]}
+            entities[f"{name}#" + "|".join(key.values())] = {"table": name, "key": key, "values": dict(r)}
+    return {
+        "formatVersion": FORMAT_VERSION, "source": "demo", "dataset": "schule",
+        "statement": {"sql": sql, "kind": "DDL", "sources": [{"table": spec["target"], "alias": None}]},
+        "schema": {"tables": tables}, "entities": entities, "steps": steps, "result": None, "error": None,
+    }
+
+
+def add(kind, table, name=None): return {"kind": kind, "table": table, "name": name}
+
+
+DDL_SPECS = [
+    {"file": "schule/33-create-table.json", "title": "CREATE TABLE: Tabelle fach bauen", "sql": FACH_SQL,
+     "target": "FACH", "action": "CREATE_TABLE",
+     "tables": [("KLASSE", table_meta("KLASSE")), ("SCHUELER", table_meta("SCHUELER")), ("FACH", table_meta("FACH"))],
+     "steps": [
+         {"text": "CREATE TABLE fach", "key": "step.ddl.createTable", "params": {"table": "FACH", "columns": 2},
+          "hints": ["hint.ddl.oneStatement"],
+          "adds": [add("table", "FACH"), add("column", "FACH", "ID"), add("column", "FACH", "NAME")]},
+         {"text": "CONSTRAINT pk_fach PRIMARY KEY", "key": "step.ddl.primaryKey",
+          "params": {"constraint": "PK_FACH", "columns": "ID"}, "hints": ["hint.ddl.pkMeans"],
+          "adds": [add("constraint", "FACH", "PK_FACH")]},
+         {"text": "NOT NULL CONSTRAINT uk_fach_name UNIQUE", "key": "step.ddl.unique",
+          "params": {"constraint": "UK_FACH_NAME", "columns": "NAME"}, "hints": ["hint.ddl.uniqueNull"],
+          "adds": [add("constraint", "FACH", "UK_FACH_NAME")]},
+     ]},
+    {"file": "schule/34-create-table-fk.json", "title": "CREATE TABLE mit Fremdschlüsseln", "sql": PRUEFUNG_SQL,
+     "target": "PRUEFUNG", "action": "CREATE_TABLE",
+     "tables": [("KLASSE", table_meta("KLASSE")), ("SCHUELER", table_meta("SCHUELER")), ("FACH", table_meta("FACH")),
+                ("PRUEFUNG", table_meta("PRUEFUNG"))],
+     "steps": [
+         {"text": "CREATE TABLE pruefung", "key": "step.ddl.createTable", "params": {"table": "PRUEFUNG", "columns": 5},
+          "hints": ["hint.ddl.fromPrevious"],
+          "adds": [add("table", "PRUEFUNG")] + [add("column", "PRUEFUNG", c) for c in
+                                                 ("ID", "SCHUELER_ID", "FACH_ID", "NOTE", "DATUM")]},
+         {"text": "CONSTRAINT pk_pruefung PRIMARY KEY", "key": "step.ddl.primaryKey",
+          "params": {"constraint": "PK_PRUEFUNG", "columns": "ID"},
+          "adds": [add("constraint", "PRUEFUNG", "PK_PRUEFUNG")]},
+         {"text": "CONSTRAINT fk_pruefung_schueler REFERENCES schueler (id)", "key": "step.ddl.foreignKey",
+          "params": {"constraint": "FK_PRUEFUNG_SCHUELER", "columns": "SCHUELER_ID", "refTable": "SCHUELER"},
+          "hints": ["hint.ddl.fkMeans"], "adds": [add("constraint", "PRUEFUNG", "FK_PRUEFUNG_SCHUELER")]},
+         {"text": "CONSTRAINT fk_pruefung_fach REFERENCES fach (id)", "key": "step.ddl.foreignKey",
+          "params": {"constraint": "FK_PRUEFUNG_FACH", "columns": "FACH_ID", "refTable": "FACH"},
+          "hints": ["hint.ddl.parentFirst"], "adds": [add("constraint", "PRUEFUNG", "FK_PRUEFUNG_FACH")]},
+     ]},
+]
+
+
+def ddl_check_example():
+    sql = "ALTER TABLE pruefung\nADD CONSTRAINT ck_pruefung_note CHECK (note BETWEEN 1 AND 5)"
+    meta = table_meta("PRUEFUNG")
+    meta["checks"] = [ck("CK_PRUEFUNG_NOTE", "note BETWEEN 1 AND 5")]
+    return {"file": "schule/35-alter-check.json", "title": "ALTER TABLE: Regel nachträglich hinzufügen", "sql": sql,
+            "target": "PRUEFUNG", "action": "ALTER_TABLE",
+            "tables": [("SCHUELER", table_meta("SCHUELER")), ("FACH", table_meta("FACH")), ("PRUEFUNG", meta)],
+            "steps": [{"text": "ADD CONSTRAINT ck_pruefung_note CHECK (note BETWEEN 1 AND 5)", "key": "step.ddl.check",
+                       "params": {"constraint": "CK_PRUEFUNG_NOTE", "condition": "note BETWEEN 1 AND 5"},
+                       "hints": ["hint.ddl.checkExisting", "hint.check.nullPasses"],
+                       "adds": [add("constraint", "PRUEFUNG", "CK_PRUEFUNG_NOTE")]}]}
+
+
+def ddl_index_example():
+    sql = "CREATE INDEX ix_schueler_name\nON schueler (name)"
+    meta = table_meta("SCHUELER")
+    meta["indexes"] = [{"name": "IX_SCHUELER_NAME", "columns": ["NAME"], "unique": False}]
+    return {"file": "schule/36-create-index.json", "title": "CREATE INDEX: ein sortiertes Register", "sql": sql,
+            "target": "SCHUELER", "action": "CREATE_INDEX", "entitiesOf": ["SCHUELER"],
+            "tables": [("KLASSE", table_meta("KLASSE")), ("SCHUELER", meta)],
+            "steps": [{"text": "CREATE INDEX ix_schueler_name", "key": "step.ddl.index",
+                       "params": {"index": "IX_SCHUELER_NAME", "table": "SCHUELER", "columns": "NAME"},
+                       "hints": ["hint.ddl.indexMeans", "hint.ddl.indexAuto"],
+                       "adds": [add("index", "SCHUELER", "IX_SCHUELER_NAME")]}]}
+
+
+def ddl_error_example():
+    """ORA-00955 (documented wording; re-record in M5)."""
+    sql = "CREATE TABLE klasse (\n  id NUMBER(3)\n)"
+    return {
+        "formatVersion": FORMAT_VERSION, "source": "demo", "dataset": "schule",
+        "statement": {"sql": sql, "kind": "DDL", "sources": [{"table": "KLASSE", "alias": None}]},
+        "schema": {"tables": [dict(name="KLASSE", owner=None, **TABLES["KLASSE"], rowCount=len(DATA["schule"]["KLASSE"]))]},
+        "entities": {}, "steps": [], "result": None,
+        "error": {"code": "ORA-00955", "message": "ORA-00955: name is already used by an existing object",
+                  "friendly": msg("error.nameUsed", name="KLASSE"), "sqlRange": rng(sql, "klasse")},
+    }
+
+
 def main():
     index = {"formatVersion": "1.0", "datasets": [
         {"id": "schule", "title": "Schule", "examples": []},
@@ -1043,6 +1461,11 @@ def main():
     outputs += [(s["file"], s["dataset"], s["title"], build(s)) for s in GROUP_SPECS]
     outputs.append(("schule/23-fehler-group-by.json", "schule", "Fehler: Spalte nicht in GROUP BY",
                     group_error_example()))
+    outputs += [(s["file"], s["dataset"], s["title"], build_dml(s)) for s in DML_SPECS]
+    outputs += [(s["file"], "schule", s["title"], build_ddl(s))
+                for s in DDL_SPECS + [ddl_check_example(), ddl_index_example()]]
+    outputs.append(("schule/37-fehler-name-vergeben.json", "schule", "Fehler: Tabelle gibt es schon",
+                    ddl_error_example()))
     outputs.sort(key=lambda o: (o[1] != "schule", o[0]))
     for file, ds, title, doc in outputs:
         path = OUT / file

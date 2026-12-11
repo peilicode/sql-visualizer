@@ -18,11 +18,12 @@
   ],
   "properties": {
     "formatVersion": {
-      "description": "1.1 adds join facts (stepDetail.join, stepColumn.sourceAlias, status 'unmatched'). 1.2 adds groups (stepRow.members, status 'grouped', stepDetail.groupBy) and DISTINCT (status 'merged', stepRow.mergedInto). Older files stay valid.",
+      "description": "1.1 adds join facts (stepDetail.join, stepColumn.sourceAlias, status 'unmatched'). 1.2 adds groups (stepRow.members, status 'grouped', stepDetail.groupBy) and DISTINCT (status 'merged', stepRow.mergedInto). Older files stay valid. 1.3 adds DML (statuses inserted/updated/deleted/violation, stepRow.changes/violation, entity.isNew, clause ROLLBACK, top-level dml) and DDL (stepDetail.ddl, table.indexes).",
       "enum": [
         "1.0",
         "1.1",
-        "1.2"
+        "1.2",
+        "1.3"
       ]
     },
     "source": {
@@ -99,6 +100,21 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/message"
+      }
+    },
+    "dml": {
+      "description": "DML only: facts about the statement as a whole.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rowsAffected"
+      ],
+      "properties": {
+        "rowsAffected": {
+          "description": "Rows Oracle reports as affected (0 when the statement failed).",
+          "type": "integer",
+          "minimum": 0
+        }
       }
     }
   },
@@ -383,6 +399,34 @@
             "null"
           ],
           "minimum": 0
+        },
+        "indexes": {
+          "description": "Indexes (besides the ones Oracle creates for PK/UK).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "columns",
+              "unique"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/identifier"
+              },
+              "columns": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "unique": {
+                "type": "boolean"
+              }
+            }
+          }
         }
       }
     },
@@ -417,6 +461,10 @@
           "additionalProperties": {
             "$ref": "#/$defs/value"
           }
+        },
+        "isNew": {
+          "description": "Row created by an INSERT in this statement (does not exist in the table before).",
+          "type": "boolean"
         }
       }
     },
@@ -467,7 +515,7 @@
       }
     },
     "rowStatus": {
-      "description": "kept = row stays; removed = row drops out in this step; new = created by SELECT; unmatched = outer join row without partner, kept and padded with NULL (the missing partner is null in 'entities'); grouped = a group row made in the GROUP BY step (see 'members'); merged = DISTINCT duplicate, combined into the row named in 'mergedInto'. Reserved for later milestones: passed/rejected, inserted/updated/deleted (DML), violation (constraint).",
+      "description": "kept = row stays; removed = row drops out in this step; new = created by SELECT; unmatched = outer join row without partner, kept and padded with NULL (the missing partner is null in 'entities'); grouped = a group row made in the GROUP BY step (see 'members'); merged = DISTINCT duplicate, combined into the row named in 'mergedInto'. Reserved for later milestones: passed/rejected, inserted/updated/deleted (DML), violation (constraint). DML: inserted/updated/deleted = changed by the statement (in its action step); violation = the row that breaks a constraint (see 'violation'). In DML WHERE steps, 'removed' means: not affected, stays in the table.",
       "enum": [
         "kept",
         "removed",
@@ -475,12 +523,12 @@
         "unmatched",
         "grouped",
         "merged",
-        "passed",
-        "rejected",
         "inserted",
         "updated",
         "deleted",
-        "violation"
+        "violation",
+        "passed",
+        "rejected"
       ]
     },
     "stepRow": {
@@ -536,6 +584,61 @@
         "mergedInto": {
           "description": "DISTINCT only: rowId of the first equal row (status kept) this duplicate is combined into.",
           "type": "string"
+        },
+        "changes": {
+          "description": "UPDATE only: changed columns with old and new value.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "column",
+              "old",
+              "new"
+            ],
+            "properties": {
+              "column": {
+                "$ref": "#/$defs/identifier"
+              },
+              "old": {
+                "$ref": "#/$defs/value"
+              },
+              "new": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          }
+        },
+        "violation": {
+          "description": "The constraint this row breaks (status 'violation').",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "constraint",
+            "kind"
+          ],
+          "properties": {
+            "constraint": {
+              "type": "string"
+            },
+            "kind": {
+              "description": "FK = parent key not found; FK_CHILD = row is still referenced by child rows.",
+              "enum": [
+                "PK",
+                "UK",
+                "FK",
+                "FK_CHILD",
+                "CHECK",
+                "NOT_NULL"
+              ]
+            },
+            "column": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
         }
       }
     },
@@ -571,7 +674,8 @@
             "INSERT",
             "UPDATE",
             "DELETE",
-            "DDL"
+            "DDL",
+            "ROLLBACK"
           ]
         },
         "sqlRange": {
@@ -828,6 +932,71 @@
                   },
                   "distinct": {
                     "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "transaction": {
+          "description": "ROLLBACK step: ROLLBACK = demo dry run undoes the statement; STATEMENT_ROLLBACK = Oracle undoes the failed statement.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "ROLLBACK",
+                "STATEMENT_ROLLBACK",
+                "COMMIT"
+              ]
+            }
+          }
+        },
+        "ddl": {
+          "description": "DDL step: which schema objects appear in this step. The ERD hides them before.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "adds"
+          ],
+          "properties": {
+            "action": {
+              "enum": [
+                "CREATE_TABLE",
+                "ALTER_TABLE",
+                "CREATE_INDEX"
+              ]
+            },
+            "adds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "table"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "table",
+                      "column",
+                      "constraint",
+                      "index"
+                    ]
+                  },
+                  "table": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 }
               }
