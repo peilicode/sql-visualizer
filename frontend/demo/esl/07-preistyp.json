@@ -1,0 +1,1107 @@
+{
+  "formatVersion": "1.2",
+  "source": "demo",
+  "dataset": "esl",
+  "statement": {
+    "sql": "SELECT preistyp, COUNT(*) AS anzahl,\n       MIN(betrag) AS billigster, MAX(betrag) AS teuerster\nFROM preis\nGROUP BY preistyp",
+    "kind": "SELECT",
+    "sources": [
+      {
+        "table": "PREIS",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "PREIS",
+        "owner": null,
+        "columns": [
+          {
+            "name": "PREIS_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "PRODUKT_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "FILIALE_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 4,
+            "scale": 0
+          },
+          {
+            "name": "PREISTYP",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10
+          },
+          {
+            "name": "BETRAG",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 2
+          },
+          {
+            "name": "GUELTIG_VON",
+            "type": "DATE",
+            "nullable": false
+          },
+          {
+            "name": "GUELTIG_BIS",
+            "type": "DATE",
+            "nullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_PREIS",
+          "columns": [
+            "PREIS_ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_PREIS",
+            "columns": [
+              "PRODUKT_ID",
+              "FILIALE_ID",
+              "PREISTYP",
+              "GUELTIG_VON"
+            ]
+          }
+        ],
+        "foreignKeys": [
+          {
+            "name": "FK_PREIS_PRODUKT",
+            "columns": [
+              "PRODUKT_ID"
+            ],
+            "refTable": "PRODUKT",
+            "refColumns": [
+              "PRODUKT_ID"
+            ]
+          },
+          {
+            "name": "FK_PREIS_FILIALE",
+            "columns": [
+              "FILIALE_ID"
+            ],
+            "refTable": "FILIALE",
+            "refColumns": [
+              "FILIALE_ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_PREIS_TYP",
+            "condition": "preistyp IN ('NORMAL','AKTION')"
+          },
+          {
+            "name": "CK_PREIS_BETRAG",
+            "condition": "betrag > 0"
+          },
+          {
+            "name": "CK_PREIS_ZEITRAUM",
+            "condition": "gueltig_bis IS NULL OR gueltig_bis >= gueltig_von"
+          }
+        ],
+        "rowCount": 21
+      }
+    ]
+  },
+  "entities": {
+    "PREIS#1": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "1"
+      },
+      "values": {
+        "PREIS_ID": "1",
+        "PRODUKT_ID": "1",
+        "FILIALE_ID": "1",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.29",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#2": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "2"
+      },
+      "values": {
+        "PREIS_ID": "2",
+        "PRODUKT_ID": "2",
+        "FILIALE_ID": "1",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "2.49",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#3": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "3"
+      },
+      "values": {
+        "PREIS_ID": "3",
+        "PRODUKT_ID": "3",
+        "FILIALE_ID": "1",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.19",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#4": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "4"
+      },
+      "values": {
+        "PREIS_ID": "4",
+        "PRODUKT_ID": "5",
+        "FILIALE_ID": "1",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.09",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#5": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "5"
+      },
+      "values": {
+        "PREIS_ID": "5",
+        "PRODUKT_ID": "7",
+        "FILIALE_ID": "1",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "0.99",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#6": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "6"
+      },
+      "values": {
+        "PREIS_ID": "6",
+        "PRODUKT_ID": "1",
+        "FILIALE_ID": "2",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.34",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#7": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "7"
+      },
+      "values": {
+        "PREIS_ID": "7",
+        "PRODUKT_ID": "2",
+        "FILIALE_ID": "2",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "2.54",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#8": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "8"
+      },
+      "values": {
+        "PREIS_ID": "8",
+        "PRODUKT_ID": "3",
+        "FILIALE_ID": "2",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.24",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#9": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "9"
+      },
+      "values": {
+        "PREIS_ID": "9",
+        "PRODUKT_ID": "5",
+        "FILIALE_ID": "2",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.14",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#10": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "10"
+      },
+      "values": {
+        "PREIS_ID": "10",
+        "PRODUKT_ID": "7",
+        "FILIALE_ID": "2",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.04",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#11": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "11"
+      },
+      "values": {
+        "PREIS_ID": "11",
+        "PRODUKT_ID": "1",
+        "FILIALE_ID": "3",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.29",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#12": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "12"
+      },
+      "values": {
+        "PREIS_ID": "12",
+        "PRODUKT_ID": "2",
+        "FILIALE_ID": "3",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "2.49",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#13": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "13"
+      },
+      "values": {
+        "PREIS_ID": "13",
+        "PRODUKT_ID": "3",
+        "FILIALE_ID": "3",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.19",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#14": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "14"
+      },
+      "values": {
+        "PREIS_ID": "14",
+        "PRODUKT_ID": "5",
+        "FILIALE_ID": "3",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "1.09",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#15": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "15"
+      },
+      "values": {
+        "PREIS_ID": "15",
+        "PRODUKT_ID": "7",
+        "FILIALE_ID": "3",
+        "PREISTYP": "NORMAL",
+        "BETRAG": "0.99",
+        "GUELTIG_VON": "2026-01-01T00:00:00",
+        "GUELTIG_BIS": null
+      }
+    },
+    "PREIS#16": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "16"
+      },
+      "values": {
+        "PREIS_ID": "16",
+        "PRODUKT_ID": "1",
+        "FILIALE_ID": "1",
+        "PREISTYP": "AKTION",
+        "BETRAG": "0.99",
+        "GUELTIG_VON": "2026-11-23T00:00:00",
+        "GUELTIG_BIS": "2026-11-29T00:00:00"
+      }
+    },
+    "PREIS#17": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "17"
+      },
+      "values": {
+        "PREIS_ID": "17",
+        "PRODUKT_ID": "2",
+        "FILIALE_ID": "1",
+        "PREISTYP": "AKTION",
+        "BETRAG": "1.99",
+        "GUELTIG_VON": "2026-11-23T00:00:00",
+        "GUELTIG_BIS": "2026-11-29T00:00:00"
+      }
+    },
+    "PREIS#18": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "18"
+      },
+      "values": {
+        "PREIS_ID": "18",
+        "PRODUKT_ID": "5",
+        "FILIALE_ID": "2",
+        "PREISTYP": "AKTION",
+        "BETRAG": "0.79",
+        "GUELTIG_VON": "2026-11-30T00:00:00",
+        "GUELTIG_BIS": "2026-12-06T00:00:00"
+      }
+    },
+    "PREIS#19": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "19"
+      },
+      "values": {
+        "PREIS_ID": "19",
+        "PRODUKT_ID": "7",
+        "FILIALE_ID": "3",
+        "PREISTYP": "AKTION",
+        "BETRAG": "0.69",
+        "GUELTIG_VON": "2026-11-30T00:00:00",
+        "GUELTIG_BIS": "2026-12-06T00:00:00"
+      }
+    },
+    "PREIS#20": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "20"
+      },
+      "values": {
+        "PREIS_ID": "20",
+        "PRODUKT_ID": "3",
+        "FILIALE_ID": "1",
+        "PREISTYP": "AKTION",
+        "BETRAG": "0.99",
+        "GUELTIG_VON": "2026-12-07T00:00:00",
+        "GUELTIG_BIS": "2026-12-13T00:00:00"
+      }
+    },
+    "PREIS#21": {
+      "table": "PREIS",
+      "key": {
+        "PREIS_ID": "21"
+      },
+      "values": {
+        "PREIS_ID": "21",
+        "PRODUKT_ID": "1",
+        "FILIALE_ID": "2",
+        "PREISTYP": "AKTION",
+        "BETRAG": "0.99",
+        "GUELTIG_VON": "2026-11-23T00:00:00",
+        "GUELTIG_BIS": "2026-11-29T00:00:00"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "from",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 96,
+        "end": 106
+      },
+      "explanation": {
+        "key": "step.from",
+        "params": {
+          "table": "PREIS",
+          "rows": 21
+        }
+      },
+      "columns": [
+        {
+          "label": "PREIS_ID",
+          "sourceTable": "PREIS",
+          "sourceColumn": "PREIS_ID"
+        },
+        {
+          "label": "PRODUKT_ID",
+          "sourceTable": "PREIS",
+          "sourceColumn": "PRODUKT_ID"
+        },
+        {
+          "label": "FILIALE_ID",
+          "sourceTable": "PREIS",
+          "sourceColumn": "FILIALE_ID"
+        },
+        {
+          "label": "PREISTYP",
+          "sourceTable": "PREIS",
+          "sourceColumn": "PREISTYP"
+        },
+        {
+          "label": "BETRAG",
+          "sourceTable": "PREIS",
+          "sourceColumn": "BETRAG"
+        },
+        {
+          "label": "GUELTIG_VON",
+          "sourceTable": "PREIS",
+          "sourceColumn": "GUELTIG_VON"
+        },
+        {
+          "label": "GUELTIG_BIS",
+          "sourceTable": "PREIS",
+          "sourceColumn": "GUELTIG_BIS"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "PREIS#1",
+          "entities": [
+            "PREIS#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "1",
+            "1",
+            "NORMAL",
+            "1.29",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#2",
+          "entities": [
+            "PREIS#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2",
+            "1",
+            "NORMAL",
+            "2.49",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#3",
+          "entities": [
+            "PREIS#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "3",
+            "1",
+            "NORMAL",
+            "1.19",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#4",
+          "entities": [
+            "PREIS#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "5",
+            "1",
+            "NORMAL",
+            "1.09",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#5",
+          "entities": [
+            "PREIS#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "7",
+            "1",
+            "NORMAL",
+            "0.99",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#6",
+          "entities": [
+            "PREIS#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "1",
+            "2",
+            "NORMAL",
+            "1.34",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#7",
+          "entities": [
+            "PREIS#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "2",
+            "2",
+            "NORMAL",
+            "2.54",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#8",
+          "entities": [
+            "PREIS#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "3",
+            "2",
+            "NORMAL",
+            "1.24",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#9",
+          "entities": [
+            "PREIS#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "5",
+            "2",
+            "NORMAL",
+            "1.14",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#10",
+          "entities": [
+            "PREIS#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "7",
+            "2",
+            "NORMAL",
+            "1.04",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#11",
+          "entities": [
+            "PREIS#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "1",
+            "3",
+            "NORMAL",
+            "1.29",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#12",
+          "entities": [
+            "PREIS#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "2",
+            "3",
+            "NORMAL",
+            "2.49",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#13",
+          "entities": [
+            "PREIS#13"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "3",
+            "3",
+            "NORMAL",
+            "1.19",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#14",
+          "entities": [
+            "PREIS#14"
+          ],
+          "status": "kept",
+          "cells": [
+            "14",
+            "5",
+            "3",
+            "NORMAL",
+            "1.09",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#15",
+          "entities": [
+            "PREIS#15"
+          ],
+          "status": "kept",
+          "cells": [
+            "15",
+            "7",
+            "3",
+            "NORMAL",
+            "0.99",
+            "2026-01-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "PREIS#16",
+          "entities": [
+            "PREIS#16"
+          ],
+          "status": "kept",
+          "cells": [
+            "16",
+            "1",
+            "1",
+            "AKTION",
+            "0.99",
+            "2026-11-23T00:00:00",
+            "2026-11-29T00:00:00"
+          ]
+        },
+        {
+          "rowId": "PREIS#17",
+          "entities": [
+            "PREIS#17"
+          ],
+          "status": "kept",
+          "cells": [
+            "17",
+            "2",
+            "1",
+            "AKTION",
+            "1.99",
+            "2026-11-23T00:00:00",
+            "2026-11-29T00:00:00"
+          ]
+        },
+        {
+          "rowId": "PREIS#18",
+          "entities": [
+            "PREIS#18"
+          ],
+          "status": "kept",
+          "cells": [
+            "18",
+            "5",
+            "2",
+            "AKTION",
+            "0.79",
+            "2026-11-30T00:00:00",
+            "2026-12-06T00:00:00"
+          ]
+        },
+        {
+          "rowId": "PREIS#19",
+          "entities": [
+            "PREIS#19"
+          ],
+          "status": "kept",
+          "cells": [
+            "19",
+            "7",
+            "3",
+            "AKTION",
+            "0.69",
+            "2026-11-30T00:00:00",
+            "2026-12-06T00:00:00"
+          ]
+        },
+        {
+          "rowId": "PREIS#20",
+          "entities": [
+            "PREIS#20"
+          ],
+          "status": "kept",
+          "cells": [
+            "20",
+            "3",
+            "1",
+            "AKTION",
+            "0.99",
+            "2026-12-07T00:00:00",
+            "2026-12-13T00:00:00"
+          ]
+        },
+        {
+          "rowId": "PREIS#21",
+          "entities": [
+            "PREIS#21"
+          ],
+          "status": "kept",
+          "cells": [
+            "21",
+            "1",
+            "2",
+            "AKTION",
+            "0.99",
+            "2026-11-23T00:00:00",
+            "2026-11-29T00:00:00"
+          ]
+        }
+      ],
+      "rowCount": 21,
+      "rowLimitHit": false
+    },
+    {
+      "id": "groupBy",
+      "clause": "GROUP_BY",
+      "sqlRange": {
+        "start": 107,
+        "end": 124
+      },
+      "explanation": {
+        "key": "step.groupBy",
+        "params": {
+          "expressions": "preistyp",
+          "groups": 2,
+          "rows": 21
+        }
+      },
+      "columns": [
+        {
+          "label": "PREISTYP",
+          "sourceTable": "PREIS",
+          "sourceColumn": "PREISTYP"
+        },
+        {
+          "label": "COUNT(*)",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        },
+        {
+          "label": "MIN(betrag)",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "MIN(betrag)",
+          "type": "NUMBER"
+        },
+        {
+          "label": "MAX(betrag)",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "MAX(betrag)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:AKTION",
+          "entities": [],
+          "members": [
+            "PREIS#16",
+            "PREIS#17",
+            "PREIS#18",
+            "PREIS#19",
+            "PREIS#20",
+            "PREIS#21"
+          ],
+          "status": "grouped",
+          "cells": [
+            "AKTION",
+            "6",
+            "0.69",
+            "1.99"
+          ]
+        },
+        {
+          "rowId": "G:NORMAL",
+          "entities": [],
+          "members": [
+            "PREIS#1",
+            "PREIS#2",
+            "PREIS#3",
+            "PREIS#4",
+            "PREIS#5",
+            "PREIS#6",
+            "PREIS#7",
+            "PREIS#8",
+            "PREIS#9",
+            "PREIS#10",
+            "PREIS#11",
+            "PREIS#12",
+            "PREIS#13",
+            "PREIS#14",
+            "PREIS#15"
+          ],
+          "status": "grouped",
+          "cells": [
+            "NORMAL",
+            "15",
+            "0.99",
+            "2.54"
+          ]
+        }
+      ],
+      "rowCount": 2,
+      "rowLimitHit": false,
+      "detail": {
+        "groupBy": {
+          "expressions": [
+            "preistyp"
+          ],
+          "aggregates": [
+            {
+              "label": "COUNT(*)",
+              "function": "COUNT",
+              "argument": "*",
+              "distinct": false
+            },
+            {
+              "label": "MIN(betrag)",
+              "function": "MIN",
+              "argument": "betrag",
+              "distinct": false
+            },
+            {
+              "label": "MAX(betrag)",
+              "function": "MAX",
+              "argument": "betrag",
+              "distinct": false
+            }
+          ]
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.group.noOrder"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "clause": "SELECT",
+      "sqlRange": {
+        "start": 0,
+        "end": 95
+      },
+      "explanation": {
+        "key": "step.select",
+        "params": {
+          "columns": "PREISTYP, ANZAHL, BILLIGSTER, TEUERSTER"
+        }
+      },
+      "columns": [
+        {
+          "label": "PREISTYP",
+          "sourceTable": "PREIS",
+          "sourceColumn": "PREISTYP"
+        },
+        {
+          "label": "ANZAHL",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        },
+        {
+          "label": "BILLIGSTER",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "MIN(betrag)",
+          "type": "NUMBER"
+        },
+        {
+          "label": "TEUERSTER",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "MAX(betrag)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:AKTION",
+          "entities": [],
+          "members": [
+            "PREIS#16",
+            "PREIS#17",
+            "PREIS#18",
+            "PREIS#19",
+            "PREIS#20",
+            "PREIS#21"
+          ],
+          "status": "kept",
+          "cells": [
+            "AKTION",
+            "6",
+            "0.69",
+            "1.99"
+          ]
+        },
+        {
+          "rowId": "G:NORMAL",
+          "entities": [],
+          "members": [
+            "PREIS#1",
+            "PREIS#2",
+            "PREIS#3",
+            "PREIS#4",
+            "PREIS#5",
+            "PREIS#6",
+            "PREIS#7",
+            "PREIS#8",
+            "PREIS#9",
+            "PREIS#10",
+            "PREIS#11",
+            "PREIS#12",
+            "PREIS#13",
+            "PREIS#14",
+            "PREIS#15"
+          ],
+          "status": "kept",
+          "cells": [
+            "NORMAL",
+            "15",
+            "0.99",
+            "2.54"
+          ]
+        }
+      ],
+      "rowCount": 2,
+      "rowLimitHit": false
+    }
+  ],
+  "result": {
+    "columns": [
+      {
+        "label": "PREISTYP",
+        "sourceTable": "PREIS",
+        "sourceColumn": "PREISTYP"
+      },
+      {
+        "label": "ANZAHL",
+        "sourceTable": null,
+        "sourceColumn": null,
+        "expression": "COUNT(*)",
+        "type": "NUMBER"
+      },
+      {
+        "label": "BILLIGSTER",
+        "sourceTable": null,
+        "sourceColumn": null,
+        "expression": "MIN(betrag)",
+        "type": "NUMBER"
+      },
+      {
+        "label": "TEUERSTER",
+        "sourceTable": null,
+        "sourceColumn": null,
+        "expression": "MAX(betrag)",
+        "type": "NUMBER"
+      }
+    ],
+    "rows": [
+      {
+        "rowId": "G:AKTION",
+        "cells": [
+          "AKTION",
+          "6",
+          "0.69",
+          "1.99"
+        ]
+      },
+      {
+        "rowId": "G:NORMAL",
+        "cells": [
+          "NORMAL",
+          "15",
+          "0.99",
+          "2.54"
+        ]
+      }
+    ],
+    "rowCount": 2,
+    "rowLimitHit": false
+  },
+  "error": null
+}

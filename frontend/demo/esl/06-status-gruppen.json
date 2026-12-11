@@ -1,0 +1,980 @@
+{
+  "formatVersion": "1.2",
+  "source": "demo",
+  "dataset": "esl",
+  "statement": {
+    "sql": "SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\nFROM esl\nGROUP BY status\nORDER BY anzahl DESC",
+    "kind": "SELECT",
+    "sources": [
+      {
+        "table": "ESL",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "ESL",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ESL_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "HARDWARE_ID",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 12
+          },
+          {
+            "name": "BATTERIE_PROZENT",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "STATUS",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10,
+            "default": "'OK'"
+          },
+          {
+            "name": "GATEWAY_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 4,
+            "scale": 0
+          },
+          {
+            "name": "TYP_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "FIRMWARE_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_ESL",
+          "columns": [
+            "ESL_ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_ESL_HW",
+            "columns": [
+              "HARDWARE_ID"
+            ]
+          }
+        ],
+        "foreignKeys": [
+          {
+            "name": "FK_ESL_GATEWAY",
+            "columns": [
+              "GATEWAY_ID"
+            ],
+            "refTable": "GATEWAY",
+            "refColumns": [
+              "GATEWAY_ID"
+            ]
+          },
+          {
+            "name": "FK_ESL_TYP",
+            "columns": [
+              "TYP_ID"
+            ],
+            "refTable": "ESL_TYP",
+            "refColumns": [
+              "TYP_ID"
+            ]
+          },
+          {
+            "name": "FK_ESL_FIRMWARE",
+            "columns": [
+              "FIRMWARE_ID"
+            ],
+            "refTable": "FIRMWARE",
+            "refColumns": [
+              "FIRMWARE_ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_ESL_BATTERIE",
+            "condition": "batterie_prozent BETWEEN 0 AND 100"
+          },
+          {
+            "name": "CK_ESL_STATUS",
+            "condition": "status IN ('OK','DEFEKT','OFFLINE')"
+          }
+        ],
+        "rowCount": 14
+      }
+    ]
+  },
+  "entities": {
+    "ESL#1": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "1"
+      },
+      "values": {
+        "ESL_ID": "1",
+        "HARDWARE_ID": "E-0001",
+        "BATTERIE_PROZENT": "87",
+        "STATUS": "OK",
+        "GATEWAY_ID": "1",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#2": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "2"
+      },
+      "values": {
+        "ESL_ID": "2",
+        "HARDWARE_ID": "E-0002",
+        "BATTERIE_PROZENT": "64",
+        "STATUS": "OK",
+        "GATEWAY_ID": "1",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#3": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "3"
+      },
+      "values": {
+        "ESL_ID": "3",
+        "HARDWARE_ID": "E-0003",
+        "BATTERIE_PROZENT": "15",
+        "STATUS": "OK",
+        "GATEWAY_ID": "1",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#4": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "4"
+      },
+      "values": {
+        "ESL_ID": "4",
+        "HARDWARE_ID": "E-0004",
+        "BATTERIE_PROZENT": "92",
+        "STATUS": "OK",
+        "GATEWAY_ID": "2",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#5": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "5"
+      },
+      "values": {
+        "ESL_ID": "5",
+        "HARDWARE_ID": "E-0005",
+        "BATTERIE_PROZENT": "48",
+        "STATUS": "OK",
+        "GATEWAY_ID": "2",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#6": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "6"
+      },
+      "values": {
+        "ESL_ID": "6",
+        "HARDWARE_ID": "E-0006",
+        "BATTERIE_PROZENT": "0",
+        "STATUS": "DEFEKT",
+        "GATEWAY_ID": "3",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "1"
+      }
+    },
+    "ESL#7": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "7"
+      },
+      "values": {
+        "ESL_ID": "7",
+        "HARDWARE_ID": "E-0007",
+        "BATTERIE_PROZENT": "73",
+        "STATUS": "OK",
+        "GATEWAY_ID": "3",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#8": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "8"
+      },
+      "values": {
+        "ESL_ID": "8",
+        "HARDWARE_ID": "E-0008",
+        "BATTERIE_PROZENT": "18",
+        "STATUS": "OK",
+        "GATEWAY_ID": "3",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#9": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "9"
+      },
+      "values": {
+        "ESL_ID": "9",
+        "HARDWARE_ID": "E-0009",
+        "BATTERIE_PROZENT": "55",
+        "STATUS": "OK",
+        "GATEWAY_ID": "4",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#10": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "10"
+      },
+      "values": {
+        "ESL_ID": "10",
+        "HARDWARE_ID": "E-0010",
+        "BATTERIE_PROZENT": "81",
+        "STATUS": "OK",
+        "GATEWAY_ID": "4",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#11": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "11"
+      },
+      "values": {
+        "ESL_ID": "11",
+        "HARDWARE_ID": "E-0011",
+        "BATTERIE_PROZENT": "39",
+        "STATUS": "OFFLINE",
+        "GATEWAY_ID": "5",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "1"
+      }
+    },
+    "ESL#12": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "12"
+      },
+      "values": {
+        "ESL_ID": "12",
+        "HARDWARE_ID": "E-0012",
+        "BATTERIE_PROZENT": "95",
+        "STATUS": "OK",
+        "GATEWAY_ID": "5",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#13": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "13"
+      },
+      "values": {
+        "ESL_ID": "13",
+        "HARDWARE_ID": "E-0013",
+        "BATTERIE_PROZENT": "12",
+        "STATUS": "OK",
+        "GATEWAY_ID": "5",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#14": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "14"
+      },
+      "values": {
+        "ESL_ID": "14",
+        "HARDWARE_ID": "E-0014",
+        "BATTERIE_PROZENT": "100",
+        "STATUS": "OK",
+        "GATEWAY_ID": "2",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "3"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "from",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 82,
+        "end": 90
+      },
+      "explanation": {
+        "key": "step.from",
+        "params": {
+          "table": "ESL",
+          "rows": 14
+        }
+      },
+      "columns": [
+        {
+          "label": "ESL_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "ESL_ID"
+        },
+        {
+          "label": "HARDWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "HARDWARE_ID"
+        },
+        {
+          "label": "BATTERIE_PROZENT",
+          "sourceTable": "ESL",
+          "sourceColumn": "BATTERIE_PROZENT"
+        },
+        {
+          "label": "STATUS",
+          "sourceTable": "ESL",
+          "sourceColumn": "STATUS"
+        },
+        {
+          "label": "GATEWAY_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "GATEWAY_ID"
+        },
+        {
+          "label": "TYP_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "TYP_ID"
+        },
+        {
+          "label": "FIRMWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "FIRMWARE_ID"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "ESL#1",
+          "entities": [
+            "ESL#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "E-0001",
+            "87",
+            "OK",
+            "1",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL#2",
+          "entities": [
+            "ESL#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "E-0002",
+            "64",
+            "OK",
+            "1",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL#3",
+          "entities": [
+            "ESL#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "E-0003",
+            "15",
+            "OK",
+            "1",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL#4",
+          "entities": [
+            "ESL#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "E-0004",
+            "92",
+            "OK",
+            "2",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL#5",
+          "entities": [
+            "ESL#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "E-0005",
+            "48",
+            "OK",
+            "2",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL#6",
+          "entities": [
+            "ESL#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "E-0006",
+            "0",
+            "DEFEKT",
+            "3",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "ESL#7",
+          "entities": [
+            "ESL#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "E-0007",
+            "73",
+            "OK",
+            "3",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL#8",
+          "entities": [
+            "ESL#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "E-0008",
+            "18",
+            "OK",
+            "3",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL#9",
+          "entities": [
+            "ESL#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "E-0009",
+            "55",
+            "OK",
+            "4",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL#10",
+          "entities": [
+            "ESL#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "E-0010",
+            "81",
+            "OK",
+            "4",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL#11",
+          "entities": [
+            "ESL#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "E-0011",
+            "39",
+            "OFFLINE",
+            "5",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "ESL#12",
+          "entities": [
+            "ESL#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "E-0012",
+            "95",
+            "OK",
+            "5",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL#13",
+          "entities": [
+            "ESL#13"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "E-0013",
+            "12",
+            "OK",
+            "5",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL#14",
+          "entities": [
+            "ESL#14"
+          ],
+          "status": "kept",
+          "cells": [
+            "14",
+            "E-0014",
+            "100",
+            "OK",
+            "2",
+            "2",
+            "3"
+          ]
+        }
+      ],
+      "rowCount": 14,
+      "rowLimitHit": false
+    },
+    {
+      "id": "groupBy",
+      "clause": "GROUP_BY",
+      "sqlRange": {
+        "start": 91,
+        "end": 106
+      },
+      "explanation": {
+        "key": "step.groupBy",
+        "params": {
+          "expressions": "status",
+          "groups": 3,
+          "rows": 14
+        }
+      },
+      "columns": [
+        {
+          "label": "STATUS",
+          "sourceTable": "ESL",
+          "sourceColumn": "STATUS"
+        },
+        {
+          "label": "COUNT(*)",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        },
+        {
+          "label": "AVG(batterie_prozent)",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "AVG(batterie_prozent)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:DEFEKT",
+          "entities": [],
+          "members": [
+            "ESL#6"
+          ],
+          "status": "grouped",
+          "cells": [
+            "DEFEKT",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "rowId": "G:OFFLINE",
+          "entities": [],
+          "members": [
+            "ESL#11"
+          ],
+          "status": "grouped",
+          "cells": [
+            "OFFLINE",
+            "1",
+            "39"
+          ]
+        },
+        {
+          "rowId": "G:OK",
+          "entities": [],
+          "members": [
+            "ESL#1",
+            "ESL#2",
+            "ESL#3",
+            "ESL#4",
+            "ESL#5",
+            "ESL#7",
+            "ESL#8",
+            "ESL#9",
+            "ESL#10",
+            "ESL#12",
+            "ESL#13",
+            "ESL#14"
+          ],
+          "status": "grouped",
+          "cells": [
+            "OK",
+            "12",
+            "61.666666666666666666666666666666666667"
+          ]
+        }
+      ],
+      "rowCount": 3,
+      "rowLimitHit": false,
+      "detail": {
+        "groupBy": {
+          "expressions": [
+            "status"
+          ],
+          "aggregates": [
+            {
+              "label": "COUNT(*)",
+              "function": "COUNT",
+              "argument": "*",
+              "distinct": false
+            },
+            {
+              "label": "AVG(batterie_prozent)",
+              "function": "AVG",
+              "argument": "batterie_prozent",
+              "distinct": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "select",
+      "clause": "SELECT",
+      "sqlRange": {
+        "start": 0,
+        "end": 81
+      },
+      "explanation": {
+        "key": "step.select",
+        "params": {
+          "columns": "STATUS, ANZAHL, AKKU"
+        }
+      },
+      "columns": [
+        {
+          "label": "STATUS",
+          "sourceTable": "ESL",
+          "sourceColumn": "STATUS"
+        },
+        {
+          "label": "ANZAHL",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        },
+        {
+          "label": "AKKU",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "ROUND(AVG(batterie_prozent), 1)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:DEFEKT",
+          "entities": [],
+          "members": [
+            "ESL#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "DEFEKT",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "rowId": "G:OFFLINE",
+          "entities": [],
+          "members": [
+            "ESL#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "OFFLINE",
+            "1",
+            "39"
+          ]
+        },
+        {
+          "rowId": "G:OK",
+          "entities": [],
+          "members": [
+            "ESL#1",
+            "ESL#2",
+            "ESL#3",
+            "ESL#4",
+            "ESL#5",
+            "ESL#7",
+            "ESL#8",
+            "ESL#9",
+            "ESL#10",
+            "ESL#12",
+            "ESL#13",
+            "ESL#14"
+          ],
+          "status": "kept",
+          "cells": [
+            "OK",
+            "12",
+            "61.7"
+          ]
+        }
+      ],
+      "rowCount": 3,
+      "rowLimitHit": false,
+      "hints": [
+        {
+          "key": "hint.group.roundAvg"
+        }
+      ]
+    },
+    {
+      "id": "orderBy",
+      "clause": "ORDER_BY",
+      "sqlRange": {
+        "start": 107,
+        "end": 127
+      },
+      "explanation": {
+        "key": "step.orderBy",
+        "params": {
+          "keys": "anzahl DESC"
+        }
+      },
+      "columns": [
+        {
+          "label": "STATUS",
+          "sourceTable": "ESL",
+          "sourceColumn": "STATUS"
+        },
+        {
+          "label": "ANZAHL",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        },
+        {
+          "label": "AKKU",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "ROUND(AVG(batterie_prozent), 1)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:OK",
+          "entities": [],
+          "members": [
+            "ESL#1",
+            "ESL#2",
+            "ESL#3",
+            "ESL#4",
+            "ESL#5",
+            "ESL#7",
+            "ESL#8",
+            "ESL#9",
+            "ESL#10",
+            "ESL#12",
+            "ESL#13",
+            "ESL#14"
+          ],
+          "status": "kept",
+          "cells": [
+            "OK",
+            "12",
+            "61.7"
+          ]
+        },
+        {
+          "rowId": "G:DEFEKT",
+          "entities": [],
+          "members": [
+            "ESL#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "DEFEKT",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "rowId": "G:OFFLINE",
+          "entities": [],
+          "members": [
+            "ESL#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "OFFLINE",
+            "1",
+            "39"
+          ]
+        }
+      ],
+      "rowCount": 3,
+      "rowLimitHit": false,
+      "detail": {
+        "sortKeys": [
+          {
+            "label": "anzahl",
+            "direction": "DESC",
+            "nulls": "FIRST"
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "columns": [
+      {
+        "label": "STATUS",
+        "sourceTable": "ESL",
+        "sourceColumn": "STATUS"
+      },
+      {
+        "label": "ANZAHL",
+        "sourceTable": null,
+        "sourceColumn": null,
+        "expression": "COUNT(*)",
+        "type": "NUMBER"
+      },
+      {
+        "label": "AKKU",
+        "sourceTable": null,
+        "sourceColumn": null,
+        "expression": "ROUND(AVG(batterie_prozent), 1)",
+        "type": "NUMBER"
+      }
+    ],
+    "rows": [
+      {
+        "rowId": "G:OK",
+        "cells": [
+          "OK",
+          "12",
+          "61.7"
+        ]
+      },
+      {
+        "rowId": "G:DEFEKT",
+        "cells": [
+          "DEFEKT",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "rowId": "G:OFFLINE",
+        "cells": [
+          "OFFLINE",
+          "1",
+          "39"
+        ]
+      }
+    ],
+    "rowCount": 3,
+    "rowLimitHit": false
+  },
+  "error": null
+}

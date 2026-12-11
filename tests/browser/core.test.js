@@ -4,7 +4,7 @@ import { formatValue, shorten } from "../../frontend/js/core/format.js";
 import { splitByRange, normalizeSql } from "../../frontend/js/core/sql-range.js";
 import { buildColorScale, colorSlot } from "../../frontend/js/core/colors.js";
 import { resolveLook, nameTagText, columnsMentioned, checkMapping } from "../../frontend/js/core/mapping.js";
-import { buildModel, figureLook } from "../../frontend/js/core/step-model.js";
+import { buildModel, figureLook, basketLook } from "../../frontend/js/core/step-model.js";
 import { sceneAt, droppedRightOnly } from "../../frontend/js/core/scene.js";
 import { computeLayout } from "../../frontend/js/core/layout.js";
 import { initialPlayer, playerReducer } from "../../frontend/js/core/player.js";
@@ -209,6 +209,66 @@ await test("join: three tables keep entity order and lineage", async () => {
   for (const u of sceneAt(m, k).units) eq(u.instances.length, 3);
 });
 
+// ---------------------------------------------------------------- GROUP BY / HAVING / DISTINCT
+await test("group: baskets per class incl. NULL basket, heads are the students", async () => {
+  const doc = await fetchJson(DEMO + "schule/13-count-pro-klasse.json");
+  const m = buildModel(doc, null);
+  const sc = sceneAt(m, 1);
+  eq(sc.zone, "groups");
+  eq(sc.units.map((u) => u.instances[0]), ["BASKET~G:1", "BASKET~G:2", "BASKET~G:3", "BASKET~G:NULL"]);
+  const heads = m.baskets.get("BASKET~G:1").heads.map((h) => h.key);
+  eq(heads, ["SCHUELER#1~0", "SCHUELER#2~0", "SCHUELER#8~0"]);
+  const L = computeLayout(m, 1, { availableWidth: 1200 });
+  const lena = figOf(L, "SCHUELER#1~0");
+  eq([lena.kind, lena.hidden], ["head", false]);
+  const look = basketLook(m, sc.units[0].row, 1);
+  eq([look.tag, look.lines[0].label, look.lines[0].value, look.members], ["1", "COUNT(*)", "3", 3]);
+  ok(basketLook(m, sc.units[3].row, 1).isNullKey, "NULL basket");
+  eq(basketLook(m, sc.units[0].row, 3).tag, "1"); // after SELECT: first column = klasse_id
+});
+await test("group: AVG shows with a decimal comma (column type NUMBER)", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/14-avg-min-max.json"), null);
+  const look = basketLook(m, sceneAt(m, 1).units[0].row, 1);
+  eq(look.lines[0], { label: "AVG(note)", value: "2,5", isNull: false });
+});
+await test("group: aggregate without GROUP BY gives one basket with all rows", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/16-ohne-group-by.json"), null);
+  const sc = sceneAt(m, 1);
+  eq(sc.units.length, 1);
+  ok(basketLook(m, sc.units[0].row, 1).isAll, "all rows");
+  const L = computeLayout(m, 1, { availableWidth: 1200 });
+  eq(L.figures.find((f) => f.kind === "basket").more, 2); // 8 members, 6 heads shown
+});
+await test("having: rejected basket goes to the pit with its heads", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/17-having.json"), null);
+  const L = computeLayout(m, 2, { availableWidth: 1200 });
+  const b = figOf(L, "BASKET~G:NULL");
+  eq([b.zone, b.scale], ["pit", GEOMETRY.pitScale]);
+  eq(figOf(L, "SCHUELER#7~0").zone, "pit"); // Hannah rides along
+  eq(figOf(L, "BASKET~G:1").zone, "result");
+});
+await test("join + group: the class is one head, other copies are folded", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/22-join-group.json"), null);
+  const b = m.baskets.get("BASKET~G:3AHIF");
+  eq(b.heads.length, 4); // 3AHIF once + Lena, Ben, Ivo
+  eq(b.folded.length, 2);
+  const empty = m.baskets.get("BASKET~G:3DHIF");
+  ok(empty.heads.some((h) => h.key.startsWith("NULL~")), "3DHIF basket holds the NULL partner");
+});
+await test("distinct: duplicates merge into the first equal row with ×n", async () => {
+  const m = buildModel(await fetchJson(DEMO + "schule/20-distinct.json"), null);
+  const sc = sceneAt(m, 2);
+  eq(sc.units.length, 4);
+  eq(sc.merged.length, 4);
+  const L = computeLayout(m, 2, { availableWidth: 1200 });
+  const lena = figOf(L, "SCHUELER#1~0");
+  const ben = figOf(L, "SCHUELER#2~0");
+  eq([ben.merging, ben.x, ben.y], [true, lena.x, lena.y]);
+  eq(lena.count, 3); // Lena, Ben, Ivo all have klasse_id 1
+  const next = computeLayout(m, 3, { availableWidth: 1200 });
+  ok(!figOf(next, "SCHUELER#2~0"), "merged figure gone after DISTINCT");
+});
+
 for (const ds of index.datasets) for (const ex of ds.examples) {
   await test(`layout: ${ex.file} – all steps, no overlap, inside stage`, async () => {
     const doc = await fetchJson(DEMO + ex.file);
@@ -224,7 +284,7 @@ for (const ds of index.datasets) for (const ex of ds.examples) {
         for (const f of L.figures) {
           ok(!keys.has(f.key), `step ${k}: instance ${f.key} placed twice`);
           keys.add(f.key);
-          if (f.hidden) continue;
+          if (f.hidden || f.merging || f.kind === "head") continue;
           const key = `${Math.round(f.x)}:${Math.round(f.y)}`;
           ok(!spots.has(key), `step ${k} width ${width}: two figures at ${key}`);
           spots.add(key);
@@ -232,10 +292,17 @@ for (const ds of index.datasets) for (const ex of ds.examples) {
           ok(f.y >= 0 && f.y + GEOMETRY.figH * f.scale <= L.height + 1, `step ${k} width ${width}: y out of stage (${f.y})`);
         }
         // shown rows + chip = kept rows
-        const kept = doc.steps[k].rows.filter((r) => r.status !== "removed").length;
+        const kept = doc.steps[k].rows.filter((r) => r.status !== "removed" && r.status !== "merged").length;
         const chip = L.chips.find((c) => c.zone !== "pit");
         eq(sc.units.length + (chip ? chip.count : 0), kept, `step ${k}: shown + chip = kept rows`);
-        eq(L.figures.filter((f) => f.zone !== "pit").length, sc.units.reduce((n, u) => n + u.instances.length, 0), `step ${k}: every instance placed`);
+        eq(L.figures.filter((f) => f.zone !== "pit" && f.kind !== "head" && !f.merging).length,
+          sc.units.reduce((n, u) => n + u.instances.length, 0), `step ${k}: every instance placed`);
+        for (const b of L.figures.filter((f) => f.kind === "basket" && !f.hidden)) {
+          const heads = L.figures.filter((f) => f.kind === "head" && !f.hidden && f.zone === b.zone
+            && f.x >= b.x && f.y >= b.y && f.x < b.x + GEOMETRY.basketW * b.scale && f.y < b.y + GEOMETRY.basketH * b.scale);
+          ok(heads.length <= 6, `step ${k}: basket ${b.key} shows ${heads.length} heads`);
+          ok(b.x + GEOMETRY.basketW * b.scale <= L.width + 1, `step ${k} width ${width}: basket out of stage`);
+        }
       }
     }
   });

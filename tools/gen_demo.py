@@ -13,7 +13,7 @@ Usage:  python3 tools/gen_demo.py   (then: .venv/bin/python tools/validate_json.
 """
 import json
 import re
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from functools import cmp_to_key
 from pathlib import Path
 
@@ -192,7 +192,7 @@ def msg(key, **params):
 # A "tuple" is one row of the (joined) intermediate result: {source_key: row dict or None}.
 # Spec lambdas get the plain row for single-table queries and the tuple for joins.
 
-FORMAT_VERSION = "1.1"
+FORMAT_VERSION = "1.2"
 
 
 def build(spec):
@@ -340,6 +340,87 @@ def build(spec):
         steps.append(step)
         current = kept
 
+    # --- GROUP BY (or aggregates without GROUP BY: one group of all rows)
+    grouped = "group" in spec
+    if grouped:
+        g = spec["group"]
+        buckets = {}
+        for t in current:
+            k = tuple(fn(view(t)) for _l, fn, _s in g["keys"])
+            buckets.setdefault(k, []).append(t)
+        if not g["keys"] and not buckets:
+            buckets[()] = []
+        keys_sorted = oracle_sort(list(buckets), [(lambda k, i=i: k[i], "ASC", "LAST") for i in range(len(g["keys"]))])
+        groups = []
+        for k in keys_sorted:
+            members = buckets[k]
+            agg = {a["label"]: aggregate(a, [view(t) for t in members]) for a in g["aggregates"]}
+            gid = "G:" + ("|".join("NULL" if v is None else v for v in k) if g["keys"] else "*")
+            groups.append({"id": gid, "key": list(k), "agg": agg, "members": [row_id(t, n_all) for t in members],
+                           "rows": [view(t) for t in members]})
+        gcols = []
+        for label, _fn, src in g["keys"]:
+            if src and not single:
+                src_key, src_col = src
+                gcols.append({"label": label, "sourceTable": dict(zip(keys, [t for t, _ in sources]))[src_key],
+                              "sourceColumn": src_col, "sourceAlias": dict(zip(keys, [a for _, a in sources]))[src_key]})
+            else:
+                gcols.append({"label": label, "sourceTable": sources[0][0] if src else None, "sourceColumn": src})
+        gcols += [{"label": a["label"], "sourceTable": None, "sourceColumn": None, "expression": a["label"],
+                   "type": expr_type(a["label"], [t for t, _ in sources])} for a in g["aggregates"]]
+        if g["keys"]:
+            expl = msg("step.groupBy", expressions=", ".join(g["expressions"]), groups=len(groups), rows=len(current))
+        else:
+            expl = msg("step.groupAll", rows=len(current))
+        step = {"id": "groupBy", "clause": "GROUP_BY", "sqlRange": rng(sql, g["text"]), "explanation": expl,
+                "columns": gcols,
+                "rows": [{"rowId": gr["id"], "entities": [], "members": gr["members"], "status": "grouped",
+                          "cells": gr["key"] + [gr["agg"][a["label"]] for a in g["aggregates"]]} for gr in groups],
+                "rowCount": len(groups), "rowLimitHit": False,
+                "detail": {"groupBy": {"expressions": g["expressions"], "aggregates": [
+                    {k2: a[k2] for k2 in ("label", "function", "argument", "distinct")} for a in g["aggregates"]]}}}
+        hints = [msg(h) for h in g.get("hints", [])]
+        if "order" not in spec and g["keys"]:
+            hints.append(msg("hint.group.noOrder"))
+        if hints:
+            step["hints"] = hints
+        steps.append(step)
+        current = groups
+
+    def fv(t): return t if grouped else view(t)
+    def rid(t): return t["id"] if grouped else row_id(t, n_all)
+
+    def mk(t, status, cells, note=None, **extra):
+        if grouped:
+            d = {"rowId": t["id"], "entities": [], "members": t["members"], "status": status, "cells": cells}
+        else:
+            d = row(t, n_all, status, cells)
+        if note:
+            d["note"] = note
+        d.update(extra)
+        return d
+
+    # --- HAVING
+    if "having" in spec:
+        h = spec["having"]
+        out, kept = [], []
+        for t in current:
+            res = h["pred"](t)
+            note = msg("note.where.nullIsUnknown", column=h["nullColumn"]) if res is None else None
+            cells = [*t["key"], *[t["agg"][a["label"]] for a in spec["group"]["aggregates"]]]
+            out.append(mk(t, "kept" if res else "removed", cells, note))
+            if res:
+                kept.append(t)
+        step = {"id": "having", "clause": "HAVING", "sqlRange": rng(sql, h["text"]),
+                "explanation": msg("step.having", condition=h["condition"], kept=len(kept),
+                                   removed=len(current) - len(kept)),
+                "columns": gcols, "rows": out, "rowCount": len(out), "rowLimitHit": False,
+                "detail": {"condition": h["condition"]}}
+        if h.get("hints"):
+            step["hints"] = [msg(x) for x in h["hints"]]
+        steps.append(step)
+        current = kept
+
     # --- SELECT
     sel = spec["select"]
     selcols = []
@@ -353,25 +434,51 @@ def build(spec):
             c = {"label": label, "sourceTable": sources[0][0] if src else None, "sourceColumn": src}
         if expr:
             c["expression"] = expr
+            typ = expr_type(expr, [t for t, _ in sources])
+            if typ:
+                c["type"] = typ
         selcols.append(c)
 
-    def project(t): return [fn(view(t)) for _l, fn, _s, _e in sel["columns"]]
+    def project(t): return [fn(fv(t)) for _l, fn, _s, _e in sel["columns"]]
 
     step = {"id": "select", "clause": "SELECT", "sqlRange": rng(sql, sel["text"]),
             "explanation": msg("step.select", columns=", ".join(c["label"] for c in selcols)),
-            "columns": selcols, "rows": [row(t, n_all, "kept", project(t)) for t in current],
+            "columns": selcols, "rows": [mk(t, "kept", project(t)) for t in current],
             "rowCount": len(current), "rowLimitHit": False}
     if sel.get("hints"):
         step["hints"] = [msg(h) for h in sel["hints"]]
     steps.append(step)
 
+    # --- DISTINCT
+    if "distinct" in spec:
+        d = spec["distinct"]
+        first, out, kept = {}, [], []
+        for t in current:
+            cells = project(t)
+            k = tuple(cells)  # NULLs count as equal for DISTINCT
+            if k in first:
+                f = first[k]
+                out.append(mk(t, "merged", cells, msg("note.distinct.duplicate", row=", ".join(
+                    "NULL" if v is None else v for v in project(f))), mergedInto=rid(f)))
+            else:
+                first[k] = t
+                out.append(mk(t, "kept", cells))
+                kept.append(t)
+        step = {"id": "distinct", "clause": "DISTINCT", "sqlRange": rng(sql, d["text"]),
+                "explanation": msg("step.distinct", kept=len(kept), merged=len(current) - len(kept)),
+                "columns": selcols, "rows": out, "rowCount": len(out), "rowLimitHit": False}
+        if d.get("hints"):
+            step["hints"] = [msg(x) for x in d["hints"]]
+        steps.append(step)
+        current = kept
+
     # --- ORDER BY
     if "order" in spec:
         o = spec["order"]
-        current = oracle_sort(current, [(lambda t, f=k["fn"]: f(view(t)), k["dir"], k["nulls"]) for k in o["keys"]])
+        current = oracle_sort(current, [(lambda t, f=k["fn"]: f(fv(t)), k["dir"], k["nulls"]) for k in o["keys"]])
         step = {"id": "orderBy", "clause": "ORDER_BY", "sqlRange": rng(sql, o["text"]),
                 "explanation": msg("step.orderBy", keys=o["keysText"]),
-                "columns": selcols, "rows": [row(t, n_all, "kept", project(t)) for t in current],
+                "columns": selcols, "rows": [mk(t, "kept", project(t)) for t in current],
                 "rowCount": len(current), "rowLimitHit": False,
                 "detail": {"sortKeys": [{"label": k["label"], "direction": k["dir"], "nulls": k["nulls"]}
                                         for k in o["keys"]]}}
@@ -383,7 +490,7 @@ def build(spec):
     if "fetch" in spec:
         f = spec["fetch"]
         nrows = f["rows"]
-        out = [row(t, n_all, "kept" if i < nrows else "removed", project(t)) for i, t in enumerate(current)]
+        out = [mk(t, "kept" if i < nrows else "removed", project(t)) for i, t in enumerate(current)]
         steps.append({"id": "fetch", "clause": "FETCH", "sqlRange": rng(sql, f["text"]),
                       "explanation": msg("step.fetch", rows=nrows, removed=max(0, len(current) - nrows)),
                       "hints": [msg(h) for h in f.get("hints", [])],
@@ -401,10 +508,69 @@ def build(spec):
         "schema": {"tables": [dict(name=t, owner=None, **TABLES[t], rowCount=len(data[t])) for t in tables_used]},
         "entities": entities, "steps": steps,
         "result": {"columns": selcols,
-                   "rows": [{"rowId": row_id(t, n_all), "cells": project(t)} for t in current],
+                   "rows": [{"rowId": rid(t), "cells": project(t)} for t in current],
                    "rowCount": len(current), "rowLimitHit": False},
         "error": None,
     }
+
+
+def fmt_num(d):
+    """Oracle-like NUMBER text: no exponent, no trailing zeros, at most 38 significant digits."""
+    with localcontext() as ctx:
+        ctx.prec = 38
+        d = +d
+    t = format(d.normalize(), "f")
+    return "0" if t in ("-0", "") else t
+
+
+def aggregate(a, rows):
+    """COUNT/SUM/AVG/MIN/MAX like Oracle: NULLs are ignored (except COUNT(*)), empty → NULL (COUNT → 0)."""
+    if a["argument"] == "*":
+        return str(len(rows))
+    vals = [a["fn"](r) for r in rows]
+    vals = [v for v in vals if v is not None]
+    if a["distinct"]:
+        vals = list(dict.fromkeys(vals))
+    f = a["function"]
+    if f == "COUNT":
+        return str(len(vals))
+    if not vals:
+        return None
+    if f in ("MIN", "MAX"):
+        best = vals[0]
+        for v in vals[1:]:
+            c = cmp_values(v, best)
+            if (c < 0 and f == "MIN") or (c > 0 and f == "MAX"):
+                best = v
+        return best
+    total = sum(Decimal(v) for v in vals)
+    if f == "SUM":
+        return fmt_num(total)
+    with localcontext() as ctx:
+        ctx.prec = 38
+        return fmt_num(total / len(vals))
+
+
+AGG_RE = re.compile(r"^\s*(COUNT|SUM|AVG|MIN|MAX|ROUND)\s*\(\s*(?:\w+\.)?(\w+|\*)", re.I)
+
+
+def expr_type(expr, tables):
+    """Oracle type of an aggregate expression: NUMBER, or for MIN/MAX the argument column's type."""
+    m = AGG_RE.match(expr or "")
+    if not m:
+        return None
+    func, arg = m.group(1).upper(), m.group(2).upper()
+    if func in ("MIN", "MAX"):
+        for table in tables:
+            for c in TABLES[table]["columns"]:
+                if c["name"] == arg:
+                    return c["type"]
+        return None
+    return "NUMBER"
+
+
+def agg(label, function, argument, fn=None, distinct=False):
+    return {"label": label, "function": function, "argument": argument, "distinct": distinct, "fn": fn}
 
 
 # ---------------------------------------------------------------- demo queries
@@ -642,6 +808,214 @@ JOIN_SPECS = [
 ]
 
 
+# ---------------------------------------------------------------- M3: GROUP BY, HAVING, DISTINCT
+def gkey(i=0): return lambda g: g["key"][i]
+def gagg(label): return lambda g: g["agg"][label]
+
+
+def num_cmp(fn, op, limit):
+    """Comparison on a value that may be NULL → True/False/None."""
+    def p(x):
+        v = fn(x)
+        if v is None:
+            return None
+        return {"<=": Decimal(v) <= Decimal(limit), ">=": Decimal(v) >= Decimal(limit)}[op]
+    return p
+
+
+def oracle_round(v, digits):
+    if v is None:
+        return None
+    q = Decimal(1).scaleb(-digits)
+    return fmt_num(Decimal(v).quantize(q, rounding="ROUND_HALF_UP"))
+
+
+KLASSE_KEY = ("KLASSE_ID", get("KLASSE_ID"), "KLASSE_ID")
+ORDER_KLASSE = {"text": "ORDER BY klasse_id", "keysText": "klasse_id",
+                "keys": [{"label": "klasse_id", "fn": gkey(), "dir": "ASC", "nulls": "LAST"}]}
+
+
+def school_group(file, title, sql, select_text, aggs, sel_cols, group_hints=(), where=None, having=None,
+                 order=ORDER_KLASSE, sel_hints=()):
+    spec = {"file": file, "dataset": "schule", "title": title, "sql": sql,
+            "table": "SCHUELER", "fromText": "FROM schueler",
+            "group": {"text": "GROUP BY klasse_id", "expressions": ["klasse_id"], "keys": [KLASSE_KEY],
+                      "aggregates": aggs, "hints": list(group_hints)},
+            "select": {"text": select_text, "hints": list(sel_hints), "columns": sel_cols}}
+    if where:
+        spec["where"] = where
+    if having:
+        spec["having"] = having
+    if order:
+        spec["order"] = order
+    return spec
+
+
+COUNT_STAR = agg("COUNT(*)", "COUNT", "*")
+AVG_NOTE = agg("AVG(note)", "AVG", "note", get("NOTE"))
+
+GROUP_SPECS = [
+    school_group(
+        "schule/13-count-pro-klasse.json", "COUNT pro Klasse – auch für NULL",
+        "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nORDER BY klasse_id",
+        "SELECT klasse_id, COUNT(*) AS anzahl", [COUNT_STAR],
+        [("KLASSE_ID", gkey(), "KLASSE_ID", None), ("ANZAHL", gagg("COUNT(*)"), None, "COUNT(*)")],
+        group_hints=["hint.group.nullGroup"]),
+    school_group(
+        "schule/14-avg-min-max.json", "Durchschnitt, beste und schlechteste Note",
+        "SELECT klasse_id, AVG(note) AS schnitt,\n       MIN(note) AS beste, MAX(note) AS schlechteste\n"
+        "FROM schueler\nGROUP BY klasse_id\nORDER BY klasse_id",
+        "SELECT klasse_id, AVG(note) AS schnitt,\n       MIN(note) AS beste, MAX(note) AS schlechteste",
+        [AVG_NOTE, agg("MIN(note)", "MIN", "note", get("NOTE")), agg("MAX(note)", "MAX", "note", get("NOTE"))],
+        [("KLASSE_ID", gkey(), "KLASSE_ID", None), ("SCHNITT", gagg("AVG(note)"), None, "AVG(note)"),
+         ("BESTE", gagg("MIN(note)"), None, "MIN(note)"), ("SCHLECHTESTE", gagg("MAX(note)"), None, "MAX(note)")],
+        group_hints=["hint.group.aggIgnoresNull"]),
+    school_group(
+        "schule/15-count-stern-spalte.json", "COUNT(*) oder COUNT(note)?",
+        "SELECT klasse_id, COUNT(*) AS zeilen, COUNT(note) AS mit_note\nFROM schueler\nGROUP BY klasse_id\n"
+        "ORDER BY klasse_id",
+        "SELECT klasse_id, COUNT(*) AS zeilen, COUNT(note) AS mit_note",
+        [COUNT_STAR, agg("COUNT(note)", "COUNT", "note", get("NOTE"))],
+        [("KLASSE_ID", gkey(), "KLASSE_ID", None), ("ZEILEN", gagg("COUNT(*)"), None, "COUNT(*)"),
+         ("MIT_NOTE", gagg("COUNT(note)"), None, "COUNT(note)")],
+        group_hints=["hint.group.countStarVsColumn"]),
+    {
+        "file": "schule/16-ohne-group-by.json", "dataset": "schule", "title": "Aggregat ohne GROUP BY: eine Gruppe",
+        "sql": "SELECT COUNT(*) AS anzahl, COUNT(note) AS mit_note, MIN(note) AS beste\nFROM schueler",
+        "table": "SCHUELER", "fromText": "FROM schueler",
+        "group": {"text": "COUNT(*)", "expressions": [], "keys": [],
+                  "aggregates": [COUNT_STAR, agg("COUNT(note)", "COUNT", "note", get("NOTE")),
+                                 agg("MIN(note)", "MIN", "note", get("NOTE"))],
+                  "hints": ["hint.group.allOneGroup"]},
+        "select": {"text": "SELECT COUNT(*) AS anzahl, COUNT(note) AS mit_note, MIN(note) AS beste", "columns": [
+            ("ANZAHL", gagg("COUNT(*)"), None, "COUNT(*)"), ("MIT_NOTE", gagg("COUNT(note)"), None, "COUNT(note)"),
+            ("BESTE", gagg("MIN(note)"), None, "MIN(note)")]},
+    },
+    school_group(
+        "schule/17-having.json", "HAVING: nur Klassen mit mindestens 2",
+        "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nHAVING COUNT(*) >= 2\n"
+        "ORDER BY klasse_id",
+        "SELECT klasse_id, COUNT(*) AS anzahl", [COUNT_STAR],
+        [("KLASSE_ID", gkey(), "KLASSE_ID", None), ("ANZAHL", gagg("COUNT(*)"), None, "COUNT(*)")],
+        having={"text": "HAVING COUNT(*) >= 2", "condition": "COUNT(*) >= 2", "nullColumn": "COUNT(*)",
+                "pred": num_cmp(gagg("COUNT(*)"), ">=", 2), "hints": ["hint.having.afterGroup"]}),
+    school_group(
+        "schule/18-where-vor-group.json", "WHERE filtert Zeilen vor dem Gruppieren",
+        "SELECT klasse_id, COUNT(*) AS gute\nFROM schueler\nWHERE note <= 3\nGROUP BY klasse_id\nORDER BY klasse_id",
+        "SELECT klasse_id, COUNT(*) AS gute", [COUNT_STAR],
+        [("KLASSE_ID", gkey(), "KLASSE_ID", None), ("GUTE", gagg("COUNT(*)"), None, "COUNT(*)")],
+        where={"text": "WHERE note <= 3", "condition": "note <= 3", "pred": le("NOTE", 3), "nullColumn": "NOTE",
+               "hints": ["hint.where.beforeGroup"]}),
+    school_group(
+        "schule/19-having-nach-group.json", "HAVING filtert Gruppen nach dem Gruppieren",
+        "SELECT klasse_id, AVG(note) AS schnitt\nFROM schueler\nGROUP BY klasse_id\nHAVING AVG(note) <= 3\n"
+        "ORDER BY klasse_id",
+        "SELECT klasse_id, AVG(note) AS schnitt", [AVG_NOTE],
+        [("KLASSE_ID", gkey(), "KLASSE_ID", None), ("SCHNITT", gagg("AVG(note)"), None, "AVG(note)")],
+        having={"text": "HAVING AVG(note) <= 3", "condition": "AVG(note) <= 3", "nullColumn": "AVG(note)",
+                "pred": num_cmp(gagg("AVG(note)"), "<=", 3), "hints": ["hint.having.vsWhere"]}),
+    {
+        "file": "schule/20-distinct.json", "dataset": "schule", "title": "DISTINCT: doppelte Zeilen zusammenlegen",
+        "sql": "SELECT DISTINCT klasse_id\nFROM schueler\nORDER BY klasse_id",
+        "table": "SCHUELER", "fromText": "FROM schueler",
+        "select": {"text": "SELECT DISTINCT klasse_id", "columns": [("KLASSE_ID", get("KLASSE_ID"), "KLASSE_ID", None)]},
+        "distinct": {"text": "DISTINCT", "hints": ["hint.distinct.nullEqual"]},
+        "order": {"text": "ORDER BY klasse_id", "keysText": "klasse_id",
+                  "keys": [{"label": "klasse_id", "fn": get("KLASSE_ID"), "dir": "ASC", "nulls": "LAST"}]},
+    },
+    school_group(
+        "schule/21-group-order.json", "Größte Klasse zuerst",
+        "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nWHERE klasse_id IS NOT NULL\nGROUP BY klasse_id\n"
+        "ORDER BY anzahl DESC, klasse_id",
+        "SELECT klasse_id, COUNT(*) AS anzahl", [COUNT_STAR],
+        [("KLASSE_ID", gkey(), "KLASSE_ID", None), ("ANZAHL", gagg("COUNT(*)"), None, "COUNT(*)")],
+        where={"text": "WHERE klasse_id IS NOT NULL", "condition": "klasse_id IS NOT NULL",
+               "pred": lambda r: r["KLASSE_ID"] is not None, "nullColumn": "KLASSE_ID"},
+        order={"text": "ORDER BY anzahl DESC, klasse_id", "keysText": "anzahl DESC, klasse_id",
+               "hints": ["hint.orderBy.alias"],
+               "keys": [{"label": "anzahl", "fn": gagg("COUNT(*)"), "dir": "DESC", "nulls": "FIRST"},
+                        {"label": "klasse_id", "fn": gkey(), "dir": "ASC", "nulls": "LAST"}]}),
+    {
+        "file": "schule/22-join-group.json", "dataset": "schule", "title": "JOIN + GROUP BY: auch leere Klassen",
+        "sql": ("SELECT k.klasse, COUNT(s.id) AS anzahl\nFROM klasse k\n"
+                "LEFT JOIN schueler s ON s.klasse_id = k.id\nGROUP BY k.klasse\nORDER BY k.klasse"),
+        "sources": [("KLASSE", "k"), ("SCHUELER", "s")], "fromText": "FROM klasse k",
+        "joins": [{"type": "LEFT", "syntax": "ANSI", "text": "LEFT JOIN schueler s ON s.klasse_id = k.id",
+                   "condition": "s.klasse_id = k.id", "on": lambda t, s: s["KLASSE_ID"] == t["k"]["ID"],
+                   "fk": ("s", "FK_SCHUELER_KLASSE", "k"), "hints": ["hint.join.outerNull"]}],
+        "group": {"text": "GROUP BY k.klasse", "expressions": ["k.klasse"],
+                  "keys": [("K.KLASSE", lambda t: t["k"]["KLASSE"], ("k", "KLASSE"))],
+                  "aggregates": [agg("COUNT(s.id)", "COUNT", "s.id", lambda t: t["s"]["ID"] if t["s"] else None)],
+                  "hints": ["hint.group.countZeroJoin"]},
+        "select": {"text": "SELECT k.klasse, COUNT(s.id) AS anzahl", "columns": [
+            ("KLASSE", gkey(), ("k", "KLASSE"), None), ("ANZAHL", gagg("COUNT(s.id)"), None, "COUNT(s.id)")]},
+        "order": {"text": "ORDER BY k.klasse", "keysText": "k.klasse",
+                  "keys": [{"label": "k.klasse", "fn": gkey(), "dir": "ASC", "nulls": "LAST"}]},
+    },
+    {
+        "file": "esl/06-status-gruppen.json", "dataset": "esl", "title": "Preisschilder pro Status mit Ø Akku",
+        "sql": ("SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\n"
+                "FROM esl\nGROUP BY status\nORDER BY anzahl DESC"),
+        "table": "ESL", "fromText": "FROM esl",
+        "group": {"text": "GROUP BY status", "expressions": ["status"], "keys": [("STATUS", get("STATUS"), "STATUS")],
+                  "aggregates": [COUNT_STAR, agg("AVG(batterie_prozent)", "AVG", "batterie_prozent",
+                                                 get("BATTERIE_PROZENT"))]},
+        "select": {"text": "SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku",
+                   "hints": ["hint.group.roundAvg"], "columns": [
+            ("STATUS", gkey(), "STATUS", None), ("ANZAHL", gagg("COUNT(*)"), None, "COUNT(*)"),
+            ("AKKU", lambda g: oracle_round(g["agg"]["AVG(batterie_prozent)"], 1), None,
+             "ROUND(AVG(batterie_prozent), 1)")]},
+        "order": {"text": "ORDER BY anzahl DESC", "keysText": "anzahl DESC",
+                  "keys": [{"label": "anzahl", "fn": gagg("COUNT(*)"), "dir": "DESC", "nulls": "FIRST"}]},
+    },
+    {
+        "file": "esl/07-preistyp.json", "dataset": "esl", "title": "Billigster und teuerster Preis pro Preistyp",
+        "sql": ("SELECT preistyp, COUNT(*) AS anzahl,\n       MIN(betrag) AS billigster, MAX(betrag) AS teuerster\n"
+                "FROM preis\nGROUP BY preistyp"),
+        "table": "PREIS", "fromText": "FROM preis",
+        "group": {"text": "GROUP BY preistyp", "expressions": ["preistyp"],
+                  "keys": [("PREISTYP", get("PREISTYP"), "PREISTYP")],
+                  "aggregates": [COUNT_STAR, agg("MIN(betrag)", "MIN", "betrag", get("BETRAG")),
+                                 agg("MAX(betrag)", "MAX", "betrag", get("BETRAG"))]},
+        "select": {"text": "SELECT preistyp, COUNT(*) AS anzahl,\n       MIN(betrag) AS billigster, MAX(betrag) AS teuerster",
+                   "columns": [
+            ("PREISTYP", gkey(), "PREISTYP", None), ("ANZAHL", gagg("COUNT(*)"), None, "COUNT(*)"),
+            ("BILLIGSTER", gagg("MIN(betrag)"), None, "MIN(betrag)"),
+            ("TEUERSTER", gagg("MAX(betrag)"), None, "MAX(betrag)")]},
+    },
+    {
+        "file": "esl/08-having-filiale.json", "dataset": "esl", "title": "Filialen mit mindestens 7 Preisen",
+        "sql": ("SELECT filiale_id, COUNT(*) AS preise\nFROM preis\nGROUP BY filiale_id\n"
+                "HAVING COUNT(*) >= 7\nORDER BY filiale_id"),
+        "table": "PREIS", "fromText": "FROM preis",
+        "group": {"text": "GROUP BY filiale_id", "expressions": ["filiale_id"],
+                  "keys": [("FILIALE_ID", get("FILIALE_ID"), "FILIALE_ID")], "aggregates": [COUNT_STAR]},
+        "having": {"text": "HAVING COUNT(*) >= 7", "condition": "COUNT(*) >= 7", "nullColumn": "COUNT(*)",
+                   "pred": num_cmp(gagg("COUNT(*)"), ">=", 7), "hints": ["hint.having.afterGroup"]},
+        "select": {"text": "SELECT filiale_id, COUNT(*) AS preise", "columns": [
+            ("FILIALE_ID", gkey(), "FILIALE_ID", None), ("PREISE", gagg("COUNT(*)"), None, "COUNT(*)")]},
+        "order": {"text": "ORDER BY filiale_id", "keysText": "filiale_id",
+                  "keys": [{"label": "filiale_id", "fn": gkey(), "dir": "ASC", "nulls": "LAST"}]},
+    },
+]
+
+
+def group_error_example():
+    """ORA-00979: a column in SELECT that is neither grouped nor aggregated. Classic message text as
+    documented for older releases; newer releases word it differently. Re-record against Oracle Free in M5."""
+    sql = "SELECT s.name, COUNT(*)\nFROM schueler s\nGROUP BY s.klasse_id"
+    meta = TABLES["SCHUELER"]
+    return {
+        "formatVersion": FORMAT_VERSION, "source": "demo", "dataset": "schule",
+        "statement": {"sql": sql, "kind": "SELECT", "sources": [{"table": "SCHUELER", "alias": "s"}]},
+        "schema": {"tables": [dict(name="SCHUELER", owner=None, **meta, rowCount=len(DATA["schule"]["SCHUELER"]))]},
+        "entities": {}, "steps": [], "result": None,
+        "error": {"code": "ORA-00979", "message": "ORA-00979: not a GROUP BY expression",
+                  "friendly": msg("error.notGroupBy", column="s.name", groupBy="s.klasse_id"),
+                  "sqlRange": rng(sql, "s.name")},
+    }
+
+
 def error_example():
     """ORA-00923 because of a missing comma. Message text from Oracle docs as known to us;
     to be re-recorded against Oracle Free in milestone 5."""
@@ -666,6 +1040,9 @@ def main():
     outputs = [(s["file"], s["dataset"], s["title"], build(s)) for s in SPECS]
     outputs.insert(4, ("schule/05-fehler-komma.json", "schule", "Fehler: Komma vergessen", error_example()))
     outputs += [(s["file"], s["dataset"], s["title"], build(s)) for s in JOIN_SPECS]
+    outputs += [(s["file"], s["dataset"], s["title"], build(s)) for s in GROUP_SPECS]
+    outputs.append(("schule/23-fehler-group-by.json", "schule", "Fehler: Spalte nicht in GROUP BY",
+                    group_error_example()))
     outputs.sort(key=lambda o: (o[1] != "schule", o[0]))
     for file, ds, title, doc in outputs:
         path = OUT / file

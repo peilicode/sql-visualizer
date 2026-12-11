@@ -6,6 +6,9 @@ export const FIGURE_LIMIT = 15;
 /** A FK join is drawn as houses only up to this many parent rows; otherwise as pairs. */
 export const MAX_HOUSES = 6;
 
+/** A basket (GROUP BY) shows at most this many member heads, then "+n". */
+export const MAX_BASKET_HEADS = 6;
+
 /** Max. distinct body colours; further values share the neutral "andere" colour. */
 export const MAX_COLORS = 6;
 
@@ -35,6 +38,11 @@ export const GEOMETRY = {
   unitGap: 4,         // gap between figures of one joined row
   houseRoof: 30,      // roof + label height of a house
   housePad: 8,
+  basketW: 156,       // basket (group row) size
+  basketH: 190,
+  headScale: 0.5,     // member figures inside a basket
+  headsTop: 28,       // first head row below the basket's top edge
+  gateH: 40,
 };
 
 /** Locale parameters rendered as code (monospace) in explanations. */

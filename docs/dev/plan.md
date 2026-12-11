@@ -88,6 +88,19 @@ joined table is the parent of the FK and has at most 6 distinct rows in the step
 Original scope note: INNER/LEFT/RIGHT/FULL, `(+)`, comma join (cross product + sieve), houses, threads and pairs, NULL placeholders, per-stage limit. At the end: Node (ask first) + Playwright smoke tests (Chromium and WebKit, mobile viewport).
 
 **M3: GROUP BY, HAVING, aggregates, DISTINCT.** Baskets with COUNT/Ø, the gate, a WHERE-vs-HAVING comparison, merging duplicates.
+Decisions (2026-12-11): one basket per group (dashed NULL basket; one basket for all rows when there
+are aggregates without GROUP BY). Member figures stay visible in the basket as small heads, at most 6
+(MAX_BASKET_HEADS), then "+n"; the basket shows its aggregates as labels. The basket itself is the group
+row from then on: it passes the HAVING gate (rejected baskets go to the pit) and moves into the result
+zone and through ORDER BY. WHERE vs HAVING: a pair of demo queries plus an Oracle tip (no side-by-side
+mode for now). DISTINCT: duplicates walk onto the first equal row and merge into it ("×n"); the table
+marks them as duplicates. Step format 1.2 (approved): GROUP_BY rows have `members` (rowIds of the
+previous step), empty `entities`, status `grouped`; `detail.groupBy` lists expressions and aggregates;
+aggregates are computed in the GROUP BY step; DISTINCT uses status `merged` + `mergedInto`.
+Demo queries: school core set (COUNT per class, AVG/MIN/MAX, COUNT(*) vs COUNT(col), aggregate without
+GROUP BY, HAVING, WHERE-vs-HAVING pair, DISTINCT, GROUP BY + ORDER BY), JOIN + GROUP BY (LEFT JOIN from
+klasse, COUNT(s.id) = 0 for 3DHIF), shop set (ESL per status with Ø battery, prices per type MIN/MAX,
+HAVING on a branch count), error example ORA-00979 (message text unverified, re-record in M5).
 
 **M4: DDL, ERD, constraints, DML (demo data).** "Tabellen bauen", PK/FK/UK/CHECK, an animated violation with recorded ORA- texts, INSERT/UPDATE/DELETE.
 
@@ -158,3 +171,28 @@ After the M2 review (owner decisions 2026-12-11):
   iPhone 15, iPad, Pixel 7): all examples step through without errors, figures really animate,
   copies walk out of the original, houses/NULL house, reduced motion, no page overflow, 44 px controls.
 - Not verified: Node 26 LTS status; real Safari/iOS devices (WebKit engine only); screen readers.
+
+## M3 result (2026-12-11)
+
+Built:
+- Step format 1.2: group rows (`members`, status `grouped`, `detail.groupBy`), DISTINCT (`merged`,
+  `mergedInto`), optional `type` for computed columns (additive; needed for "2,5" instead of "2.5").
+- Generator: GROUP BY with COUNT/SUM/AVG/MIN/MAX (Oracle NULL rules), aggregates without GROUP BY,
+  HAVING, DISTINCT; 10 school queries (schule/13–22), 3 shop queries (esl/06–08), error ORA-00979 (schule/23).
+- Validator: members cover the previous step exactly once, mergedInto points to a kept row.
+- Core: baskets as instances (`BASKET~<rowId>`), member heads with folding of entities shared by all
+  members (the class after a JOIN shows once), merges; layout with basket zone, HAVING gate, pit packing
+  for figures and baskets.
+- UI: basket element (group value, up to 3 "column: value" lines, "+n"), heads at half size, gate,
+  merge walk-and-fade, "Zeilen im Korb" column and "Duplikat" status in the table.
+- Checks: 33 JSON files; 56 core + 16 UI tests; 8 Playwright tests × 5 projects.
+
+Decisions taken during M3 (owner may revisit):
+- Groups are shown sorted by their key when there is no ORDER BY (plus the hint that GROUP BY does not sort).
+- A basket's tag is the group value; from SELECT on, the first plain column; other columns become lines.
+
+Known gaps / not verified:
+- ORA-00979 text is the classic wording; newer Oracle releases word it differently (re-record in M5).
+- AVG over repeating decimals is generated with 38 significant digits; Oracle's exact digit count is not
+  verified (the demo SELECT rounds it).
+- On phones only one basket fits per line, so grouped stages are tall.

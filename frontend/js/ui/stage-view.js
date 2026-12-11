@@ -3,8 +3,8 @@
 // instance appears and then only moved (transform) between steps, so CSS transitions make it
 // travel visibly. Copies of a row spawn at the original's position and walk to their place.
 import { computeLayout } from "../core/layout.js";
-import { copyIndex, isNullInstance, originalOf } from "../core/scene.js";
-import { figureLook, matchColumn, stepColumnTypes } from "../core/step-model.js";
+import { copyIndex, isBasket, isNullInstance, originalOf } from "../core/scene.js";
+import { basketLook, figureLook, matchColumn, stepColumnTypes } from "../core/step-model.js";
 import { formatValue } from "../core/format.js";
 import { el } from "./dom.js";
 
@@ -48,6 +48,18 @@ export function createStageView(stageRoot, legendRoot, i18n) {
   }
 
   function createFigure(key) {
+    if (isBasket(key)) {
+      const basket = el("div", { class: "fig basket", role: "img", dataset: { key } }, [
+        el("span", { class: "basket-body", "aria-hidden": "true" }),
+        el("span", { class: "basket-tag", "aria-hidden": "true" }),
+        el("span", { class: "fig-count", hidden: true, "aria-hidden": "true" }),
+        el("span", { class: "basket-more", hidden: true, "aria-hidden": "true" }),
+        el("span", { class: "basket-lines", "aria-hidden": "true" }),
+      ]);
+      figLayer.append(basket);
+      figEls.set(key, basket);
+      return basket;
+    }
     const fig = el("div", { class: "fig", role: "img", dataset: { key } }, [
       el("span", { class: "fig-badge", hidden: true }),
       el("span", { class: "fig-count", hidden: true, "aria-hidden": "true" }),
@@ -115,6 +127,8 @@ export function createStageView(stageRoot, legendRoot, i18n) {
       case "shelf":
       case "sieve":
       case "joinzone":
+      case "groupzone":
+      case "gate":
         return [el("span", { class: "prop-label", text: sqlOf(p.stepIndex) })];
       case "house": {
         const label = p.data.isNull ? i18n.t("stage.houseNull") : p.data.label;
@@ -166,10 +180,17 @@ export function createStageView(stageRoot, legendRoot, i18n) {
           spawned.push(node);
         }
       }
-      const look = figureLook(model, f.entityId, f.row, f.rowStep, f.pos);
       const removed = f.zone === "pit";
       node.dataset.target = transformOf(f);
       node.classList.toggle("is-hidden", f.hidden);
+      node.classList.toggle("is-merging", f.merging);
+      node.classList.toggle("is-head", f.kind === "head");
+      if (f.kind === "basket") {
+        renderBasket(model, node, f, removed);
+        continue;
+      }
+      if (!f.row) continue; // folded head: stays hidden
+      const look = figureLook(model, f.entityId, f.row, f.rowStep, f.pos);
       node.classList.toggle("is-removed", removed);
       node.classList.toggle("is-nullcolor", look.color === "null");
       node.style.setProperty("--body", colorVar(look.color));
@@ -204,6 +225,30 @@ export function createStageView(stageRoot, legendRoot, i18n) {
       const node = figEls.get(key);
       node.style.transform = node.dataset.target;
     }
+  }
+
+  function renderBasket(model, node, f, removed) {
+    const look = basketLook(model, f.row, f.rowStep);
+    const tag = look.isAll ? i18n.t("stage.basketAll") : look.tag;
+    node.classList.toggle("is-removed", removed);
+    node.classList.toggle("is-nullkey", look.isNullKey);
+    node.querySelector(".basket-tag").textContent = tag;
+    node.querySelector(".basket-lines").replaceChildren(...look.lines.map((l) => el("span", { class: "basket-line" }, [
+      el("span", { class: "basket-line-label", text: `${l.label}: ` }),
+      el("span", { class: `basket-line-value${l.isNull ? " is-null" : ""}`, text: l.value }),
+    ])));
+    const more = node.querySelector(".basket-more");
+    more.hidden = f.more < 1;
+    more.textContent = f.more > 0 ? i18n.t("stage.basketMore", { count: f.more }) : "";
+    const count = node.querySelector(".fig-count");
+    count.hidden = f.count < 2;
+    count.textContent = f.count > 1 ? `×${f.count}` : "";
+    let label = i18n.t("stage.basket", { tag: look.isAll ? tag : look.tagFull, members: look.members });
+    if (look.lines.length) label += ", " + look.lines.map((l) => `${l.label}: ${l.value}`).join(", ");
+    if (removed) label = i18n.t("stage.basketRemoved", { label });
+    node.setAttribute("aria-label", label);
+    node.setAttribute("aria-hidden", f.hidden ? "true" : "false");
+    node.title = label;
   }
 
   function renderChips(layout) {

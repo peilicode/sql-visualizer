@@ -18,6 +18,7 @@ const position = (loc) => loc.evaluate((n) => {
 });
 
 test("every example plays through all steps without errors", async ({ page }) => {
+  test.setTimeout(180_000);
   const errors = await open(page, "schule/01-where-order-by.json");
   const files = await page.locator("#example-select option").evaluateAll((os) => os.map((o) => o.value));
   expect(files.length).toBeGreaterThanOrEqual(17);
@@ -43,9 +44,7 @@ test("a figure travels (CSS transition runs) when stepping", async ({ page }) =>
   const ben = fig(page, "SCHUELER#2~0");
   const before = await position(ben);
   await page.locator("#btn-forward").click(); // WHERE: Ben (note 4) falls into the pit
-  await page.waitForTimeout(150);
-  const running = await ben.evaluate((n) => n.getAnimations().length);
-  expect(running).toBeGreaterThan(0);
+  await expect.poll(() => ben.evaluate((n) => n.getAnimations().length), { timeout: 3000 }).toBeGreaterThan(0);
   const mid = await position(ben);
   await expect.poll(() => ben.evaluate((n) => n.getAnimations().length), { timeout: 5000 }).toBe(0);
   const after = await position(ben);
@@ -98,4 +97,26 @@ test("layout: no page overflow, stage scrolls inside its box, 44px controls", as
     expect(box.height, id).toBeGreaterThanOrEqual(44);
     expect(box.width, id).toBeGreaterThanOrEqual(44);
   }
+});
+
+test("GROUP BY: figures walk into baskets and shrink to heads", async ({ page }) => {
+  await open(page, "schule/13-count-pro-klasse.json");
+  const lena = fig(page, "SCHUELER#1~0");
+  const before = await position(lena);
+  await page.locator("#btn-forward").click();
+  await expect(page.locator(".fig.basket")).toHaveCount(4);
+  await expect.poll(() => lena.evaluate((n) => n.getAnimations().length), { timeout: 5000 }).toBe(0);
+  expect(await position(lena)).not.toEqual(before);
+  await expect(lena).toHaveClass(/is-head/);
+  const scale = await lena.evaluate((n) => new DOMMatrixReadOnly(getComputedStyle(n).transform).a);
+  expect(scale).toBeCloseTo(0.5, 2);
+});
+
+test("DISTINCT: a duplicate walks onto the first equal row and fades out", async ({ page }) => {
+  await open(page, "schule/20-distinct.json@2");
+  await page.locator("#btn-forward").click();
+  const ben = fig(page, "SCHUELER#2~0");
+  await expect(ben).toHaveClass(/is-merging/);
+  await expect.poll(() => ben.evaluate((n) => getComputedStyle(n).opacity), { timeout: 8000 }).toBe("0");
+  expect(await position(ben)).toEqual(await position(fig(page, "SCHUELER#1~0")));
 });

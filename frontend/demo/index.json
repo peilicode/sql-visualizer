@@ -64,6 +64,61 @@
           "file": "schule/12-join-where-order.json",
           "title": "JOIN, WHERE und ORDER BY zusammen",
           "sql": "SELECT s.name, s.note, k.klasse\nFROM schueler s\nJOIN klasse k ON s.klasse_id = k.id\nWHERE s.note <= 3\nORDER BY k.klasse, s.name"
+        },
+        {
+          "file": "schule/13-count-pro-klasse.json",
+          "title": "COUNT pro Klasse – auch für NULL",
+          "sql": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nORDER BY klasse_id"
+        },
+        {
+          "file": "schule/14-avg-min-max.json",
+          "title": "Durchschnitt, beste und schlechteste Note",
+          "sql": "SELECT klasse_id, AVG(note) AS schnitt,\n       MIN(note) AS beste, MAX(note) AS schlechteste\nFROM schueler\nGROUP BY klasse_id\nORDER BY klasse_id"
+        },
+        {
+          "file": "schule/15-count-stern-spalte.json",
+          "title": "COUNT(*) oder COUNT(note)?",
+          "sql": "SELECT klasse_id, COUNT(*) AS zeilen, COUNT(note) AS mit_note\nFROM schueler\nGROUP BY klasse_id\nORDER BY klasse_id"
+        },
+        {
+          "file": "schule/16-ohne-group-by.json",
+          "title": "Aggregat ohne GROUP BY: eine Gruppe",
+          "sql": "SELECT COUNT(*) AS anzahl, COUNT(note) AS mit_note, MIN(note) AS beste\nFROM schueler"
+        },
+        {
+          "file": "schule/17-having.json",
+          "title": "HAVING: nur Klassen mit mindestens 2",
+          "sql": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nHAVING COUNT(*) >= 2\nORDER BY klasse_id"
+        },
+        {
+          "file": "schule/18-where-vor-group.json",
+          "title": "WHERE filtert Zeilen vor dem Gruppieren",
+          "sql": "SELECT klasse_id, COUNT(*) AS gute\nFROM schueler\nWHERE note <= 3\nGROUP BY klasse_id\nORDER BY klasse_id"
+        },
+        {
+          "file": "schule/19-having-nach-group.json",
+          "title": "HAVING filtert Gruppen nach dem Gruppieren",
+          "sql": "SELECT klasse_id, AVG(note) AS schnitt\nFROM schueler\nGROUP BY klasse_id\nHAVING AVG(note) <= 3\nORDER BY klasse_id"
+        },
+        {
+          "file": "schule/20-distinct.json",
+          "title": "DISTINCT: doppelte Zeilen zusammenlegen",
+          "sql": "SELECT DISTINCT klasse_id\nFROM schueler\nORDER BY klasse_id"
+        },
+        {
+          "file": "schule/21-group-order.json",
+          "title": "Größte Klasse zuerst",
+          "sql": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nWHERE klasse_id IS NOT NULL\nGROUP BY klasse_id\nORDER BY anzahl DESC, klasse_id"
+        },
+        {
+          "file": "schule/22-join-group.json",
+          "title": "JOIN + GROUP BY: auch leere Klassen",
+          "sql": "SELECT k.klasse, COUNT(s.id) AS anzahl\nFROM klasse k\nLEFT JOIN schueler s ON s.klasse_id = k.id\nGROUP BY k.klasse\nORDER BY k.klasse"
+        },
+        {
+          "file": "schule/23-fehler-group-by.json",
+          "title": "Fehler: Spalte nicht in GROUP BY",
+          "sql": "SELECT s.name, COUNT(*)\nFROM schueler s\nGROUP BY s.klasse_id"
         }
       ]
     },
@@ -95,6 +150,21 @@
           "file": "esl/05-drei-tabellen.json",
           "title": "Drei Tabellen: Schild, Produkt, Zuweisung",
           "sql": "SELECT e.hardware_id, p.name, z.zugewiesen_am\nFROM esl_zuweisung z\nJOIN esl e ON z.esl_id = e.esl_id\nJOIN produkt p ON z.produkt_id = p.produkt_id\nWHERE z.entfernt_am IS NULL"
+        },
+        {
+          "file": "esl/06-status-gruppen.json",
+          "title": "Preisschilder pro Status mit Ø Akku",
+          "sql": "SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\nFROM esl\nGROUP BY status\nORDER BY anzahl DESC"
+        },
+        {
+          "file": "esl/07-preistyp.json",
+          "title": "Billigster und teuerster Preis pro Preistyp",
+          "sql": "SELECT preistyp, COUNT(*) AS anzahl,\n       MIN(betrag) AS billigster, MAX(betrag) AS teuerster\nFROM preis\nGROUP BY preistyp"
+        },
+        {
+          "file": "esl/08-having-filiale.json",
+          "title": "Filialen mit mindestens 7 Preisen",
+          "sql": "SELECT filiale_id, COUNT(*) AS preise\nFROM preis\nGROUP BY filiale_id\nHAVING COUNT(*) >= 7\nORDER BY filiale_id"
         }
       ]
     }

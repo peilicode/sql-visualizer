@@ -21,7 +21,7 @@ Das genaue Schema steht in [`schema/step.schema.json`](../schema/step.schema.jso
 
 | Feld | Inhalt |
 |---|---|
-| `formatVersion` | `"1.1"` (1.1 = mit JOINs; `"1.0"`-Dateien bleiben gültig) |
+| `formatVersion` | `"1.2"` (1.1 = JOINs, 1.2 = GROUP BY/HAVING/DISTINCT; ältere Dateien bleiben gültig) |
 | `source` | `demo` oder `oracle` |
 | `dataset` | Name des Datensatzes (wählt die Zuordnungsdatei), z. B. `schule` |
 | `statement` | SQL-Text, Art (`SELECT`, …), Quelltabellen mit Alias |
@@ -53,9 +53,11 @@ Das genaue Schema steht in [`schema/step.schema.json`](../schema/step.schema.jso
 
 - `sqlRange`: welche Zeichen im SQL markiert werden (Start inklusive, Ende exklusive).
 - `rows`: Die Reihenfolge ist die Reihenfolge auf der Bühne (nach ORDER BY also sortiert).
-- `status`: `kept` (bleibt), `removed` (fällt in diesem Schritt raus) oder `unmatched`
-  (OUTER JOIN: Zeile ohne Partner, die fehlende Seite ist NULL). Weitere Werte
-  (`grouped`, `inserted`, …) sind für GROUP BY und DML reserviert.
+- `status`: `kept` (bleibt), `removed` (fällt in diesem Schritt raus), `unmatched`
+  (OUTER JOIN: Zeile ohne Partner, die fehlende Seite ist NULL), `grouped` (Gruppe aus GROUP BY)
+  oder `merged` (DISTINCT: Duplikat). Weitere Werte (`inserted`, …) sind für DML reserviert.
+- Spalten: berechnete Spalten (z. B. `COUNT(*)`) können ein `type` haben (z. B. `NUMBER`),
+  damit die App `2,5` statt `2.5` anzeigt.
 - `entities`: eine Figur pro Quelltabelle, die bis zu diesem Schritt dazugekommen ist;
   `null` = fehlender Partner (die Bühne zeigt eine NULL-Figur).
 - `rowId`: die Figuren-Kennungen mit `+` verbunden, `-` für NULL, z. B. `SCHUELER#7+-`.
@@ -98,3 +100,24 @@ Original plus Kopien und ein „×n“.
 
 Prüft das Schema und zusätzlich: Gibt es jede Figur? Passen Zellen und Spalten zusammen? Liegt die
 Markierung im SQL-Text? Stimmen Zeilenzahlen und Kennungen?
+
+## GROUP BY, HAVING, DISTINCT
+
+Ab dem GROUP-BY-Schritt ist jede Zeile eine **Gruppe** (auf der Bühne ein Korb):
+
+```json
+{ "rowId": "G:1", "entities": [], "status": "grouped", "cells": ["1", "3"],
+  "members": ["SCHUELER#1", "SCHUELER#2", "SCHUELER#8"] }
+```
+
+- `members`: die Zeilen des vorigen Schritts, die in dieser Gruppe landen.
+- `rowId`: `G:` plus Gruppenwert(e), `G:NULL` für die NULL-Gruppe, `G:*` für ein Aggregat ohne GROUP BY.
+- `detail.groupBy`: `expressions` (z. B. `["klasse_id"]`) und `aggregates`
+  (`label`, `function`, `argument`, `distinct`). Die Spalten des GROUP-BY-Schritts sind erst die
+  Gruppierungsausdrücke, dann die Aggregate – auch solche, die nur im HAVING oder ORDER BY vorkommen.
+- HAVING markiert Gruppen mit `kept` / `removed`, wie WHERE bei Zeilen.
+- DISTINCT: Ein Duplikat hat `"status": "merged"` und `"mergedInto": "<rowId der ersten gleichen Zeile>"`.
+
+Auf der Bühne gehen die Figuren in Körbe; im Korb sind höchstens 6 kleine Köpfe zu sehen, dann „+n“.
+Der Korb zeigt die Aggregate und wandert als Zeile weiter: durchs HAVING-Tor, ins Ergebnis, durchs ORDER BY.
+Bei DISTINCT gehen Duplikate zur ersten gleichen Zeile und verschwinden dort („×n“).

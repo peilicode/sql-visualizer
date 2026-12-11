@@ -24,6 +24,9 @@ Mehr Details: [docs/demo-starten.md](docs/demo-starten.md)
 - Beispiele aus zwei Welten: **Schule** (Klassen, Schüler:innen) und **Krautkopf-Markt** (elektronische Preisschilder)
 - **JOINs** mit bis zu 3 Tabellen: INNER, LEFT, RIGHT, FULL, Oracle-`(+)` und Komma-Schreibweise (Kreuzprodukt).
   Figuren gehen in „Häuser“ (eine Elternzeile = ein Haus) oder stehen als Paare am Seil; NULL-Partner sind sichtbar
+- **GROUP BY, HAVING, DISTINCT:** Figuren gehen in Körbe (COUNT, AVG, MIN, MAX pro Korb), Körbe gehen durchs
+  HAVING-Tor, Duplikate verschmelzen bei DISTINCT; dazu typische Stolperfallen (NULL-Gruppe, COUNT(*) vs.
+  COUNT(spalte), WHERE vs. HAVING, ORA-00979)
 - Abspielen, Pause, Schritt vor/zurück, von vorne, Tempo – oder direkt auf einen Schritt (FROM, WHERE, …) springen
 - Die gerade arbeitende Stelle im SQL ist markiert
 - **Zwischenergebnis** als Tabelle und **„Was passiert hier?“** mit Oracle-Tipps

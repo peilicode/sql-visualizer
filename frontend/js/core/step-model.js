@@ -4,7 +4,7 @@
 import { buildColorScale, colorSlot } from "./colors.js";
 import { formatValue, shorten } from "./format.js";
 import { checkMapping, columnsMentioned, nameTagText, resolveLook } from "./mapping.js";
-import { buildLineage, chooseVisible, entityOf, isHouseJoin } from "./scene.js";
+import { basketMembers, buildLineage, chooseVisible, entityOf, isHouseJoin } from "./scene.js";
 
 const SOURCE_CLAUSES = new Set(["FROM", "JOIN", "WHERE"]);
 const TAG_MAX = 12;
@@ -54,6 +54,7 @@ export function buildModel(doc, mapping = null) {
     lineage,
     visible: chooseVisible(doc, lineage),
     houseSteps,
+    baskets: basketMembers(doc, lineage),
   };
 }
 
@@ -128,6 +129,43 @@ export function figureLook(model, entityId, row, rowStep, pos) {
   };
 }
 
+const BASKET_LINES = 3;
+
+/**
+ * Label of a basket (group row) at step `rowStep`: the group value(s) as tag, then up to 3
+ * "column: value" lines (aggregates in GROUP BY / HAVING, the other SELECT columns later).
+ * @returns {{isAll:boolean, isNullKey:boolean, tag:string, tagFull:string, lines:{label:string, value:string, isNull:boolean}[], members:number}}
+ */
+export function basketLook(model, row, rowStep) {
+  const step = model.steps[rowStep];
+  const types = stepColumnTypes(model, step);
+  const isAll = row.rowId === "G:*";
+  let keyIdx = [];
+  if (!isAll) {
+    const g = model.steps.find((s) => s.clause === "GROUP_BY")?.detail?.groupBy;
+    const nKeys = g ? g.expressions.length : 1;
+    const byGroupStep = step.clause === "GROUP_BY" || step.clause === "HAVING";
+    keyIdx = byGroupStep ? [...Array(nKeys).keys()]
+      : step.columns.map((c, i) => (c.sourceColumn ? i : -1)).filter((i) => i >= 0).slice(0, 1);
+  }
+  const fmt = (i) => formatValue(row.cells[i] ?? null, types[i]);
+  const keyVals = keyIdx.map(fmt);
+  const tagFull = keyVals.map((v) => v.text).join(" | ");
+  const lines = step.columns.map((c, i) => i).filter((i) => !keyIdx.includes(i)).slice(0, BASKET_LINES)
+    .map((i) => {
+      const v = fmt(i);
+      return { label: step.columns[i].label, value: shorten(v.text, BADGE_MAX + 3), isNull: v.isNull };
+    });
+  return {
+    isAll,
+    isNullKey: keyVals.length > 0 && keyVals.every((v) => v.isNull),
+    tag: shorten(tagFull, TAG_MAX + 4),
+    tagFull,
+    lines,
+    members: row.members?.length ?? 0,
+  };
+}
+
 /** Does a result column come from this source? Computed columns belong to the first source. */
 function belongsTo(col, source, single, isFirst) {
   if (single) return true;
@@ -178,9 +216,10 @@ export function columnType(table, name) {
   return c ? c.type : null;
 }
 
-/** Type of each column of a step (null for computed columns). */
+/** Type of each column of a step (computed columns: their `type`, else null). */
 export function stepColumnTypes(model, step) {
   return step.columns.map((c) => {
+    if (c.type) return c.type;
     if (!c.sourceColumn) return null;
     const table = model.tableByName.get(c.sourceTable || model.primary);
     return columnType(table, c.sourceColumn);

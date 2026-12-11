@@ -1,0 +1,713 @@
+{
+  "formatVersion": "1.2",
+  "source": "demo",
+  "dataset": "schule",
+  "statement": {
+    "sql": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nHAVING COUNT(*) >= 2\nORDER BY klasse_id",
+    "kind": "SELECT",
+    "sources": [
+      {
+        "table": "SCHUELER",
+        "alias": null
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "SCHUELER",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE_ID",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_SCHUELER",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_SCHUELER_KLASSE",
+            "columns": [
+              "KLASSE_ID"
+            ],
+            "refTable": "KLASSE",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_SCHUELER_NOTE",
+            "condition": "note BETWEEN 1 AND 5"
+          }
+        ],
+        "rowCount": 8
+      }
+    ]
+  },
+  "entities": {
+    "SCHUELER#1": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "1"
+      },
+      "values": {
+        "ID": "1",
+        "NAME": "Lena",
+        "NOTE": "1",
+        "KLASSE_ID": "1"
+      }
+    },
+    "SCHUELER#2": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "2"
+      },
+      "values": {
+        "ID": "2",
+        "NAME": "Ben",
+        "NOTE": "4",
+        "KLASSE_ID": "1"
+      }
+    },
+    "SCHUELER#3": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "3"
+      },
+      "values": {
+        "ID": "3",
+        "NAME": "Clara",
+        "NOTE": "2",
+        "KLASSE_ID": "2"
+      }
+    },
+    "SCHUELER#4": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "4"
+      },
+      "values": {
+        "ID": "4",
+        "NAME": "David",
+        "NOTE": "5",
+        "KLASSE_ID": "2"
+      }
+    },
+    "SCHUELER#5": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "5"
+      },
+      "values": {
+        "ID": "5",
+        "NAME": "Anna",
+        "NOTE": "3",
+        "KLASSE_ID": "3"
+      }
+    },
+    "SCHUELER#6": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "6"
+      },
+      "values": {
+        "ID": "6",
+        "NAME": "Fatima",
+        "NOTE": "2",
+        "KLASSE_ID": "3"
+      }
+    },
+    "SCHUELER#7": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "7"
+      },
+      "values": {
+        "ID": "7",
+        "NAME": "Hannah",
+        "NOTE": "3",
+        "KLASSE_ID": null
+      }
+    },
+    "SCHUELER#8": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "8"
+      },
+      "values": {
+        "ID": "8",
+        "NAME": "Ivo",
+        "NOTE": null,
+        "KLASSE_ID": "1"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "from",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 37,
+        "end": 50
+      },
+      "explanation": {
+        "key": "step.from",
+        "params": {
+          "table": "SCHUELER",
+          "rows": 8
+        }
+      },
+      "columns": [
+        {
+          "label": "ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "ID"
+        },
+        {
+          "label": "NAME",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NAME"
+        },
+        {
+          "label": "NOTE",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NOTE"
+        },
+        {
+          "label": "KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "SCHUELER#1",
+          "entities": [
+            "SCHUELER#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "Lena",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#2",
+          "entities": [
+            "SCHUELER#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "Ben",
+            "4",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#3",
+          "entities": [
+            "SCHUELER#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "Clara",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#4",
+          "entities": [
+            "SCHUELER#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "David",
+            "5",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#5",
+          "entities": [
+            "SCHUELER#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "Anna",
+            "3",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#6",
+          "entities": [
+            "SCHUELER#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "Fatima",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#7",
+          "entities": [
+            "SCHUELER#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "Hannah",
+            "3",
+            null
+          ]
+        },
+        {
+          "rowId": "SCHUELER#8",
+          "entities": [
+            "SCHUELER#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "Ivo",
+            null,
+            "1"
+          ]
+        }
+      ],
+      "rowCount": 8,
+      "rowLimitHit": false
+    },
+    {
+      "id": "groupBy",
+      "clause": "GROUP_BY",
+      "sqlRange": {
+        "start": 51,
+        "end": 69
+      },
+      "explanation": {
+        "key": "step.groupBy",
+        "params": {
+          "expressions": "klasse_id",
+          "groups": 4,
+          "rows": 8
+        }
+      },
+      "columns": [
+        {
+          "label": "KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID"
+        },
+        {
+          "label": "COUNT(*)",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:1",
+          "entities": [],
+          "members": [
+            "SCHUELER#1",
+            "SCHUELER#2",
+            "SCHUELER#8"
+          ],
+          "status": "grouped",
+          "cells": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "G:2",
+          "entities": [],
+          "members": [
+            "SCHUELER#3",
+            "SCHUELER#4"
+          ],
+          "status": "grouped",
+          "cells": [
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "G:3",
+          "entities": [],
+          "members": [
+            "SCHUELER#5",
+            "SCHUELER#6"
+          ],
+          "status": "grouped",
+          "cells": [
+            "3",
+            "2"
+          ]
+        },
+        {
+          "rowId": "G:NULL",
+          "entities": [],
+          "members": [
+            "SCHUELER#7"
+          ],
+          "status": "grouped",
+          "cells": [
+            null,
+            "1"
+          ]
+        }
+      ],
+      "rowCount": 4,
+      "rowLimitHit": false,
+      "detail": {
+        "groupBy": {
+          "expressions": [
+            "klasse_id"
+          ],
+          "aggregates": [
+            {
+              "label": "COUNT(*)",
+              "function": "COUNT",
+              "argument": "*",
+              "distinct": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "having",
+      "clause": "HAVING",
+      "sqlRange": {
+        "start": 70,
+        "end": 90
+      },
+      "explanation": {
+        "key": "step.having",
+        "params": {
+          "condition": "COUNT(*) >= 2",
+          "kept": 3,
+          "removed": 1
+        }
+      },
+      "columns": [
+        {
+          "label": "KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID"
+        },
+        {
+          "label": "COUNT(*)",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:1",
+          "entities": [],
+          "members": [
+            "SCHUELER#1",
+            "SCHUELER#2",
+            "SCHUELER#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "G:2",
+          "entities": [],
+          "members": [
+            "SCHUELER#3",
+            "SCHUELER#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "G:3",
+          "entities": [],
+          "members": [
+            "SCHUELER#5",
+            "SCHUELER#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "2"
+          ]
+        },
+        {
+          "rowId": "G:NULL",
+          "entities": [],
+          "members": [
+            "SCHUELER#7"
+          ],
+          "status": "removed",
+          "cells": [
+            null,
+            "1"
+          ]
+        }
+      ],
+      "rowCount": 4,
+      "rowLimitHit": false,
+      "detail": {
+        "condition": "COUNT(*) >= 2"
+      },
+      "hints": [
+        {
+          "key": "hint.having.afterGroup"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "clause": "SELECT",
+      "sqlRange": {
+        "start": 0,
+        "end": 36
+      },
+      "explanation": {
+        "key": "step.select",
+        "params": {
+          "columns": "KLASSE_ID, ANZAHL"
+        }
+      },
+      "columns": [
+        {
+          "label": "KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID"
+        },
+        {
+          "label": "ANZAHL",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:1",
+          "entities": [],
+          "members": [
+            "SCHUELER#1",
+            "SCHUELER#2",
+            "SCHUELER#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "G:2",
+          "entities": [],
+          "members": [
+            "SCHUELER#3",
+            "SCHUELER#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "G:3",
+          "entities": [],
+          "members": [
+            "SCHUELER#5",
+            "SCHUELER#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "2"
+          ]
+        }
+      ],
+      "rowCount": 3,
+      "rowLimitHit": false
+    },
+    {
+      "id": "orderBy",
+      "clause": "ORDER_BY",
+      "sqlRange": {
+        "start": 91,
+        "end": 109
+      },
+      "explanation": {
+        "key": "step.orderBy",
+        "params": {
+          "keys": "klasse_id"
+        }
+      },
+      "columns": [
+        {
+          "label": "KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID"
+        },
+        {
+          "label": "ANZAHL",
+          "sourceTable": null,
+          "sourceColumn": null,
+          "expression": "COUNT(*)",
+          "type": "NUMBER"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "G:1",
+          "entities": [],
+          "members": [
+            "SCHUELER#1",
+            "SCHUELER#2",
+            "SCHUELER#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "G:2",
+          "entities": [],
+          "members": [
+            "SCHUELER#3",
+            "SCHUELER#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "G:3",
+          "entities": [],
+          "members": [
+            "SCHUELER#5",
+            "SCHUELER#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "2"
+          ]
+        }
+      ],
+      "rowCount": 3,
+      "rowLimitHit": false,
+      "detail": {
+        "sortKeys": [
+          {
+            "label": "klasse_id",
+            "direction": "ASC",
+            "nulls": "LAST"
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "columns": [
+      {
+        "label": "KLASSE_ID",
+        "sourceTable": "SCHUELER",
+        "sourceColumn": "KLASSE_ID"
+      },
+      {
+        "label": "ANZAHL",
+        "sourceTable": null,
+        "sourceColumn": null,
+        "expression": "COUNT(*)",
+        "type": "NUMBER"
+      }
+    ],
+    "rows": [
+      {
+        "rowId": "G:1",
+        "cells": [
+          "1",
+          "3"
+        ]
+      },
+      {
+        "rowId": "G:2",
+        "cells": [
+          "2",
+          "2"
+        ]
+      },
+      {
+        "rowId": "G:3",
+        "cells": [
+          "3",
+          "2"
+        ]
+      }
+    ],
+    "rowCount": 3,
+    "rowLimitHit": false
+  },
+  "error": null
+}

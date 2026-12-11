@@ -70,6 +70,7 @@ def consistency_errors(doc):
 
     n_sources = len(doc["statement"].get("sources") or []) or 1
     joined = 1  # sources present after FROM
+    grouped = False
     for i, step in enumerate(doc["steps"]):
         where = f"steps/{i} ({step['id']})"
         check_range(where, step["sqlRange"])
@@ -80,11 +81,37 @@ def consistency_errors(doc):
                 errs.append(f"{where}: JOIN step without detail.join")
             elif j["source"]["table"] != doc["statement"]["sources"][joined - 1]["table"]:
                 errs.append(f"{where}: join source {j['source']['table']} != statement.sources[{joined - 1}]")
+        if step["clause"] == "GROUP_BY":
+            grouped = True
+            g = (step.get("detail") or {}).get("groupBy")
+            if not g:
+                errs.append(f"{where}: GROUP_BY step without detail.groupBy")
+            elif len(step["columns"]) != len(g["expressions"]) + len(g["aggregates"]):
+                errs.append(f"{where}: columns must be group expressions + aggregates")
+            prev_kept = [r["rowId"] for r in (doc["steps"][i - 1]["rows"] if i else [])
+                         if r["status"] not in ("removed", "merged")]
+            covered = []
+            for row in step["rows"]:
+                if row["status"] != "grouped":
+                    errs.append(f"{where}/{row['rowId']}: status must be 'grouped'")
+                covered += row.get("members", [])
+            if sorted(covered) != sorted(prev_kept):
+                errs.append(f"{where}: members must cover every remaining row of the previous step exactly once")
         expected_entities = joined if step["clause"] in ("FROM", "JOIN") else n_sources
         for row in step["rows"]:
-            if len(row["entities"]) != expected_entities:
+            if grouped:
+                if row["entities"] or "members" not in row:
+                    errs.append(f"{where}/{row['rowId']}: group rows need empty entities and members")
+                    break
+            elif len(row["entities"]) != expected_entities:
                 errs.append(f"{where}/{row['rowId']}: {len(row['entities'])} entities, expected {expected_entities}")
                 break
+        kept_ids = {r["rowId"] for r in step["rows"] if r["status"] != "merged"}
+        for row in step["rows"]:
+            if (row["status"] == "merged") != ("mergedInto" in row):
+                errs.append(f"{where}/{row['rowId']}: 'merged' and 'mergedInto' go together")
+            elif row["status"] == "merged" and row["mergedInto"] not in kept_ids:
+                errs.append(f"{where}/{row['rowId']}: mergedInto {row['mergedInto']} is not a kept row of this step")
         ncol = len(step["columns"])
         seen = set()
         for row in step["rows"]:

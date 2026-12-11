@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.2",
+  "source": "demo",
+  "dataset": "schule",
+  "statement": {
+    "sql": "SELECT s.name, COUNT(*)\nFROM schueler s\nGROUP BY s.klasse_id",
+    "kind": "SELECT",
+    "sources": [
+      {
+        "table": "SCHUELER",
+        "alias": "s"
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "SCHUELER",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE_ID",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_SCHUELER",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_SCHUELER_KLASSE",
+            "columns": [
+              "KLASSE_ID"
+            ],
+            "refTable": "KLASSE",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_SCHUELER_NOTE",
+            "condition": "note BETWEEN 1 AND 5"
+          }
+        ],
+        "rowCount": 8
+      }
+    ]
+  },
+  "entities": {},
+  "steps": [],
+  "result": null,
+  "error": {
+    "code": "ORA-00979",
+    "message": "ORA-00979: not a GROUP BY expression",
+    "friendly": {
+      "key": "error.notGroupBy",
+      "params": {
+        "column": "s.name",
+        "groupBy": "s.klasse_id"
+      }
+    },
+    "sqlRange": {
+      "start": 7,
+      "end": 13
+    }
+  }
+}

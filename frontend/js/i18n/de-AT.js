@@ -55,6 +55,10 @@ export default {
   "stage.house": "Haus {label}",
   "stage.houseNull": "NULL",
   "stage.join": "{sql}",
+  "stage.basket": "Korb {tag}: {members} {members:Zeile|Zeilen}",
+  "stage.basketAll": "alle Zeilen",
+  "stage.basketMore": "+{count}",
+  "stage.basketRemoved": "{label} (aussortiert)",
 
   // --- Controls
   "controls.label": "Abspielsteuerung",
@@ -88,6 +92,9 @@ export default {
   "table.statusRemoved": "fällt raus",
   "table.statusUnmatched": "ohne Partner (NULL)",
   "table.droppedRight": "Nicht im Ergebnis (kein Partner): {names}",
+  "table.statusGrouped": "Gruppe",
+  "table.statusMerged": "Duplikat",
+  "table.members": "Zeilen im Korb",
   "table.why": "Warum?",
   "table.rowLimit": "Es werden nicht alle Zeilen angezeigt (Zeilenlimit erreicht).",
   "table.empty": "Keine Zeilen.",
@@ -102,6 +109,10 @@ export default {
   "step.select": "SELECT legt fest, welche Spalten im Ergebnis stehen: {columns}. Die Zeilen bleiben dieselben – nur ihr Namensschild ändert sich.",
   "step.orderBy": "ORDER BY sortiert die Zeilen nach {keys}. Erst jetzt hat das Ergebnis eine feste Reihenfolge.",
   "step.fetch": "FETCH FIRST {rows} ROWS ONLY behält nur die ersten {rows} {rows:Zeile|Zeilen}; {removed} {removed:fällt|fallen} weg.",
+  "step.groupBy": "GROUP BY {expressions} sortiert die {rows} {rows:Zeile|Zeilen} in {groups} {groups:Korb|Körbe}: Zeilen mit gleichem Wert landen im selben Korb. Ab jetzt ist jeder Korb eine Zeile; die Aggregatfunktionen rechnen pro Korb.",
+  "step.groupAll": "Es gibt eine Aggregatfunktion, aber kein GROUP BY: Alle {rows} {rows:Zeile|Zeilen} kommen in einen einzigen Korb. Das Ergebnis hat genau eine Zeile.",
+  "step.having": "HAVING prüft jeden Korb mit {condition}. Nur Körbe, für die die Bedingung wahr ist, kommen durchs Tor: {kept} {kept:bleibt|bleiben}, {removed} {removed:fällt|fallen} raus.",
+  "step.distinct": "DISTINCT legt Zeilen mit genau denselben Werten zusammen: {kept} {kept:Zeile bleibt|Zeilen bleiben}, {merged} {merged:Duplikat geht|Duplikate gehen} in der ersten gleichen Zeile auf.",
 
   "step.join.inner": "INNER JOIN verbindet jede Zeile mit den passenden Zeilen aus {table} ({condition}). {matched} {matched:Paar entsteht|Paare entstehen}; {removed} {removed:Zeile|Zeilen} ohne Partner {removed:fällt|fallen} weg.",
   "step.join.left": "LEFT JOIN verbindet über {condition} und behält alle Zeilen der linken Seite: {matched} {matched:Paar|Paare}, {unmatched} {unmatched:Zeile|Zeilen} ohne Partner – dort ist {table} NULL. Zeilen aus {table} ohne Partner ({removed}) fallen weg.",
@@ -128,16 +139,30 @@ export default {
   "hint.join.crossProduct": "Ein Komma zwischen Tabellen ohne passende Bedingung im WHERE ergibt ein Kreuzprodukt. Das ist meistens ein Fehler – die Zeilenzahl wächst sehr schnell.",
   "hint.join.joinIsInner": "Nur JOIN (ohne Zusatz) ist in Oracle ein INNER JOIN.",
   "hint.join.chain": "Bei mehreren JOINs arbeitet Oracle sie der Reihe nach ab: Das Ergebnis des ersten JOINs wird mit der nächsten Tabelle verbunden.",
+  "hint.group.nullGroup": "Alle Zeilen mit NULL in der Gruppierungsspalte kommen in einen gemeinsamen Korb. Bei GROUP BY gilt NULL also als „gleich“.",
+  "hint.group.aggIgnoresNull": "AVG, MIN, MAX und SUM übergehen NULL-Werte: Der Durchschnitt von 1, 4 und NULL ist 2,5 – nicht 5/3.",
+  "hint.group.countStarVsColumn": "COUNT(*) zählt alle Zeilen im Korb. COUNT(spalte) zählt nur die Zeilen, in denen die Spalte nicht NULL ist.",
+  "hint.group.allOneGroup": "Ohne GROUP BY bilden alle Zeilen eine Gruppe. Deshalb darf im SELECT dann keine normale Spalte neben COUNT, AVG & Co. stehen.",
+  "hint.group.noOrder": "GROUP BY sortiert nicht! Die Reihenfolge der Gruppen ist ohne ORDER BY nicht festgelegt – sie kann sich jederzeit ändern.",
+  "hint.group.countZeroJoin": "COUNT(s.id) zählt nur echte Partner. Bei 3DHIF ist s.id NULL, deshalb 0. COUNT(*) würde hier 1 liefern, weil die aufgefüllte Zeile auch eine Zeile ist.",
+  "hint.group.roundAvg": "AVG liefert oft viele Nachkommastellen. ROUND(wert, 1) rundet auf eine Stelle.",
+  "hint.where.beforeGroup": "WHERE filtert einzelne Zeilen, bevor gruppiert wird. Aggregatfunktionen wie COUNT oder AVG sind im WHERE nicht erlaubt.",
+  "hint.having.afterGroup": "HAVING kommt nach GROUP BY und prüft ganze Gruppen. Hier darfst du Aggregatfunktionen wie COUNT(*) verwenden.",
+  "hint.having.vsWhere": "Faustregel: Bedingung über einzelne Zeilen → WHERE. Bedingung über ein Gruppenergebnis (COUNT, AVG, …) → HAVING.",
+  "hint.distinct.nullEqual": "Für DISTINCT gelten zwei NULL-Werte als gleich – es bleibt also nur eine Zeile mit NULL übrig.",
+  "hint.orderBy.alias": "Im ORDER BY darfst du den Alias aus dem SELECT verwenden (hier „anzahl“), weil ORDER BY erst nach SELECT kommt.",
 
   // --- Row notes
   "note.where.nullIsUnknown": "{column} ist NULL → Bedingung unbekannt",
   "note.join.noPartner": "kein Partner in {table}",
+  "note.distinct.duplicate": "gleich wie ({row})",
 
   // --- Errors
   "error.heading": "Da stimmt etwas nicht",
   "error.original": "Originalmeldung von Oracle",
   "error.noSteps": "Weil die Abfrage einen Fehler hat, gibt es nichts abzuspielen. Die markierte Stelle im SQL zeigt, wo Oracle gestolpert ist.",
   "error.fromNotFound": "Oracle hat bei {token} das Wort FROM erwartet. Meistens fehlt ein Komma zwischen zwei Spalten: Ohne Komma liest Oracle das zweite Wort als neuen Namen (Alias) für die erste Spalte.",
+  "error.notGroupBy": "{column} steht im SELECT, aber weder im GROUP BY ({groupBy}) noch in einer Aggregatfunktion. Pro Gruppe gibt es nur eine Ergebniszeile – Oracle weiß nicht, welchen der vielen Werte von {column} es zeigen soll.",
 
   // --- Values
   "value.null": "NULL",

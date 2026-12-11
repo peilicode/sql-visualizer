@@ -124,6 +124,33 @@ await test("cross product: copies, ×n marker, row limit chip", async () => {
   ok(q(".more-chip").textContent === "+17 weitere", q(".more-chip")?.textContent);
 });
 
+await test("GROUP BY: baskets with heads, members column, NULL basket", async () => {
+  await open("schule/13-count-pro-klasse.json@2");
+  ok(qa(".fig.basket").length === 4, `baskets: ${qa(".fig.basket").length}`);
+  ok(qa(".fig.basket.is-nullkey").length === 1, "NULL basket");
+  ok(qa(".fig.is-head:not(.is-hidden)").length === 8, `heads: ${qa(".fig.is-head:not(.is-hidden)").length}`);
+  ok(q(".fig.basket").getAttribute("aria-label").includes("COUNT(*): 3"), q(".fig.basket").getAttribute("aria-label"));
+  ok(q("td.members").textContent === "Lena, Ben, Ivo", q("td.members")?.textContent);
+});
+
+await test("HAVING: rejected basket in the pit, gate shown", async () => {
+  await open("schule/17-having.json@3");
+  ok(q(".prop-gate"), "gate");
+  ok(qa(".fig.basket.is-removed").length === 1, "NULL basket in the pit");
+});
+
+await test("DISTINCT: duplicates merge, table says Duplikat", async () => {
+  await open("schule/20-distinct.json@3");
+  ok(qa(".fig.is-merging").length === 4, `merging: ${qa(".fig.is-merging").length}`);
+  ok(qa("tr.is-removed").length === 4 && q("table.result").textContent.includes(strings["table.statusMerged"]), "Duplikat rows");
+});
+
+await test("error example ORA-00979", async () => {
+  await open("schule/23-fehler-group-by.json");
+  ok(q(".error-box").textContent.includes("ORA-00979"), "ORA text");
+  ok(q("mark.hl-error").textContent === "s.name", "error highlight");
+});
+
 await test("no JavaScript errors", async () => {
   ok(errors.length === 0, errors.join(" | "));
 });
