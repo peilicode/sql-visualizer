@@ -1,5 +1,5 @@
 {
-  "formatVersion": "1.0",
+  "formatVersion": "1.1",
   "source": "demo",
   "dataset": "esl",
   "statement": {
@@ -301,7 +301,7 @@
       ],
       "rows": [
         {
-          "rowId": "r1",
+          "rowId": "PRODUKT#1",
           "entities": [
             "PRODUKT#1"
           ],
@@ -316,7 +316,7 @@
           ]
         },
         {
-          "rowId": "r2",
+          "rowId": "PRODUKT#2",
           "entities": [
             "PRODUKT#2"
           ],
@@ -331,7 +331,7 @@
           ]
         },
         {
-          "rowId": "r3",
+          "rowId": "PRODUKT#3",
           "entities": [
             "PRODUKT#3"
           ],
@@ -346,7 +346,7 @@
           ]
         },
         {
-          "rowId": "r4",
+          "rowId": "PRODUKT#4",
           "entities": [
             "PRODUKT#4"
           ],
@@ -361,7 +361,7 @@
           ]
         },
         {
-          "rowId": "r5",
+          "rowId": "PRODUKT#5",
           "entities": [
             "PRODUKT#5"
           ],
@@ -376,7 +376,7 @@
           ]
         },
         {
-          "rowId": "r6",
+          "rowId": "PRODUKT#6",
           "entities": [
             "PRODUKT#6"
           ],
@@ -391,7 +391,7 @@
           ]
         },
         {
-          "rowId": "r7",
+          "rowId": "PRODUKT#7",
           "entities": [
             "PRODUKT#7"
           ],
@@ -406,7 +406,7 @@
           ]
         },
         {
-          "rowId": "r8",
+          "rowId": "PRODUKT#8",
           "entities": [
             "PRODUKT#8"
           ],
@@ -421,7 +421,7 @@
           ]
         },
         {
-          "rowId": "r9",
+          "rowId": "PRODUKT#9",
           "entities": [
             "PRODUKT#9"
           ],
@@ -436,7 +436,7 @@
           ]
         },
         {
-          "rowId": "r10",
+          "rowId": "PRODUKT#10",
           "entities": [
             "PRODUKT#10"
           ],
@@ -451,7 +451,7 @@
           ]
         },
         {
-          "rowId": "r11",
+          "rowId": "PRODUKT#11",
           "entities": [
             "PRODUKT#11"
           ],
@@ -466,7 +466,7 @@
           ]
         },
         {
-          "rowId": "r12",
+          "rowId": "PRODUKT#12",
           "entities": [
             "PRODUKT#12"
           ],
@@ -533,7 +533,7 @@
       ],
       "rows": [
         {
-          "rowId": "r1",
+          "rowId": "PRODUKT#1",
           "entities": [
             "PRODUKT#1"
           ],
@@ -548,7 +548,7 @@
           ]
         },
         {
-          "rowId": "r2",
+          "rowId": "PRODUKT#2",
           "entities": [
             "PRODUKT#2"
           ],
@@ -563,7 +563,7 @@
           ]
         },
         {
-          "rowId": "r3",
+          "rowId": "PRODUKT#3",
           "entities": [
             "PRODUKT#3"
           ],
@@ -578,7 +578,7 @@
           ]
         },
         {
-          "rowId": "r4",
+          "rowId": "PRODUKT#4",
           "entities": [
             "PRODUKT#4"
           ],
@@ -593,7 +593,7 @@
           ]
         },
         {
-          "rowId": "r5",
+          "rowId": "PRODUKT#5",
           "entities": [
             "PRODUKT#5"
           ],
@@ -608,7 +608,7 @@
           ]
         },
         {
-          "rowId": "r6",
+          "rowId": "PRODUKT#6",
           "entities": [
             "PRODUKT#6"
           ],
@@ -623,7 +623,7 @@
           ]
         },
         {
-          "rowId": "r7",
+          "rowId": "PRODUKT#7",
           "entities": [
             "PRODUKT#7"
           ],
@@ -638,7 +638,7 @@
           ]
         },
         {
-          "rowId": "r8",
+          "rowId": "PRODUKT#8",
           "entities": [
             "PRODUKT#8"
           ],
@@ -653,7 +653,7 @@
           ]
         },
         {
-          "rowId": "r9",
+          "rowId": "PRODUKT#9",
           "entities": [
             "PRODUKT#9"
           ],
@@ -668,7 +668,7 @@
           ]
         },
         {
-          "rowId": "r10",
+          "rowId": "PRODUKT#10",
           "entities": [
             "PRODUKT#10"
           ],
@@ -683,7 +683,7 @@
           ]
         },
         {
-          "rowId": "r11",
+          "rowId": "PRODUKT#11",
           "entities": [
             "PRODUKT#11"
           ],
@@ -698,7 +698,7 @@
           ]
         },
         {
-          "rowId": "r12",
+          "rowId": "PRODUKT#12",
           "entities": [
             "PRODUKT#12"
           ],
@@ -751,7 +751,7 @@
       ],
       "rows": [
         {
-          "rowId": "r2",
+          "rowId": "PRODUKT#2",
           "entities": [
             "PRODUKT#2"
           ],
@@ -762,7 +762,7 @@
           ]
         },
         {
-          "rowId": "r4",
+          "rowId": "PRODUKT#4",
           "entities": [
             "PRODUKT#4"
           ],
@@ -773,7 +773,7 @@
           ]
         },
         {
-          "rowId": "r6",
+          "rowId": "PRODUKT#6",
           "entities": [
             "PRODUKT#6"
           ],
@@ -784,7 +784,7 @@
           ]
         },
         {
-          "rowId": "r9",
+          "rowId": "PRODUKT#9",
           "entities": [
             "PRODUKT#9"
           ],
@@ -795,7 +795,7 @@
           ]
         },
         {
-          "rowId": "r11",
+          "rowId": "PRODUKT#11",
           "entities": [
             "PRODUKT#11"
           ],
@@ -836,7 +836,7 @@
       ],
       "rows": [
         {
-          "rowId": "r4",
+          "rowId": "PRODUKT#4",
           "entities": [
             "PRODUKT#4"
           ],
@@ -847,7 +847,7 @@
           ]
         },
         {
-          "rowId": "r2",
+          "rowId": "PRODUKT#2",
           "entities": [
             "PRODUKT#2"
           ],
@@ -858,7 +858,7 @@
           ]
         },
         {
-          "rowId": "r11",
+          "rowId": "PRODUKT#11",
           "entities": [
             "PRODUKT#11"
           ],
@@ -869,7 +869,7 @@
           ]
         },
         {
-          "rowId": "r6",
+          "rowId": "PRODUKT#6",
           "entities": [
             "PRODUKT#6"
           ],
@@ -880,7 +880,7 @@
           ]
         },
         {
-          "rowId": "r9",
+          "rowId": "PRODUKT#9",
           "entities": [
             "PRODUKT#9"
           ],
@@ -919,35 +919,35 @@
     ],
     "rows": [
       {
-        "rowId": "r4",
+        "rowId": "PRODUKT#4",
         "cells": [
           "Bio-Eier 10 Stk",
           null
         ]
       },
       {
-        "rowId": "r2",
+        "rowId": "PRODUKT#2",
         "cells": [
           "Butter 250 g",
           null
         ]
       },
       {
-        "rowId": "r11",
+        "rowId": "PRODUKT#11",
         "cells": [
           "Haferflocken zart",
           null
         ]
       },
       {
-        "rowId": "r6",
+        "rowId": "PRODUKT#6",
         "cells": [
           "Mineralwasser 6x1,5 l",
           null
         ]
       },
       {
-        "rowId": "r9",
+        "rowId": "PRODUKT#9",
         "cells": [
           "Röstkaffee gemahlen",
           null

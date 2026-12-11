@@ -5,208 +5,513 @@
   "description": "Facts about one SQL statement and how its rows move through each clause. Contains no UI text and no presentation decisions: texts are locale keys, and figure looks are derived in the frontend (core/mapping.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["formatVersion", "source", "dataset", "statement", "schema", "entities", "steps", "result", "error"],
+  "required": [
+    "formatVersion",
+    "source",
+    "dataset",
+    "statement",
+    "schema",
+    "entities",
+    "steps",
+    "result",
+    "error"
+  ],
   "properties": {
-    "formatVersion": { "const": "1.0" },
+    "formatVersion": {
+      "description": "1.1 adds join facts (stepDetail.join, stepColumn.sourceAlias, status 'unmatched'). 1.0 files stay valid.",
+      "enum": [
+        "1.0",
+        "1.1"
+      ]
+    },
     "source": {
       "description": "demo = precomputed file, oracle = produced live by the backend.",
-      "enum": ["demo", "oracle"]
+      "enum": [
+        "demo",
+        "oracle"
+      ]
     },
     "dataset": {
       "description": "Identifier of the data set / schema (selects the optional mapping file).",
-      "type": "string", "pattern": "^[a-z0-9_-]+$"
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+$"
     },
-    "statement": { "$ref": "#/$defs/statement" },
+    "statement": {
+      "$ref": "#/$defs/statement"
+    },
     "schema": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["tables"],
+      "required": [
+        "tables"
+      ],
       "properties": {
-        "tables": { "type": "array", "items": { "$ref": "#/$defs/table" } }
+        "tables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/table"
+          }
+        }
       }
     },
     "entities": {
       "description": "Every source row that can appear as a figure, keyed by a stable entity ID (TABLE#key, composite keys joined with '|', ROWID as fallback). The same ID means the same figure in every step.",
       "type": "object",
-      "propertyNames": { "$ref": "#/$defs/entityId" },
-      "additionalProperties": { "$ref": "#/$defs/entity" }
+      "propertyNames": {
+        "$ref": "#/$defs/entityId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/entity"
+      }
     },
     "steps": {
       "description": "Logical processing order (FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → FETCH). May be empty if only the result or an error is shown.",
-      "type": "array", "items": { "$ref": "#/$defs/step" }
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
     },
     "result": {
       "description": "Final result table, or null if the statement failed.",
-      "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/resultTable" } ]
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/resultTable"
+        }
+      ]
     },
     "error": {
       "description": "Oracle error, or null.",
-      "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/error" } ]
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/error"
+        }
+      ]
     },
     "notices": {
       "description": "General notes, e.g. 'construct X is not animated, only the result is shown'.",
-      "type": "array", "items": { "$ref": "#/$defs/message" }
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/message"
+      }
     }
   },
-
   "$defs": {
     "identifier": {
       "description": "Oracle identifier as stored in the data dictionary (usually upper case).",
-      "type": "string", "minLength": 1, "maxLength": 128
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
     },
     "entityId": {
-      "type": "string", "pattern": "^[^#]+#.+$"
+      "type": "string",
+      "pattern": "^[^#]+#.+$"
     },
     "value": {
       "description": "Cell value as string (lossless for NUMBER/DATE). SQL NULL = JSON null.",
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "sqlRange": {
       "description": "Character offsets into statement.sql; start inclusive, end exclusive.",
-      "type": "object", "additionalProperties": false,
-      "required": ["start", "end"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
       "properties": {
-        "start": { "type": "integer", "minimum": 0 },
-        "end": { "type": "integer", "minimum": 0 }
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "message": {
       "description": "Locale key + parameters. The German text lives in frontend/js/i18n/de-AT.js.",
-      "type": "object", "additionalProperties": false,
-      "required": ["key"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key"
+      ],
       "properties": {
-        "key": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)+$" },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)+$"
+        },
         "params": {
           "type": "object",
-          "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
         }
       }
     },
-
     "statement": {
-      "type": "object", "additionalProperties": false,
-      "required": ["sql", "kind"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sql",
+        "kind"
+      ],
       "properties": {
-        "sql": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["SELECT", "INSERT", "UPDATE", "DELETE", "DDL"] },
+        "sql": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "SELECT",
+            "INSERT",
+            "UPDATE",
+            "DELETE",
+            "DDL"
+          ]
+        },
         "sources": {
-          "description": "Tables in FROM/JOIN with the alias used in the statement.",
+          "description": "Tables in FROM/JOIN with the alias used in the statement, in join order. The same table may appear twice (self join) with different aliases.",
           "type": "array",
           "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["table"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "table"
+            ],
             "properties": {
-              "table": { "$ref": "#/$defs/identifier" },
-              "alias": { "type": ["string", "null"] }
+              "table": {
+                "$ref": "#/$defs/identifier"
+              },
+              "alias": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
             }
           }
         }
       }
     },
-
     "column": {
-      "type": "object", "additionalProperties": false,
-      "required": ["name", "type", "nullable"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "nullable"
+      ],
       "properties": {
-        "name": { "$ref": "#/$defs/identifier" },
-        "type": { "description": "Oracle data type name, e.g. NUMBER, VARCHAR2, DATE.", "type": "string" },
-        "length": { "type": ["integer", "null"] },
-        "precision": { "type": ["integer", "null"] },
-        "scale": { "type": ["integer", "null"] },
-        "nullable": { "type": "boolean" },
-        "default": { "type": ["string", "null"] }
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "description": "Oracle data type name, e.g. NUMBER, VARCHAR2, DATE.",
+          "type": "string"
+        },
+        "length": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "precision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "scale": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "default": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "namedColumns": {
-      "type": "object", "additionalProperties": false,
-      "required": ["columns"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns"
+      ],
       "properties": {
-        "name": { "type": ["string", "null"] },
-        "columns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/identifier" } }
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
       }
     },
     "table": {
-      "type": "object", "additionalProperties": false,
-      "required": ["name", "columns", "primaryKey", "uniqueKeys", "foreignKeys"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "columns",
+        "primaryKey",
+        "uniqueKeys",
+        "foreignKeys"
+      ],
       "properties": {
-        "name": { "$ref": "#/$defs/identifier" },
-        "owner": { "type": ["string", "null"] },
-        "columns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/column" } },
-        "primaryKey": { "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/namedColumns" } ] },
-        "uniqueKeys": { "type": "array", "items": { "$ref": "#/$defs/namedColumns" } },
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "primaryKey": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/namedColumns"
+            }
+          ]
+        },
+        "uniqueKeys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/namedColumns"
+          }
+        },
         "foreignKeys": {
           "type": "array",
           "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["columns", "refTable", "refColumns"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "columns",
+              "refTable",
+              "refColumns"
+            ],
             "properties": {
-              "name": { "type": ["string", "null"] },
-              "columns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/identifier" } },
-              "refTable": { "$ref": "#/$defs/identifier" },
-              "refColumns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/identifier" } }
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "refTable": {
+                "$ref": "#/$defs/identifier"
+              },
+              "refColumns": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/identifier"
+                }
+              }
             }
           }
         },
         "checks": {
           "type": "array",
           "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["condition"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "condition"
+            ],
             "properties": {
-              "name": { "type": ["string", "null"] },
-              "condition": { "type": "string" }
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "condition": {
+                "type": "string"
+              }
             }
           }
         },
-        "rowCount": { "type": ["integer", "null"], "minimum": 0 }
-      }
-    },
-
-    "entity": {
-      "type": "object", "additionalProperties": false,
-      "required": ["table", "key", "values"],
-      "properties": {
-        "table": { "$ref": "#/$defs/identifier" },
-        "key": {
-          "description": "PK column → value. Empty object if the table has no PK (then rowid is set).",
-          "type": "object", "additionalProperties": { "$ref": "#/$defs/value" }
-        },
-        "rowid": { "type": ["string", "null"] },
-        "values": {
-          "description": "All column values of the source row.",
-          "type": "object", "additionalProperties": { "$ref": "#/$defs/value" }
+        "rowCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
         }
       }
     },
-
-    "stepColumn": {
-      "type": "object", "additionalProperties": false,
-      "required": ["label"],
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "key",
+        "values"
+      ],
       "properties": {
-        "label": { "description": "Column heading as Oracle would show it (alias or expression).", "type": "string" },
-        "sourceTable": { "type": ["string", "null"] },
-        "sourceColumn": { "type": ["string", "null"] },
-        "expression": { "description": "Set for computed columns (NVL, CASE, functions, arithmetic).", "type": ["string", "null"] }
+        "table": {
+          "$ref": "#/$defs/identifier"
+        },
+        "key": {
+          "description": "PK column → value. Empty object if the table has no PK (then rowid is set).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          }
+        },
+        "rowid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "description": "All column values of the source row.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          }
+        }
+      }
+    },
+    "stepColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "description": "Column heading as Oracle would show it (alias or expression).",
+          "type": "string"
+        },
+        "sourceTable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceColumn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expression": {
+          "description": "Set for computed columns (NVL, CASE, functions, arithmetic).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceAlias": {
+          "description": "Alias of the source in the statement (needed for self joins, where sourceTable is ambiguous).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "rowStatus": {
-      "description": "M1: kept, removed, new. Reserved for later milestones: unmatched (JOIN partner missing), grouped, passed/rejected (HAVING), inserted/updated/deleted (DML), violation (constraint).",
-      "enum": ["kept", "removed", "new", "unmatched", "grouped", "passed", "rejected", "inserted", "updated", "deleted", "violation"]
+      "description": "kept = row stays; removed = row drops out in this step; new = created by SELECT/DISTINCT; unmatched = outer join row without partner, kept and padded with NULL (the missing partner is null in 'entities'). Reserved for later milestones: grouped, passed/rejected (HAVING), inserted/updated/deleted (DML), violation (constraint).",
+      "enum": [
+        "kept",
+        "removed",
+        "new",
+        "unmatched",
+        "grouped",
+        "passed",
+        "rejected",
+        "inserted",
+        "updated",
+        "deleted",
+        "violation"
+      ]
     },
     "stepRow": {
-      "type": "object", "additionalProperties": false,
-      "required": ["rowId", "entities", "status", "cells"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rowId",
+        "entities",
+        "status",
+        "cells"
+      ],
       "properties": {
-        "rowId": { "description": "Stable across steps as long as the row exists.", "type": "string" },
-        "entities": {
-          "description": "Source figures of this row (one per FROM/JOIN source); null = missing JOIN partner (NULL placeholder).",
-          "type": "array", "minItems": 1,
-          "items": { "oneOf": [ { "$ref": "#/$defs/entityId" }, { "type": "null" } ] }
+        "rowId": {
+          "description": "Stable across steps as long as the row exists.",
+          "type": "string"
         },
-        "status": { "$ref": "#/$defs/rowStatus" },
+        "entities": {
+          "description": "Source figures of this row, one per source joined so far, in statement.sources order; null = missing JOIN partner (NULL placeholder). In a JOIN step, a row of the new table that found no partner has null for all earlier sources.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/entityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/rowStatus"
+        },
         "cells": {
           "description": "Values aligned with step.columns.",
-          "type": "array", "items": { "$ref": "#/$defs/value" }
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value"
+          }
         },
         "note": {
           "description": "Optional explanation for this row, e.g. why it was removed (NULL comparison).",
@@ -216,78 +521,329 @@
     },
     "step": {
       "description": "Row order in 'rows' is the order on stage (e.g. sorted order after ORDER BY).",
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "clause", "sqlRange", "explanation", "columns", "rows", "rowCount", "rowLimitHit"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "clause",
+        "sqlRange",
+        "explanation",
+        "columns",
+        "rows",
+        "rowCount",
+        "rowLimitHit"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "clause": { "enum": ["FROM", "JOIN", "WHERE", "GROUP_BY", "HAVING", "SELECT", "DISTINCT", "ORDER_BY", "FETCH", "INSERT", "UPDATE", "DELETE", "DDL"] },
-        "sqlRange": { "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/sqlRange" } ] },
-        "explanation": { "$ref": "#/$defs/message" },
-        "hints": { "description": "Oracle hints etc.", "type": "array", "items": { "$ref": "#/$defs/message" } },
-        "columns": { "type": "array", "items": { "$ref": "#/$defs/stepColumn" } },
-        "rows": { "type": "array", "items": { "$ref": "#/$defs/stepRow" } },
-        "rowCount": { "description": "Total rows in this step (rows may be cut by the row limit).", "type": "integer", "minimum": 0 },
-        "rowLimitHit": { "type": "boolean" },
-        "detail": { "$ref": "#/$defs/stepDetail" }
+        "id": {
+          "type": "string"
+        },
+        "clause": {
+          "enum": [
+            "FROM",
+            "JOIN",
+            "WHERE",
+            "GROUP_BY",
+            "HAVING",
+            "SELECT",
+            "DISTINCT",
+            "ORDER_BY",
+            "FETCH",
+            "INSERT",
+            "UPDATE",
+            "DELETE",
+            "DDL"
+          ]
+        },
+        "sqlRange": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sqlRange"
+            }
+          ]
+        },
+        "explanation": {
+          "$ref": "#/$defs/message"
+        },
+        "hints": {
+          "description": "Oracle hints etc.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stepColumn"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stepRow"
+          }
+        },
+        "rowCount": {
+          "description": "Total rows in this step (rows may be cut by the row limit).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "rowLimitHit": {
+          "type": "boolean"
+        },
+        "detail": {
+          "$ref": "#/$defs/stepDetail"
+        }
       }
     },
     "stepDetail": {
-      "description": "Clause-specific facts. Later milestones add join, groups and having.",
-      "type": "object", "additionalProperties": false,
+      "description": "Clause-specific facts. Later milestones add groups and having.",
+      "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "condition": { "description": "WHERE/HAVING/JOIN condition as written.", "type": "string" },
+        "condition": {
+          "description": "WHERE/HAVING/JOIN condition as written.",
+          "type": "string"
+        },
         "sortKeys": {
           "type": "array",
           "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["label", "direction", "nulls"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "direction",
+              "nulls"
+            ],
             "properties": {
-              "label": { "type": "string" },
-              "direction": { "enum": ["ASC", "DESC"] },
-              "nulls": { "description": "Effective NULL placement (Oracle default: NULLS LAST for ASC, NULLS FIRST for DESC).", "enum": ["FIRST", "LAST"] }
+              "label": {
+                "type": "string"
+              },
+              "direction": {
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              },
+              "nulls": {
+                "description": "Effective NULL placement (Oracle default: NULLS LAST for ASC, NULLS FIRST for DESC).",
+                "enum": [
+                  "FIRST",
+                  "LAST"
+                ]
+              }
             }
           }
         },
         "fetch": {
-          "type": "object", "additionalProperties": false,
-          "required": ["rows"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rows"
+          ],
           "properties": {
-            "offset": { "type": "integer", "minimum": 0 },
-            "rows": { "type": "integer", "minimum": 0 },
-            "withTies": { "type": "boolean" }
+            "offset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "withTies": {
+              "type": "boolean"
+            }
+          }
+        },
+        "join": {
+          "description": "Facts of a JOIN step (also used for comma joins and Oracle (+) outer joins).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "syntax",
+            "condition",
+            "source",
+            "foreignKey"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "INNER",
+                "LEFT",
+                "RIGHT",
+                "FULL",
+                "CROSS"
+              ]
+            },
+            "syntax": {
+              "description": "ANSI = JOIN … ON, ORACLE_PLUS = WHERE a.x = b.y(+), COMMA = FROM a, b",
+              "enum": [
+                "ANSI",
+                "ORACLE_PLUS",
+                "COMMA"
+              ]
+            },
+            "condition": {
+              "description": "Join condition as written; null for a cross product.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "description": "The table that joins in this step.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "table",
+                "alias"
+              ],
+              "properties": {
+                "table": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "alias": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "foreignKey": {
+              "description": "Set when the condition is exactly a foreign key equality (child.fk = parent.pk). Lets the UI draw parent rows as houses. null for every other join.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "childAlias",
+                    "childColumns",
+                    "parentAlias",
+                    "parentColumns"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "childAlias": {
+                      "type": "string"
+                    },
+                    "childColumns": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/identifier"
+                      }
+                    },
+                    "parentAlias": {
+                      "type": "string"
+                    },
+                    "parentColumns": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/identifier"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       }
     },
-
     "resultTable": {
-      "type": "object", "additionalProperties": false,
-      "required": ["columns", "rows", "rowCount", "rowLimitHit"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns",
+        "rows",
+        "rowCount",
+        "rowLimitHit"
+      ],
       "properties": {
-        "columns": { "type": "array", "items": { "$ref": "#/$defs/stepColumn" } },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stepColumn"
+          }
+        },
         "rows": {
           "type": "array",
           "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["cells"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cells"
+            ],
             "properties": {
-              "rowId": { "type": ["string", "null"] },
-              "cells": { "type": "array", "items": { "$ref": "#/$defs/value" } }
+              "rowId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cells": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/value"
+                }
+              }
             }
           }
         },
-        "rowCount": { "type": "integer", "minimum": 0 },
-        "rowLimitHit": { "type": "boolean" }
+        "rowCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rowLimitHit": {
+          "type": "boolean"
+        }
       }
     },
     "error": {
-      "type": "object", "additionalProperties": false,
-      "required": ["code", "message"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
       "properties": {
-        "code": { "description": "e.g. ORA-00923", "type": "string", "pattern": "^[A-Z]{2,4}-\\d{5}$" },
-        "message": { "description": "Original Oracle message (shown in addition to the friendly text).", "type": "string" },
-        "friendly": { "$ref": "#/$defs/message" },
-        "sqlRange": { "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/sqlRange" } ] }
+        "code": {
+          "description": "e.g. ORA-00923",
+          "type": "string",
+          "pattern": "^[A-Z]{2,4}-\\d{5}$"
+        },
+        "message": {
+          "description": "Original Oracle message (shown in addition to the friendly text).",
+          "type": "string"
+        },
+        "friendly": {
+          "$ref": "#/$defs/message"
+        },
+        "sqlRange": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sqlRange"
+            }
+          ]
+        }
       }
     }
   }

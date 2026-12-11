@@ -75,7 +75,17 @@ The format is defined in [../../schema/step.schema.json](../../schema/step.schem
 
 Tests: Python JSON validation; manual check in Safari and Chrome (including responsive views). No automated JS tests yet.
 
-**M2: JOINs.** INNER/LEFT/RIGHT/FULL, `(+)`, comma join (cross product + sieve), houses, threads and pairs, NULL placeholders, per-stage limit. At the end: Node (ask first) + Playwright smoke tests (Chromium and WebKit, mobile viewport).
+**M2: JOINs.** Decisions (2026-12-11): FK joins (1:n) are drawn as houses (parent rows) that child
+figures walk into, with a dashed NULL house / NULL placeholder figure for missing partners; every other
+join (cross product, n:m, non-FK, self join) is drawn as pairs connected by a thread. A row that appears
+in several result rows is shown as the original figure plus copies (with a "×n" marker). Up to 3 tables per
+query (one JOIN step each); more tables give the result plus a note. Demo queries: all 4 ANSI joins on
+schueler/klasse, Oracle (+) and comma join (cross product), a 3-table shop join, and JOIN + WHERE + ORDER BY.
+Step format 1.1 adds join facts (approved 2026-12-11). FIGURE_LIMIT counts **rows** (a pair/triple
+is one row). Rows of the joined table that drop out without a partner stay in the JSON but are not shown
+as table rows; a line under the table names them ("Nicht im Ergebnis: …"). Houses are used only when the
+joined table is the parent of the FK and has at most 6 distinct rows in the step; otherwise pairs.
+Original scope note: INNER/LEFT/RIGHT/FULL, `(+)`, comma join (cross product + sieve), houses, threads and pairs, NULL placeholders, per-stage limit. At the end: Node (ask first) + Playwright smoke tests (Chromium and WebKit, mobile viewport).
 
 **M3: GROUP BY, HAVING, aggregates, DISTINCT.** Baskets with COUNT/Ø, the gate, a WHERE-vs-HAVING comparison, merging duplicates.
 
@@ -117,3 +127,28 @@ Known gaps / not verified:
 - On phones the (empty) FROM shelf keeps its height after FROM, so the stage is tall: revisit in M2.
 - The ORA-00923 message text comes from documentation knowledge; re-record against Oracle Free in M5.
 - Screen reader behaviour not tested (labels and aria-live are in place).
+
+## M2 result (2026-12-11)
+
+Built:
+- Step format 1.1 (join detail, `sourceAlias`, status `unmatched`, one entity per joined source).
+- Generator: generic query builder for up to 3 sources; demo queries schule/06–12 (INNER, LEFT, RIGHT,
+  FULL, `(+)`, comma cross product, JOIN + WHERE + ORDER BY) and esl/05 (3 tables).
+- Core: `scene.js` (figure instances, lineage, visible rows per step), instance-aware `step-model.js`,
+  `layout.js` with join zones (houses or pairs/triples on a rope), ×n marker, NULL placeholders.
+- UI: lazily created instance elements; copies spawn at the original and walk to their place;
+  NULL house, gone house (parent without children), rope props; table hides dropped right-only rows
+  and names them in a line below; `unmatched` status text.
+- Colour scale also covers parent keys (a class without students gets its own colour).
+- Checks: 19 JSON files valid; 36 core tests, 12 UI smoke tests (headless Chrome).
+
+Decisions taken during M2 (owner may revisit):
+- ×n = how often the row occurs in the current step (not only how often it is drawn).
+- In the house view the parent figure waits hidden under the roof; it appears next to its partners
+  from the following step on.
+- Stages with joins use more of the available width (about 3 joined rows per line).
+
+Known gaps / not verified:
+- Copy spawn and walk animation verified by code only (headless Chrome freezes transitions).
+- Finished zones keep their height, so 3-table queries and phones give a very tall stage.
+- No Playwright / WebKit tests yet (needs Node, ask first).

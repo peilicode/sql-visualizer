@@ -29,6 +29,41 @@
           "file": "schule/05-fehler-komma.json",
           "title": "Fehler: Komma vergessen",
           "sql": "SELECT name note klasse_id\nFROM schueler"
+        },
+        {
+          "file": "schule/06-inner-join.json",
+          "title": "INNER JOIN: nur mit Partner",
+          "sql": "SELECT s.name, k.klasse\nFROM schueler s\nINNER JOIN klasse k ON s.klasse_id = k.id"
+        },
+        {
+          "file": "schule/07-left-join.json",
+          "title": "LEFT JOIN: alle Schüler:innen",
+          "sql": "SELECT s.name, k.klasse\nFROM schueler s\nLEFT JOIN klasse k ON s.klasse_id = k.id"
+        },
+        {
+          "file": "schule/08-right-join.json",
+          "title": "RIGHT JOIN: alle Klassen",
+          "sql": "SELECT s.name, k.klasse\nFROM schueler s\nRIGHT JOIN klasse k ON s.klasse_id = k.id"
+        },
+        {
+          "file": "schule/09-full-join.json",
+          "title": "FULL JOIN: alle von beiden Seiten",
+          "sql": "SELECT s.name, k.klasse\nFROM schueler s\nFULL JOIN klasse k ON s.klasse_id = k.id"
+        },
+        {
+          "file": "schule/10-oracle-plus.json",
+          "title": "Alte Oracle-Schreibweise (+)",
+          "sql": "SELECT s.name, k.klasse\nFROM schueler s, klasse k\nWHERE s.klasse_id = k.id(+)"
+        },
+        {
+          "file": "schule/11-kreuzprodukt.json",
+          "title": "Komma ohne Bedingung: Kreuzprodukt",
+          "sql": "SELECT s.name, k.klasse\nFROM schueler s, klasse k"
+        },
+        {
+          "file": "schule/12-join-where-order.json",
+          "title": "JOIN, WHERE und ORDER BY zusammen",
+          "sql": "SELECT s.name, s.note, k.klasse\nFROM schueler s\nJOIN klasse k ON s.klasse_id = k.id\nWHERE s.note <= 3\nORDER BY k.klasse, s.name"
         }
       ]
     },
@@ -55,6 +90,11 @@
           "file": "esl/04-aktive-zuweisungen.json",
           "title": "Aktive Zuweisungen (Tabelle ohne Textspalte)",
           "sql": "SELECT esl_id, produkt_id, zugewiesen_am\nFROM esl_zuweisung\nWHERE entfernt_am IS NULL"
+        },
+        {
+          "file": "esl/05-drei-tabellen.json",
+          "title": "Drei Tabellen: Schild, Produkt, Zuweisung",
+          "sql": "SELECT e.hardware_id, p.name, z.zugewiesen_am\nFROM esl_zuweisung z\nJOIN esl e ON z.esl_id = e.esl_id\nJOIN produkt p ON z.produkt_id = p.produkt_id\nWHERE z.entfernt_am IS NULL"
         }
       ]
     }

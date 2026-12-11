@@ -121,5 +121,6 @@ table.result tr.is-removed td.cell { text-decoration: line-through; text-decorat
 .tag-status { font-weight: 800; font-size: 0.85em; }
 .tag-status.is-removed { color: var(--red-text); }
 .tag-status.is-kept { color: var(--teal-text); }
+.tag-status.is-unmatched { color: var(--text-2); font-style: italic; }
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

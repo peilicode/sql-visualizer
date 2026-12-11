@@ -1,7 +1,10 @@
 // Central tuning knobs. Pure data, no DOM.
 
-/** Max. figures drawn per stage; further rows are summarised in a "+N weitere" chip. */
+/** Max. rows drawn per stage (a joined pair/triple counts as one row); the rest is summarised in a "+N weitere" chip. */
 export const FIGURE_LIMIT = 15;
+
+/** A FK join is drawn as houses only up to this many parent rows; otherwise as pairs. */
+export const MAX_HOUSES = 6;
 
 /** Max. distinct body colours; further values share the neutral "andere" colour. */
 export const MAX_COLORS = 6;
@@ -29,6 +32,9 @@ export const GEOMETRY = {
   sieveH: 40,
   arrowH: 40,
   pitScale: 0.6,
+  unitGap: 4,         // gap between figures of one joined row
+  houseRoof: 30,      // roof + label height of a house
+  housePad: 8,
 };
 
 /** Locale parameters rendered as code (monospace) in explanations. */

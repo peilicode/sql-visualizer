@@ -189,108 +189,219 @@ def msg(key, **params):
 
 
 # ---------------------------------------------------------------- step builder
+# A "tuple" is one row of the (joined) intermediate result: {source_key: row dict or None}.
+# Spec lambdas get the plain row for single-table queries and the tuple for joins.
+
+FORMAT_VERSION = "1.1"
+
+
 def build(spec):
     sql = spec["sql"]
-    table = spec["table"]
-    meta = TABLES[table]
-    rows = DATA[spec["dataset"]][table]
-    pkcols = meta["primaryKey"]["columns"]
-    colnames = [c["name"] for c in meta["columns"]]
+    data = DATA[spec["dataset"]]
+    sources = spec.get("sources") or [(spec["table"], spec.get("alias"))]
+    keys = [alias or table for table, alias in sources]       # tuple keys
+    single = len(sources) == 1
+    view = (lambda t: t[keys[0]]) if single else (lambda t: t)
 
-    def eid(r): return f"{table}#" + "|".join(r[c] or "NULL" for c in pkcols)
+    def eid(table, r):
+        pkcols = TABLES[table]["primaryKey"]["columns"]
+        return f"{table}#" + "|".join(r[c] or "NULL" for c in pkcols)
 
-    entities = {eid(r): {"table": table, "key": {c: r[c] for c in pkcols}, "values": dict(r)} for r in rows}
-    allcols = [{"label": c, "sourceTable": table, "sourceColumn": c} for c in colnames]
-    rid = {eid(r): f"r{i + 1}" for i, r in enumerate(rows)}
+    entities = {}
+    for table, _alias in sources:
+        for r in data[table]:
+            entities[eid(table, r)] = {"table": table, "key": {c: r[c] for c in TABLES[table]["primaryKey"]["columns"]},
+                                       "values": dict(r)}
 
-    def row(r, status, cells, note=None):
-        d = {"rowId": rid[eid(r)], "entities": [eid(r)], "status": status, "cells": cells}
+    def columns_for(n):
+        out = []
+        for (table, alias), key in zip(sources[:n], keys[:n]):
+            for c in TABLES[table]["columns"]:
+                label = c["name"] if single else f"{key.upper()}.{c['name']}"
+                col = {"label": label, "sourceTable": table, "sourceColumn": c["name"]}
+                if not single:
+                    col["sourceAlias"] = alias
+                out.append(col)
+        return out
+
+    def ent_ids(t, n):
+        return [eid(table, t[key]) if t.get(key) is not None else None
+                for (table, _a), key in zip(sources[:n], keys[:n])]
+
+    def row_id(t, n):
+        return "+".join(e or "-" for e in ent_ids(t, n))
+
+    def raw_cells(t, n):
+        out = []
+        for (table, _a), key in zip(sources[:n], keys[:n]):
+            r = t.get(key)
+            out += [None if r is None else r[c["name"]] for c in TABLES[table]["columns"]]
+        return out
+
+    def row(t, n, status, cells, note=None):
+        d = {"rowId": row_id(t, n), "entities": ent_ids(t, n), "status": status, "cells": cells}
         if note:
             d["note"] = note
         return d
 
     steps = []
+    first_rows = data[sources[0][0]]
+    current = [{keys[0]: r} for r in first_rows]
     steps.append({
         "id": "from", "clause": "FROM", "sqlRange": rng(sql, spec["fromText"]),
-        "explanation": msg("step.from", table=table, rows=len(rows)),
-        "columns": allcols, "rows": [row(r, "kept", [r[c] for c in colnames]) for r in rows],
-        "rowCount": len(rows), "rowLimitHit": False})
+        "explanation": msg("step.from", table=sources[0][0], rows=len(first_rows)),
+        "columns": columns_for(1), "rows": [row(t, 1, "kept", raw_cells(t, 1)) for t in current],
+        "rowCount": len(current), "rowLimitHit": False})
 
-    current = list(rows)
+    # --- JOIN steps (one per additional source)
+    for j, jn in enumerate(spec.get("joins", [])):
+        n = j + 2
+        table, alias = sources[j + 1]
+        key = keys[j + 1]
+        right = data[table]
+        out_rows, nxt = [], []
+        matched_right = set()
+        counts = {"matched": 0, "unmatched": 0, "removed": 0}
+        for t in current:
+            hits = [r for r in right if jn["type"] == "CROSS" or jn["on"](t, r) is True]
+            for r in hits:
+                matched_right.add(id(r))
+                nt = {**t, key: r}
+                nxt.append(nt)
+                out_rows.append(row(nt, n, "kept", raw_cells(nt, n)))
+                counts["matched"] += 1
+            if not hits:
+                nt = {**t, key: None}
+                if jn["type"] in ("LEFT", "FULL"):
+                    nxt.append(nt)
+                    out_rows.append(row(nt, n, "unmatched", raw_cells(nt, n),
+                                        msg("note.join.noPartner", table=table)))
+                    counts["unmatched"] += 1
+                else:
+                    out_rows.append(row(nt, n, "removed", raw_cells(nt, n),
+                                        msg("note.join.noPartner", table=table)))
+                    counts["removed"] += 1
+        for r in right:
+            if id(r) in matched_right or jn["type"] == "CROSS":
+                continue
+            nt = {**{k: None for k in keys[:n - 1]}, key: r}
+            left_name = sources[0][0] if n == 2 else "+".join(t for t, _ in sources[:n - 1])
+            if jn["type"] in ("RIGHT", "FULL"):
+                nxt.append(nt)
+                out_rows.append(row(nt, n, "unmatched", raw_cells(nt, n), msg("note.join.noPartner", table=left_name)))
+                counts["unmatched"] += 1
+            else:
+                out_rows.append(row(nt, n, "removed", raw_cells(nt, n), msg("note.join.noPartner", table=left_name)))
+                counts["removed"] += 1
+        fk_detail = None
+        if jn.get("fk"):
+            child_alias, fk_name, parent_alias = jn["fk"]
+            child_table = dict(zip(keys, [t for t, _ in sources]))[child_alias]
+            fkm = next(f for f in TABLES[child_table]["foreignKeys"] if f["name"] == fk_name)
+            fk_detail = {"name": fk_name, "childAlias": child_alias, "childColumns": fkm["columns"],
+                         "parentAlias": parent_alias, "parentColumns": fkm["refColumns"]}
+        type_key = {"INNER": "inner", "LEFT": "left", "RIGHT": "right", "FULL": "full", "CROSS": "cross"}[jn["type"]]
+        params = dict(table=table, condition=jn.get("condition") or "", rows=len(nxt), **counts,
+                      left=len(current), right=len(right))
+        step = {"id": f"join{j + 1}", "clause": "JOIN", "sqlRange": rng(sql, jn["text"]),
+                "explanation": msg(f"step.join.{type_key}", **params),
+                "columns": columns_for(n), "rows": out_rows, "rowCount": len(out_rows), "rowLimitHit": False,
+                "detail": {"join": {"type": jn["type"], "syntax": jn["syntax"], "condition": jn.get("condition"),
+                                    "source": {"table": table, "alias": alias}, "foreignKey": fk_detail}}}
+        if jn.get("hints"):
+            step["hints"] = [msg(h) for h in jn["hints"]]
+        steps.append(step)
+        current = nxt
+
+    n_all = len(sources)
+
+    # --- WHERE
     if "where" in spec:
         w = spec["where"]
         out, kept, any_unknown = [], [], False
-        for r in current:
-            res = w["pred"](r)  # True / False / None (UNKNOWN)
+        for t in current:
+            res = w["pred"](view(t))  # True / False / None (UNKNOWN)
             note = None
             if res is None:
                 any_unknown = True
                 note = msg("note.where.nullIsUnknown", column=w["nullColumn"])
-            out.append(row(r, "kept" if res else "removed", [r[c] for c in colnames], note))
+            out.append(row(t, n_all, "kept" if res else "removed", raw_cells(t, n_all), note))
             if res:
-                kept.append(r)
+                kept.append(t)
         hints = [msg("hint.where.nullComparison")] if any_unknown else []
         hints += [msg(h) for h in w.get("hints", [])]
         step = {"id": "where", "clause": "WHERE", "sqlRange": rng(sql, w["text"]),
                 "explanation": msg("step.where", condition=w["condition"], kept=len(kept),
                                    removed=len(current) - len(kept)),
-                "columns": allcols, "rows": out, "rowCount": len(out), "rowLimitHit": False,
+                "columns": columns_for(n_all), "rows": out, "rowCount": len(out), "rowLimitHit": False,
                 "detail": {"condition": w["condition"]}}
         if hints:
             step["hints"] = hints
         steps.append(step)
         current = kept
 
+    # --- SELECT
     sel = spec["select"]
     selcols = []
     for label, _fn, src, expr in sel["columns"]:
-        c = {"label": label, "sourceTable": table if src else None, "sourceColumn": src}
+        if src and not single:
+            src_key, src_col = src
+            src_table = dict(zip(keys, [t for t, _ in sources]))[src_key]
+            src_alias = dict(zip(keys, [a for _, a in sources]))[src_key]
+            c = {"label": label, "sourceTable": src_table, "sourceColumn": src_col, "sourceAlias": src_alias}
+        else:
+            c = {"label": label, "sourceTable": sources[0][0] if src else None, "sourceColumn": src}
         if expr:
             c["expression"] = expr
         selcols.append(c)
 
-    def project(r): return [fn(r) for _l, fn, _s, _e in sel["columns"]]
+    def project(t): return [fn(view(t)) for _l, fn, _s, _e in sel["columns"]]
 
     step = {"id": "select", "clause": "SELECT", "sqlRange": rng(sql, sel["text"]),
             "explanation": msg("step.select", columns=", ".join(c["label"] for c in selcols)),
-            "columns": selcols, "rows": [row(r, "kept", project(r)) for r in current],
+            "columns": selcols, "rows": [row(t, n_all, "kept", project(t)) for t in current],
             "rowCount": len(current), "rowLimitHit": False}
     if sel.get("hints"):
         step["hints"] = [msg(h) for h in sel["hints"]]
     steps.append(step)
 
+    # --- ORDER BY
     if "order" in spec:
         o = spec["order"]
-        current = oracle_sort(current, [(k["fn"], k["dir"], k["nulls"]) for k in o["keys"]])
-        hints = [msg(h) for h in o.get("hints", [])]
+        current = oracle_sort(current, [(lambda t, f=k["fn"]: f(view(t)), k["dir"], k["nulls"]) for k in o["keys"]])
         step = {"id": "orderBy", "clause": "ORDER_BY", "sqlRange": rng(sql, o["text"]),
                 "explanation": msg("step.orderBy", keys=o["keysText"]),
-                "columns": selcols, "rows": [row(r, "kept", project(r)) for r in current],
+                "columns": selcols, "rows": [row(t, n_all, "kept", project(t)) for t in current],
                 "rowCount": len(current), "rowLimitHit": False,
                 "detail": {"sortKeys": [{"label": k["label"], "direction": k["dir"], "nulls": k["nulls"]}
                                         for k in o["keys"]]}}
-        if hints:
-            step["hints"] = hints
+        if o.get("hints"):
+            step["hints"] = [msg(h) for h in o["hints"]]
         steps.append(step)
 
+    # --- FETCH
     if "fetch" in spec:
         f = spec["fetch"]
-        n = f["rows"]
-        out = [row(r, "kept" if i < n else "removed", project(r)) for i, r in enumerate(current)]
+        nrows = f["rows"]
+        out = [row(t, n_all, "kept" if i < nrows else "removed", project(t)) for i, t in enumerate(current)]
         steps.append({"id": "fetch", "clause": "FETCH", "sqlRange": rng(sql, f["text"]),
-                      "explanation": msg("step.fetch", rows=n, removed=max(0, len(current) - n)),
+                      "explanation": msg("step.fetch", rows=nrows, removed=max(0, len(current) - nrows)),
                       "hints": [msg(h) for h in f.get("hints", [])],
                       "columns": selcols, "rows": out, "rowCount": len(out), "rowLimitHit": False,
-                      "detail": {"fetch": {"rows": n}}})
-        current = current[:n]
+                      "detail": {"fetch": {"rows": nrows}}})
+        current = current[:nrows]
 
+    tables_used = []
+    for table, _a in sources:
+        if table not in tables_used:
+            tables_used.append(table)
     return {
-        "formatVersion": "1.0", "source": "demo", "dataset": spec["dataset"],
-        "statement": {"sql": sql, "kind": "SELECT", "sources": [{"table": table, "alias": spec.get("alias")}]},
-        "schema": {"tables": [dict(name=table, owner=None, **meta, rowCount=len(rows))]},
+        "formatVersion": FORMAT_VERSION, "source": "demo", "dataset": spec["dataset"],
+        "statement": {"sql": sql, "kind": "SELECT", "sources": [{"table": t, "alias": a} for t, a in sources]},
+        "schema": {"tables": [dict(name=t, owner=None, **TABLES[t], rowCount=len(data[t])) for t in tables_used]},
         "entities": entities, "steps": steps,
         "result": {"columns": selcols,
-                   "rows": [{"rowId": rid[eid(r)], "cells": project(r)} for r in current],
+                   "rows": [{"rowId": row_id(t, n_all), "cells": project(t)} for t in current],
                    "rowCount": len(current), "rowLimitHit": False},
         "error": None,
     }
@@ -438,13 +549,106 @@ SPECS = [
 ]
 
 
+# ---------------------------------------------------------------- join demo queries
+def sk_on(t, k):
+    """s.klasse_id = k.id (NULL never matches)."""
+    v = t["s"]["KLASSE_ID"]
+    return None if v is None else v == k["ID"]
+
+
+def sk_select():
+    return {"text": "SELECT s.name, k.klasse", "columns": [
+        ("NAME", lambda t: t["s"]["NAME"] if t["s"] else None, ("s", "NAME"), None),
+        ("KLASSE", lambda t: t["k"]["KLASSE"] if t["k"] else None, ("k", "KLASSE"), None)]}
+
+
+def school_join(file, title, kind, keyword, hints):
+    text = f"{keyword} klasse k ON s.klasse_id = k.id"
+    return {
+        "file": file, "dataset": "schule", "title": title,
+        "sql": f"SELECT s.name, k.klasse\nFROM schueler s\n{text}",
+        "sources": [("SCHUELER", "s"), ("KLASSE", "k")], "fromText": "FROM schueler s",
+        "joins": [{"type": kind, "syntax": "ANSI", "text": text, "condition": "s.klasse_id = k.id",
+                   "on": sk_on, "fk": ("s", "FK_SCHUELER_KLASSE", "k"), "hints": hints}],
+        "select": sk_select(),
+    }
+
+
+JOIN_SPECS = [
+    school_join("schule/06-inner-join.json", "INNER JOIN: nur mit Partner", "INNER", "INNER JOIN",
+                ["hint.join.innerDrops"]),
+    school_join("schule/07-left-join.json", "LEFT JOIN: alle Schüler:innen", "LEFT", "LEFT JOIN",
+                ["hint.join.outerNull"]),
+    school_join("schule/08-right-join.json", "RIGHT JOIN: alle Klassen", "RIGHT", "RIGHT JOIN",
+                ["hint.join.outerNull"]),
+    school_join("schule/09-full-join.json", "FULL JOIN: alle von beiden Seiten", "FULL", "FULL JOIN",
+                ["hint.join.full", "hint.join.outerNull"]),
+    {
+        "file": "schule/10-oracle-plus.json", "dataset": "schule", "title": "Alte Oracle-Schreibweise (+)",
+        "sql": "SELECT s.name, k.klasse\nFROM schueler s, klasse k\nWHERE s.klasse_id = k.id(+)",
+        "sources": [("SCHUELER", "s"), ("KLASSE", "k")], "fromText": "FROM schueler s",
+        "joins": [{"type": "LEFT", "syntax": "ORACLE_PLUS", "text": "WHERE s.klasse_id = k.id(+)",
+                   "condition": "s.klasse_id = k.id(+)", "on": sk_on, "fk": ("s", "FK_SCHUELER_KLASSE", "k"),
+                   "hints": ["hint.join.oraclePlus", "hint.join.outerNull"]}],
+        "select": sk_select(),
+    },
+    {
+        "file": "schule/11-kreuzprodukt.json", "dataset": "schule", "title": "Komma ohne Bedingung: Kreuzprodukt",
+        "sql": "SELECT s.name, k.klasse\nFROM schueler s, klasse k",
+        "sources": [("SCHUELER", "s"), ("KLASSE", "k")], "fromText": "FROM schueler s",
+        "joins": [{"type": "CROSS", "syntax": "COMMA", "text": ", klasse k", "condition": None,
+                   "on": None, "fk": None, "hints": ["hint.join.crossProduct"]}],
+        "select": sk_select(),
+    },
+    {
+        "file": "schule/12-join-where-order.json", "dataset": "schule", "title": "JOIN, WHERE und ORDER BY zusammen",
+        "sql": ("SELECT s.name, s.note, k.klasse\nFROM schueler s\nJOIN klasse k ON s.klasse_id = k.id\n"
+                "WHERE s.note <= 3\nORDER BY k.klasse, s.name"),
+        "sources": [("SCHUELER", "s"), ("KLASSE", "k")], "fromText": "FROM schueler s",
+        "joins": [{"type": "INNER", "syntax": "ANSI", "text": "JOIN klasse k ON s.klasse_id = k.id",
+                   "condition": "s.klasse_id = k.id", "on": sk_on, "fk": ("s", "FK_SCHUELER_KLASSE", "k"),
+                   "hints": ["hint.join.joinIsInner"]}],
+        "where": {"text": "WHERE s.note <= 3", "condition": "s.note <= 3", "nullColumn": "S.NOTE",
+                  "pred": lambda t: None if t["s"]["NOTE"] is None else Decimal(t["s"]["NOTE"]) <= 3},
+        "select": {"text": "SELECT s.name, s.note, k.klasse", "columns": [
+            ("NAME", lambda t: t["s"]["NAME"], ("s", "NAME"), None),
+            ("NOTE", lambda t: t["s"]["NOTE"], ("s", "NOTE"), None),
+            ("KLASSE", lambda t: t["k"]["KLASSE"], ("k", "KLASSE"), None)]},
+        "order": {"text": "ORDER BY k.klasse, s.name", "keysText": "k.klasse, s.name",
+                  "keys": [{"label": "k.klasse", "fn": lambda t: t["k"]["KLASSE"], "dir": "ASC", "nulls": "LAST"},
+                           {"label": "s.name", "fn": lambda t: t["s"]["NAME"], "dir": "ASC", "nulls": "LAST"}]},
+    },
+    {
+        "file": "esl/05-drei-tabellen.json", "dataset": "esl", "title": "Drei Tabellen: Schild, Produkt, Zuweisung",
+        "sql": ("SELECT e.hardware_id, p.name, z.zugewiesen_am\nFROM esl_zuweisung z\n"
+                "JOIN esl e ON z.esl_id = e.esl_id\nJOIN produkt p ON z.produkt_id = p.produkt_id\n"
+                "WHERE z.entfernt_am IS NULL"),
+        "sources": [("ESL_ZUWEISUNG", "z"), ("ESL", "e"), ("PRODUKT", "p")], "fromText": "FROM esl_zuweisung z",
+        "joins": [
+            {"type": "INNER", "syntax": "ANSI", "text": "JOIN esl e ON z.esl_id = e.esl_id",
+             "condition": "z.esl_id = e.esl_id", "on": lambda t, e: t["z"]["ESL_ID"] == e["ESL_ID"],
+             "fk": ("z", "FK_ZUW_ESL", "e"), "hints": ["hint.join.joinIsInner"]},
+            {"type": "INNER", "syntax": "ANSI", "text": "JOIN produkt p ON z.produkt_id = p.produkt_id",
+             "condition": "z.produkt_id = p.produkt_id", "on": lambda t, p: t["z"]["PRODUKT_ID"] == p["PRODUKT_ID"],
+             "fk": ("z", "FK_ZUW_PRODUKT", "p"), "hints": ["hint.join.chain"]}],
+        "where": {"text": "WHERE z.entfernt_am IS NULL", "condition": "z.entfernt_am IS NULL",
+                  "nullColumn": "Z.ENTFERNT_AM", "pred": lambda t: t["z"]["ENTFERNT_AM"] is None,
+                  "hints": ["hint.where.isNull"]},
+        "select": {"text": "SELECT e.hardware_id, p.name, z.zugewiesen_am", "columns": [
+            ("HARDWARE_ID", lambda t: t["e"]["HARDWARE_ID"], ("e", "HARDWARE_ID"), None),
+            ("NAME", lambda t: t["p"]["NAME"], ("p", "NAME"), None),
+            ("ZUGEWIESEN_AM", lambda t: t["z"]["ZUGEWIESEN_AM"], ("z", "ZUGEWIESEN_AM"), None)]},
+    },
+]
+
+
 def error_example():
     """ORA-00923 because of a missing comma. Message text from Oracle docs as known to us;
     to be re-recorded against Oracle Free in milestone 5."""
     sql = "SELECT name note klasse_id\nFROM schueler"
     meta = TABLES["SCHUELER"]
     return {
-        "formatVersion": "1.0", "source": "demo", "dataset": "schule",
+        "formatVersion": FORMAT_VERSION, "source": "demo", "dataset": "schule",
         "statement": {"sql": sql, "kind": "SELECT", "sources": [{"table": "SCHUELER", "alias": None}]},
         "schema": {"tables": [dict(name="SCHUELER", owner=None, **meta, rowCount=len(DATA["schule"]["SCHUELER"]))]},
         "entities": {}, "steps": [], "result": None,
@@ -461,6 +665,8 @@ def main():
     by_id = {d["id"]: d for d in index["datasets"]}
     outputs = [(s["file"], s["dataset"], s["title"], build(s)) for s in SPECS]
     outputs.insert(4, ("schule/05-fehler-komma.json", "schule", "Fehler: Komma vergessen", error_example()))
+    outputs += [(s["file"], s["dataset"], s["title"], build(s)) for s in JOIN_SPECS]
+    outputs.sort(key=lambda o: (o[1] != "schule", o[0]))
     for file, ds, title, doc in outputs:
         path = OUT / file
         path.parent.mkdir(parents=True, exist_ok=True)

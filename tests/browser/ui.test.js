@@ -98,6 +98,32 @@ await test("deep link opens a step directly", async () => {
   ok(q("mark.hl-step").textContent === "FETCH FIRST 3 ROWS ONLY", "highlight FETCH");
 });
 
+await test("INNER JOIN: houses, gone house, dropped line under the table", async () => {
+  await open("schule/06-inner-join.json@2");
+  ok(qa(".prop-house").length === 4, `houses: ${qa(".prop-house").length}`);
+  ok(qa(".prop-house.is-gone").length === 1, "3DHIF house gone");
+  ok(qa(".fig.is-removed").length === 1, "Hannah in the pit");
+  const line = q(".dropped-line");
+  ok(line && line.textContent.includes("3DHIF"), line?.textContent);
+  ok(!q("table.result").textContent.includes("3DHIF"), "3DHIF is not a table row");
+});
+
+await test("LEFT JOIN: NULL house, unmatched status text, NULL partner in the result", async () => {
+  await open("schule/07-left-join.json@2");
+  ok(q(".prop-house.is-null"), "NULL house");
+  ok(q("table.result").textContent.includes(strings["table.statusUnmatched"]), "unmatched text");
+  q("#btn-forward").click();
+  await waitFor(() => qa(".fig.is-nullfig:not(.is-hidden)").length === 1, "NULL partner figure visible");
+  ok(qa(".prop-rope").length === 8, `ropes: ${qa(".prop-rope").length}`);
+});
+
+await test("cross product: copies, ×n marker, row limit chip", async () => {
+  await open("schule/11-kreuzprodukt.json@2");
+  ok(qa(".fig.is-copy:not(.is-hidden)").length > 0, "copies");
+  ok(qa(".fig-count:not([hidden])").some((c) => c.textContent === "×8"), "3AHIF ×8");
+  ok(q(".more-chip").textContent === "+17 weitere", q(".more-chip")?.textContent);
+});
+
 await test("no JavaScript errors", async () => {
   ok(errors.length === 0, errors.join(" | "));
 });

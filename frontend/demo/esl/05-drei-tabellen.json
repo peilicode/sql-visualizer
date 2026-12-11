@@ -1,0 +1,3335 @@
+{
+  "formatVersion": "1.1",
+  "source": "demo",
+  "dataset": "esl",
+  "statement": {
+    "sql": "SELECT e.hardware_id, p.name, z.zugewiesen_am\nFROM esl_zuweisung z\nJOIN esl e ON z.esl_id = e.esl_id\nJOIN produkt p ON z.produkt_id = p.produkt_id\nWHERE z.entfernt_am IS NULL",
+    "kind": "SELECT",
+    "sources": [
+      {
+        "table": "ESL_ZUWEISUNG",
+        "alias": "z"
+      },
+      {
+        "table": "ESL",
+        "alias": "e"
+      },
+      {
+        "table": "PRODUKT",
+        "alias": "p"
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "ESL_ZUWEISUNG",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ZUWEISUNG_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "ESL_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "PRODUKT_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "POSITION_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "ZUGEWIESEN_AM",
+            "type": "DATE",
+            "nullable": false
+          },
+          {
+            "name": "ENTFERNT_AM",
+            "type": "DATE",
+            "nullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_ESL_ZUWEISUNG",
+          "columns": [
+            "ZUWEISUNG_ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_ZUWEISUNG",
+            "columns": [
+              "ESL_ID",
+              "ZUGEWIESEN_AM"
+            ]
+          }
+        ],
+        "foreignKeys": [
+          {
+            "name": "FK_ZUW_ESL",
+            "columns": [
+              "ESL_ID"
+            ],
+            "refTable": "ESL",
+            "refColumns": [
+              "ESL_ID"
+            ]
+          },
+          {
+            "name": "FK_ZUW_PRODUKT",
+            "columns": [
+              "PRODUKT_ID"
+            ],
+            "refTable": "PRODUKT",
+            "refColumns": [
+              "PRODUKT_ID"
+            ]
+          },
+          {
+            "name": "FK_ZUW_POSITION",
+            "columns": [
+              "POSITION_ID"
+            ],
+            "refTable": "REGALPOSITION",
+            "refColumns": [
+              "POSITION_ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_ZUW_ZEITRAUM",
+            "condition": "entfernt_am IS NULL OR entfernt_am >= zugewiesen_am"
+          }
+        ],
+        "rowCount": 16
+      },
+      {
+        "name": "ESL",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ESL_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "HARDWARE_ID",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 12
+          },
+          {
+            "name": "BATTERIE_PROZENT",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "STATUS",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10,
+            "default": "'OK'"
+          },
+          {
+            "name": "GATEWAY_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 4,
+            "scale": 0
+          },
+          {
+            "name": "TYP_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "FIRMWARE_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_ESL",
+          "columns": [
+            "ESL_ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_ESL_HW",
+            "columns": [
+              "HARDWARE_ID"
+            ]
+          }
+        ],
+        "foreignKeys": [
+          {
+            "name": "FK_ESL_GATEWAY",
+            "columns": [
+              "GATEWAY_ID"
+            ],
+            "refTable": "GATEWAY",
+            "refColumns": [
+              "GATEWAY_ID"
+            ]
+          },
+          {
+            "name": "FK_ESL_TYP",
+            "columns": [
+              "TYP_ID"
+            ],
+            "refTable": "ESL_TYP",
+            "refColumns": [
+              "TYP_ID"
+            ]
+          },
+          {
+            "name": "FK_ESL_FIRMWARE",
+            "columns": [
+              "FIRMWARE_ID"
+            ],
+            "refTable": "FIRMWARE",
+            "refColumns": [
+              "FIRMWARE_ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_ESL_BATTERIE",
+            "condition": "batterie_prozent BETWEEN 0 AND 100"
+          },
+          {
+            "name": "CK_ESL_STATUS",
+            "condition": "status IN ('OK','DEFEKT','OFFLINE')"
+          }
+        ],
+        "rowCount": 14
+      },
+      {
+        "name": "PRODUKT",
+        "owner": null,
+        "columns": [
+          {
+            "name": "PRODUKT_ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 6,
+            "scale": 0
+          },
+          {
+            "name": "PLU",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10
+          },
+          {
+            "name": "EAN",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 13
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 80
+          },
+          {
+            "name": "BESCHREIBUNG",
+            "type": "VARCHAR2",
+            "nullable": true,
+            "length": 200
+          },
+          {
+            "name": "PACKUNGSGROESSE",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 20
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_PRODUKT",
+          "columns": [
+            "PRODUKT_ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_PRODUKT_PLU",
+            "columns": [
+              "PLU"
+            ]
+          },
+          {
+            "name": "UK_PRODUKT_EAN",
+            "columns": [
+              "EAN"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 12
+      }
+    ]
+  },
+  "entities": {
+    "ESL_ZUWEISUNG#1": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "1"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "1",
+        "ESL_ID": "1",
+        "PRODUKT_ID": "1",
+        "POSITION_ID": "1",
+        "ZUGEWIESEN_AM": "2026-09-01T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#2": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "2"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "2",
+        "ESL_ID": "2",
+        "PRODUKT_ID": "2",
+        "POSITION_ID": "2",
+        "ZUGEWIESEN_AM": "2026-09-01T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#3": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "3"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "3",
+        "ESL_ID": "3",
+        "PRODUKT_ID": "3",
+        "POSITION_ID": "3",
+        "ZUGEWIESEN_AM": "2026-09-03T00:00:00",
+        "ENTFERNT_AM": "2026-10-15T00:00:00"
+      }
+    },
+    "ESL_ZUWEISUNG#4": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "4"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "4",
+        "ESL_ID": "3",
+        "PRODUKT_ID": "4",
+        "POSITION_ID": "12",
+        "ZUGEWIESEN_AM": "2026-10-15T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#5": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "5"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "5",
+        "ESL_ID": "4",
+        "PRODUKT_ID": "5",
+        "POSITION_ID": "4",
+        "ZUGEWIESEN_AM": "2026-09-05T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#6": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "6"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "6",
+        "ESL_ID": "5",
+        "PRODUKT_ID": "6",
+        "POSITION_ID": "13",
+        "ZUGEWIESEN_AM": "2026-09-07T00:00:00",
+        "ENTFERNT_AM": "2026-11-02T00:00:00"
+      }
+    },
+    "ESL_ZUWEISUNG#7": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "7"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "7",
+        "ESL_ID": "5",
+        "PRODUKT_ID": "7",
+        "POSITION_ID": "3",
+        "ZUGEWIESEN_AM": "2026-11-02T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#8": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "8"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "8",
+        "ESL_ID": "6",
+        "PRODUKT_ID": "8",
+        "POSITION_ID": "5",
+        "ZUGEWIESEN_AM": "2026-09-10T00:00:00",
+        "ENTFERNT_AM": "2026-10-20T00:00:00"
+      }
+    },
+    "ESL_ZUWEISUNG#9": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "9"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "9",
+        "ESL_ID": "7",
+        "PRODUKT_ID": "9",
+        "POSITION_ID": "6",
+        "ZUGEWIESEN_AM": "2026-09-10T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#10": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "10"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "10",
+        "ESL_ID": "8",
+        "PRODUKT_ID": "10",
+        "POSITION_ID": "7",
+        "ZUGEWIESEN_AM": "2026-09-12T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#11": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "11"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "11",
+        "ESL_ID": "9",
+        "PRODUKT_ID": "11",
+        "POSITION_ID": "8",
+        "ZUGEWIESEN_AM": "2026-09-12T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#12": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "12"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "12",
+        "ESL_ID": "10",
+        "PRODUKT_ID": "12",
+        "POSITION_ID": "5",
+        "ZUGEWIESEN_AM": "2026-10-20T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#13": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "13"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "13",
+        "ESL_ID": "11",
+        "PRODUKT_ID": "1",
+        "POSITION_ID": "9",
+        "ZUGEWIESEN_AM": "2026-09-15T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#14": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "14"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "14",
+        "ESL_ID": "12",
+        "PRODUKT_ID": "2",
+        "POSITION_ID": "10",
+        "ZUGEWIESEN_AM": "2026-09-15T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL_ZUWEISUNG#15": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "15"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "15",
+        "ESL_ID": "13",
+        "PRODUKT_ID": "3",
+        "POSITION_ID": "11",
+        "ZUGEWIESEN_AM": "2026-09-20T00:00:00",
+        "ENTFERNT_AM": "2026-11-10T00:00:00"
+      }
+    },
+    "ESL_ZUWEISUNG#16": {
+      "table": "ESL_ZUWEISUNG",
+      "key": {
+        "ZUWEISUNG_ID": "16"
+      },
+      "values": {
+        "ZUWEISUNG_ID": "16",
+        "ESL_ID": "13",
+        "PRODUKT_ID": "5",
+        "POSITION_ID": "11",
+        "ZUGEWIESEN_AM": "2026-11-10T00:00:00",
+        "ENTFERNT_AM": null
+      }
+    },
+    "ESL#1": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "1"
+      },
+      "values": {
+        "ESL_ID": "1",
+        "HARDWARE_ID": "E-0001",
+        "BATTERIE_PROZENT": "87",
+        "STATUS": "OK",
+        "GATEWAY_ID": "1",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#2": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "2"
+      },
+      "values": {
+        "ESL_ID": "2",
+        "HARDWARE_ID": "E-0002",
+        "BATTERIE_PROZENT": "64",
+        "STATUS": "OK",
+        "GATEWAY_ID": "1",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#3": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "3"
+      },
+      "values": {
+        "ESL_ID": "3",
+        "HARDWARE_ID": "E-0003",
+        "BATTERIE_PROZENT": "15",
+        "STATUS": "OK",
+        "GATEWAY_ID": "1",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#4": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "4"
+      },
+      "values": {
+        "ESL_ID": "4",
+        "HARDWARE_ID": "E-0004",
+        "BATTERIE_PROZENT": "92",
+        "STATUS": "OK",
+        "GATEWAY_ID": "2",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#5": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "5"
+      },
+      "values": {
+        "ESL_ID": "5",
+        "HARDWARE_ID": "E-0005",
+        "BATTERIE_PROZENT": "48",
+        "STATUS": "OK",
+        "GATEWAY_ID": "2",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#6": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "6"
+      },
+      "values": {
+        "ESL_ID": "6",
+        "HARDWARE_ID": "E-0006",
+        "BATTERIE_PROZENT": "0",
+        "STATUS": "DEFEKT",
+        "GATEWAY_ID": "3",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "1"
+      }
+    },
+    "ESL#7": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "7"
+      },
+      "values": {
+        "ESL_ID": "7",
+        "HARDWARE_ID": "E-0007",
+        "BATTERIE_PROZENT": "73",
+        "STATUS": "OK",
+        "GATEWAY_ID": "3",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#8": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "8"
+      },
+      "values": {
+        "ESL_ID": "8",
+        "HARDWARE_ID": "E-0008",
+        "BATTERIE_PROZENT": "18",
+        "STATUS": "OK",
+        "GATEWAY_ID": "3",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#9": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "9"
+      },
+      "values": {
+        "ESL_ID": "9",
+        "HARDWARE_ID": "E-0009",
+        "BATTERIE_PROZENT": "55",
+        "STATUS": "OK",
+        "GATEWAY_ID": "4",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#10": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "10"
+      },
+      "values": {
+        "ESL_ID": "10",
+        "HARDWARE_ID": "E-0010",
+        "BATTERIE_PROZENT": "81",
+        "STATUS": "OK",
+        "GATEWAY_ID": "4",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#11": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "11"
+      },
+      "values": {
+        "ESL_ID": "11",
+        "HARDWARE_ID": "E-0011",
+        "BATTERIE_PROZENT": "39",
+        "STATUS": "OFFLINE",
+        "GATEWAY_ID": "5",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "1"
+      }
+    },
+    "ESL#12": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "12"
+      },
+      "values": {
+        "ESL_ID": "12",
+        "HARDWARE_ID": "E-0012",
+        "BATTERIE_PROZENT": "95",
+        "STATUS": "OK",
+        "GATEWAY_ID": "5",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "ESL#13": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "13"
+      },
+      "values": {
+        "ESL_ID": "13",
+        "HARDWARE_ID": "E-0013",
+        "BATTERIE_PROZENT": "12",
+        "STATUS": "OK",
+        "GATEWAY_ID": "5",
+        "TYP_ID": "1",
+        "FIRMWARE_ID": "2"
+      }
+    },
+    "ESL#14": {
+      "table": "ESL",
+      "key": {
+        "ESL_ID": "14"
+      },
+      "values": {
+        "ESL_ID": "14",
+        "HARDWARE_ID": "E-0014",
+        "BATTERIE_PROZENT": "100",
+        "STATUS": "OK",
+        "GATEWAY_ID": "2",
+        "TYP_ID": "2",
+        "FIRMWARE_ID": "3"
+      }
+    },
+    "PRODUKT#1": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "1"
+      },
+      "values": {
+        "PRODUKT_ID": "1",
+        "PLU": "P1001",
+        "EAN": "9000000010011",
+        "NAME": "Vollmilch 1 l",
+        "BESCHREIBUNG": "Frischmilch 3,5 % Fett",
+        "PACKUNGSGROESSE": "1 l"
+      }
+    },
+    "PRODUKT#2": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "2"
+      },
+      "values": {
+        "PRODUKT_ID": "2",
+        "PLU": "P1002",
+        "EAN": "9000000010028",
+        "NAME": "Butter 250 g",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "250 g"
+      }
+    },
+    "PRODUKT#3": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "3"
+      },
+      "values": {
+        "PRODUKT_ID": "3",
+        "PLU": "P1003",
+        "EAN": "9000000010035",
+        "NAME": "Toastbrot",
+        "BESCHREIBUNG": "Weizentoast, geschnitten",
+        "PACKUNGSGROESSE": "500 g"
+      }
+    },
+    "PRODUKT#4": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "4"
+      },
+      "values": {
+        "PRODUKT_ID": "4",
+        "PLU": "P1004",
+        "EAN": "9000000010042",
+        "NAME": "Bio-Eier 10 Stk",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "10 Stk"
+      }
+    },
+    "PRODUKT#5": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "5"
+      },
+      "values": {
+        "PRODUKT_ID": "5",
+        "PLU": "P1005",
+        "EAN": "9000000010059",
+        "NAME": "Spaghetti 500 g",
+        "BESCHREIBUNG": "Hartweizennudeln",
+        "PACKUNGSGROESSE": "500 g"
+      }
+    },
+    "PRODUKT#6": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "6"
+      },
+      "values": {
+        "PRODUKT_ID": "6",
+        "PLU": "P1006",
+        "EAN": "9000000010066",
+        "NAME": "Mineralwasser 6x1,5 l",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "9 l"
+      }
+    },
+    "PRODUKT#7": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "7"
+      },
+      "values": {
+        "PRODUKT_ID": "7",
+        "PLU": "P1007",
+        "EAN": "9000000010073",
+        "NAME": "Vollmilchschokolade",
+        "BESCHREIBUNG": "Alpenmilchschokolade",
+        "PACKUNGSGROESSE": "100 g"
+      }
+    },
+    "PRODUKT#8": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "8"
+      },
+      "values": {
+        "PRODUKT_ID": "8",
+        "PLU": "P1008",
+        "EAN": "9000000010080",
+        "NAME": "Äpfel Gala 1 kg",
+        "BESCHREIBUNG": "Österreichische Äpfel",
+        "PACKUNGSGROESSE": "1 kg"
+      }
+    },
+    "PRODUKT#9": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "9"
+      },
+      "values": {
+        "PRODUKT_ID": "9",
+        "PLU": "P1009",
+        "EAN": "9000000010097",
+        "NAME": "Röstkaffee gemahlen",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "500 g"
+      }
+    },
+    "PRODUKT#10": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "10"
+      },
+      "values": {
+        "PRODUKT_ID": "10",
+        "PLU": "P1010",
+        "EAN": "9000000010103",
+        "NAME": "Olivenöl nativ extra",
+        "BESCHREIBUNG": "Kaltgepresst",
+        "PACKUNGSGROESSE": "750 ml"
+      }
+    },
+    "PRODUKT#11": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "11"
+      },
+      "values": {
+        "PRODUKT_ID": "11",
+        "PLU": "P1011",
+        "EAN": "9000000010110",
+        "NAME": "Haferflocken zart",
+        "BESCHREIBUNG": null,
+        "PACKUNGSGROESSE": "500 g"
+      }
+    },
+    "PRODUKT#12": {
+      "table": "PRODUKT",
+      "key": {
+        "PRODUKT_ID": "12"
+      },
+      "values": {
+        "PRODUKT_ID": "12",
+        "PLU": "P1012",
+        "EAN": "9000000010127",
+        "NAME": "Tomaten passiert",
+        "BESCHREIBUNG": "Passierte Tomaten",
+        "PACKUNGSGROESSE": "400 g"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "from",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 46,
+        "end": 66
+      },
+      "explanation": {
+        "key": "step.from",
+        "params": {
+          "table": "ESL_ZUWEISUNG",
+          "rows": 16
+        }
+      },
+      "columns": [
+        {
+          "label": "Z.ZUWEISUNG_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUWEISUNG_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ESL_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ESL_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.PRODUKT_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "PRODUKT_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.POSITION_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "POSITION_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ZUGEWIESEN_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUGEWIESEN_AM",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ENTFERNT_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ENTFERNT_AM",
+          "sourceAlias": "z"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "ESL_ZUWEISUNG#1",
+          "entities": [
+            "ESL_ZUWEISUNG#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "1",
+            "1",
+            "1",
+            "2026-09-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#2",
+          "entities": [
+            "ESL_ZUWEISUNG#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2",
+            "2",
+            "2",
+            "2026-09-01T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#3",
+          "entities": [
+            "ESL_ZUWEISUNG#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "2026-09-03T00:00:00",
+            "2026-10-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#4",
+          "entities": [
+            "ESL_ZUWEISUNG#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3",
+            "4",
+            "12",
+            "2026-10-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#5",
+          "entities": [
+            "ESL_ZUWEISUNG#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "4",
+            "5",
+            "4",
+            "2026-09-05T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#6",
+          "entities": [
+            "ESL_ZUWEISUNG#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "5",
+            "6",
+            "13",
+            "2026-09-07T00:00:00",
+            "2026-11-02T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#7",
+          "entities": [
+            "ESL_ZUWEISUNG#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "5",
+            "7",
+            "3",
+            "2026-11-02T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#8",
+          "entities": [
+            "ESL_ZUWEISUNG#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "6",
+            "8",
+            "5",
+            "2026-09-10T00:00:00",
+            "2026-10-20T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#9",
+          "entities": [
+            "ESL_ZUWEISUNG#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "7",
+            "9",
+            "6",
+            "2026-09-10T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#10",
+          "entities": [
+            "ESL_ZUWEISUNG#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "8",
+            "10",
+            "7",
+            "2026-09-12T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#11",
+          "entities": [
+            "ESL_ZUWEISUNG#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "9",
+            "11",
+            "8",
+            "2026-09-12T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#12",
+          "entities": [
+            "ESL_ZUWEISUNG#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "10",
+            "12",
+            "5",
+            "2026-10-20T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#13",
+          "entities": [
+            "ESL_ZUWEISUNG#13"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "11",
+            "1",
+            "9",
+            "2026-09-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#14",
+          "entities": [
+            "ESL_ZUWEISUNG#14"
+          ],
+          "status": "kept",
+          "cells": [
+            "14",
+            "12",
+            "2",
+            "10",
+            "2026-09-15T00:00:00",
+            null
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#15",
+          "entities": [
+            "ESL_ZUWEISUNG#15"
+          ],
+          "status": "kept",
+          "cells": [
+            "15",
+            "13",
+            "3",
+            "11",
+            "2026-09-20T00:00:00",
+            "2026-11-10T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#16",
+          "entities": [
+            "ESL_ZUWEISUNG#16"
+          ],
+          "status": "kept",
+          "cells": [
+            "16",
+            "13",
+            "5",
+            "11",
+            "2026-11-10T00:00:00",
+            null
+          ]
+        }
+      ],
+      "rowCount": 16,
+      "rowLimitHit": false
+    },
+    {
+      "id": "join1",
+      "clause": "JOIN",
+      "sqlRange": {
+        "start": 67,
+        "end": 100
+      },
+      "explanation": {
+        "key": "step.join.inner",
+        "params": {
+          "table": "ESL",
+          "condition": "z.esl_id = e.esl_id",
+          "rows": 16,
+          "matched": 16,
+          "unmatched": 0,
+          "removed": 1,
+          "left": 16,
+          "right": 14
+        }
+      },
+      "columns": [
+        {
+          "label": "Z.ZUWEISUNG_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUWEISUNG_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ESL_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ESL_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.PRODUKT_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "PRODUKT_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.POSITION_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "POSITION_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ZUGEWIESEN_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUGEWIESEN_AM",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ENTFERNT_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ENTFERNT_AM",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "E.ESL_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "ESL_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.HARDWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "HARDWARE_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.BATTERIE_PROZENT",
+          "sourceTable": "ESL",
+          "sourceColumn": "BATTERIE_PROZENT",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.STATUS",
+          "sourceTable": "ESL",
+          "sourceColumn": "STATUS",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.GATEWAY_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "GATEWAY_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.TYP_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "TYP_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.FIRMWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "FIRMWARE_ID",
+          "sourceAlias": "e"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "ESL_ZUWEISUNG#1+ESL#1",
+          "entities": [
+            "ESL_ZUWEISUNG#1",
+            "ESL#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "1",
+            "1",
+            "1",
+            "2026-09-01T00:00:00",
+            null,
+            "1",
+            "E-0001",
+            "87",
+            "OK",
+            "1",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#2+ESL#2",
+          "entities": [
+            "ESL_ZUWEISUNG#2",
+            "ESL#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2",
+            "2",
+            "2",
+            "2026-09-01T00:00:00",
+            null,
+            "2",
+            "E-0002",
+            "64",
+            "OK",
+            "1",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#3+ESL#3",
+          "entities": [
+            "ESL_ZUWEISUNG#3",
+            "ESL#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "2026-09-03T00:00:00",
+            "2026-10-15T00:00:00",
+            "3",
+            "E-0003",
+            "15",
+            "OK",
+            "1",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#4+ESL#3",
+          "entities": [
+            "ESL_ZUWEISUNG#4",
+            "ESL#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3",
+            "4",
+            "12",
+            "2026-10-15T00:00:00",
+            null,
+            "3",
+            "E-0003",
+            "15",
+            "OK",
+            "1",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#5+ESL#4",
+          "entities": [
+            "ESL_ZUWEISUNG#5",
+            "ESL#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "4",
+            "5",
+            "4",
+            "2026-09-05T00:00:00",
+            null,
+            "4",
+            "E-0004",
+            "92",
+            "OK",
+            "2",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#6+ESL#5",
+          "entities": [
+            "ESL_ZUWEISUNG#6",
+            "ESL#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "5",
+            "6",
+            "13",
+            "2026-09-07T00:00:00",
+            "2026-11-02T00:00:00",
+            "5",
+            "E-0005",
+            "48",
+            "OK",
+            "2",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#7+ESL#5",
+          "entities": [
+            "ESL_ZUWEISUNG#7",
+            "ESL#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "5",
+            "7",
+            "3",
+            "2026-11-02T00:00:00",
+            null,
+            "5",
+            "E-0005",
+            "48",
+            "OK",
+            "2",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#8+ESL#6",
+          "entities": [
+            "ESL_ZUWEISUNG#8",
+            "ESL#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "6",
+            "8",
+            "5",
+            "2026-09-10T00:00:00",
+            "2026-10-20T00:00:00",
+            "6",
+            "E-0006",
+            "0",
+            "DEFEKT",
+            "3",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#9+ESL#7",
+          "entities": [
+            "ESL_ZUWEISUNG#9",
+            "ESL#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "7",
+            "9",
+            "6",
+            "2026-09-10T00:00:00",
+            null,
+            "7",
+            "E-0007",
+            "73",
+            "OK",
+            "3",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#10+ESL#8",
+          "entities": [
+            "ESL_ZUWEISUNG#10",
+            "ESL#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "8",
+            "10",
+            "7",
+            "2026-09-12T00:00:00",
+            null,
+            "8",
+            "E-0008",
+            "18",
+            "OK",
+            "3",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#11+ESL#9",
+          "entities": [
+            "ESL_ZUWEISUNG#11",
+            "ESL#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "9",
+            "11",
+            "8",
+            "2026-09-12T00:00:00",
+            null,
+            "9",
+            "E-0009",
+            "55",
+            "OK",
+            "4",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#12+ESL#10",
+          "entities": [
+            "ESL_ZUWEISUNG#12",
+            "ESL#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "10",
+            "12",
+            "5",
+            "2026-10-20T00:00:00",
+            null,
+            "10",
+            "E-0010",
+            "81",
+            "OK",
+            "4",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#13+ESL#11",
+          "entities": [
+            "ESL_ZUWEISUNG#13",
+            "ESL#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "11",
+            "1",
+            "9",
+            "2026-09-15T00:00:00",
+            null,
+            "11",
+            "E-0011",
+            "39",
+            "OFFLINE",
+            "5",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#14+ESL#12",
+          "entities": [
+            "ESL_ZUWEISUNG#14",
+            "ESL#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "14",
+            "12",
+            "2",
+            "10",
+            "2026-09-15T00:00:00",
+            null,
+            "12",
+            "E-0012",
+            "95",
+            "OK",
+            "5",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#15+ESL#13",
+          "entities": [
+            "ESL_ZUWEISUNG#15",
+            "ESL#13"
+          ],
+          "status": "kept",
+          "cells": [
+            "15",
+            "13",
+            "3",
+            "11",
+            "2026-09-20T00:00:00",
+            "2026-11-10T00:00:00",
+            "13",
+            "E-0013",
+            "12",
+            "OK",
+            "5",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#16+ESL#13",
+          "entities": [
+            "ESL_ZUWEISUNG#16",
+            "ESL#13"
+          ],
+          "status": "kept",
+          "cells": [
+            "16",
+            "13",
+            "5",
+            "11",
+            "2026-11-10T00:00:00",
+            null,
+            "13",
+            "E-0013",
+            "12",
+            "OK",
+            "5",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "rowId": "-+ESL#14",
+          "entities": [
+            null,
+            "ESL#14"
+          ],
+          "status": "removed",
+          "cells": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "14",
+            "E-0014",
+            "100",
+            "OK",
+            "2",
+            "2",
+            "3"
+          ],
+          "note": {
+            "key": "note.join.noPartner",
+            "params": {
+              "table": "ESL_ZUWEISUNG"
+            }
+          }
+        }
+      ],
+      "rowCount": 17,
+      "rowLimitHit": false,
+      "detail": {
+        "join": {
+          "type": "INNER",
+          "syntax": "ANSI",
+          "condition": "z.esl_id = e.esl_id",
+          "source": {
+            "table": "ESL",
+            "alias": "e"
+          },
+          "foreignKey": {
+            "name": "FK_ZUW_ESL",
+            "childAlias": "z",
+            "childColumns": [
+              "ESL_ID"
+            ],
+            "parentAlias": "e",
+            "parentColumns": [
+              "ESL_ID"
+            ]
+          }
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.join.joinIsInner"
+        }
+      ]
+    },
+    {
+      "id": "join2",
+      "clause": "JOIN",
+      "sqlRange": {
+        "start": 101,
+        "end": 146
+      },
+      "explanation": {
+        "key": "step.join.inner",
+        "params": {
+          "table": "PRODUKT",
+          "condition": "z.produkt_id = p.produkt_id",
+          "rows": 16,
+          "matched": 16,
+          "unmatched": 0,
+          "removed": 0,
+          "left": 16,
+          "right": 12
+        }
+      },
+      "columns": [
+        {
+          "label": "Z.ZUWEISUNG_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUWEISUNG_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ESL_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ESL_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.PRODUKT_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "PRODUKT_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.POSITION_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "POSITION_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ZUGEWIESEN_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUGEWIESEN_AM",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ENTFERNT_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ENTFERNT_AM",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "E.ESL_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "ESL_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.HARDWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "HARDWARE_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.BATTERIE_PROZENT",
+          "sourceTable": "ESL",
+          "sourceColumn": "BATTERIE_PROZENT",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.STATUS",
+          "sourceTable": "ESL",
+          "sourceColumn": "STATUS",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.GATEWAY_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "GATEWAY_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.TYP_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "TYP_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.FIRMWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "FIRMWARE_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "P.PRODUKT_ID",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PRODUKT_ID",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.PLU",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PLU",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.EAN",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "EAN",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.NAME",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "NAME",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.BESCHREIBUNG",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "BESCHREIBUNG",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.PACKUNGSGROESSE",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PACKUNGSGROESSE",
+          "sourceAlias": "p"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "ESL_ZUWEISUNG#1+ESL#1+PRODUKT#1",
+          "entities": [
+            "ESL_ZUWEISUNG#1",
+            "ESL#1",
+            "PRODUKT#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "1",
+            "1",
+            "1",
+            "2026-09-01T00:00:00",
+            null,
+            "1",
+            "E-0001",
+            "87",
+            "OK",
+            "1",
+            "1",
+            "3",
+            "1",
+            "P1001",
+            "9000000010011",
+            "Vollmilch 1 l",
+            "Frischmilch 3,5 % Fett",
+            "1 l"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#2+ESL#2+PRODUKT#2",
+          "entities": [
+            "ESL_ZUWEISUNG#2",
+            "ESL#2",
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2",
+            "2",
+            "2",
+            "2026-09-01T00:00:00",
+            null,
+            "2",
+            "E-0002",
+            "64",
+            "OK",
+            "1",
+            "1",
+            "3",
+            "2",
+            "P1002",
+            "9000000010028",
+            "Butter 250 g",
+            null,
+            "250 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#3+ESL#3+PRODUKT#3",
+          "entities": [
+            "ESL_ZUWEISUNG#3",
+            "ESL#3",
+            "PRODUKT#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "2026-09-03T00:00:00",
+            "2026-10-15T00:00:00",
+            "3",
+            "E-0003",
+            "15",
+            "OK",
+            "1",
+            "2",
+            "2",
+            "3",
+            "P1003",
+            "9000000010035",
+            "Toastbrot",
+            "Weizentoast, geschnitten",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#4+ESL#3+PRODUKT#4",
+          "entities": [
+            "ESL_ZUWEISUNG#4",
+            "ESL#3",
+            "PRODUKT#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3",
+            "4",
+            "12",
+            "2026-10-15T00:00:00",
+            null,
+            "3",
+            "E-0003",
+            "15",
+            "OK",
+            "1",
+            "2",
+            "2",
+            "4",
+            "P1004",
+            "9000000010042",
+            "Bio-Eier 10 Stk",
+            null,
+            "10 Stk"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#5+ESL#4+PRODUKT#5",
+          "entities": [
+            "ESL_ZUWEISUNG#5",
+            "ESL#4",
+            "PRODUKT#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "4",
+            "5",
+            "4",
+            "2026-09-05T00:00:00",
+            null,
+            "4",
+            "E-0004",
+            "92",
+            "OK",
+            "2",
+            "1",
+            "3",
+            "5",
+            "P1005",
+            "9000000010059",
+            "Spaghetti 500 g",
+            "Hartweizennudeln",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#6+ESL#5+PRODUKT#6",
+          "entities": [
+            "ESL_ZUWEISUNG#6",
+            "ESL#5",
+            "PRODUKT#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "5",
+            "6",
+            "13",
+            "2026-09-07T00:00:00",
+            "2026-11-02T00:00:00",
+            "5",
+            "E-0005",
+            "48",
+            "OK",
+            "2",
+            "2",
+            "2",
+            "6",
+            "P1006",
+            "9000000010066",
+            "Mineralwasser 6x1,5 l",
+            null,
+            "9 l"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#7+ESL#5+PRODUKT#7",
+          "entities": [
+            "ESL_ZUWEISUNG#7",
+            "ESL#5",
+            "PRODUKT#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "5",
+            "7",
+            "3",
+            "2026-11-02T00:00:00",
+            null,
+            "5",
+            "E-0005",
+            "48",
+            "OK",
+            "2",
+            "2",
+            "2",
+            "7",
+            "P1007",
+            "9000000010073",
+            "Vollmilchschokolade",
+            "Alpenmilchschokolade",
+            "100 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#8+ESL#6+PRODUKT#8",
+          "entities": [
+            "ESL_ZUWEISUNG#8",
+            "ESL#6",
+            "PRODUKT#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "6",
+            "8",
+            "5",
+            "2026-09-10T00:00:00",
+            "2026-10-20T00:00:00",
+            "6",
+            "E-0006",
+            "0",
+            "DEFEKT",
+            "3",
+            "1",
+            "1",
+            "8",
+            "P1008",
+            "9000000010080",
+            "Äpfel Gala 1 kg",
+            "Österreichische Äpfel",
+            "1 kg"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#9+ESL#7+PRODUKT#9",
+          "entities": [
+            "ESL_ZUWEISUNG#9",
+            "ESL#7",
+            "PRODUKT#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "7",
+            "9",
+            "6",
+            "2026-09-10T00:00:00",
+            null,
+            "7",
+            "E-0007",
+            "73",
+            "OK",
+            "3",
+            "1",
+            "3",
+            "9",
+            "P1009",
+            "9000000010097",
+            "Röstkaffee gemahlen",
+            null,
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#10+ESL#8+PRODUKT#10",
+          "entities": [
+            "ESL_ZUWEISUNG#10",
+            "ESL#8",
+            "PRODUKT#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "8",
+            "10",
+            "7",
+            "2026-09-12T00:00:00",
+            null,
+            "8",
+            "E-0008",
+            "18",
+            "OK",
+            "3",
+            "2",
+            "2",
+            "10",
+            "P1010",
+            "9000000010103",
+            "Olivenöl nativ extra",
+            "Kaltgepresst",
+            "750 ml"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#11+ESL#9+PRODUKT#11",
+          "entities": [
+            "ESL_ZUWEISUNG#11",
+            "ESL#9",
+            "PRODUKT#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "9",
+            "11",
+            "8",
+            "2026-09-12T00:00:00",
+            null,
+            "9",
+            "E-0009",
+            "55",
+            "OK",
+            "4",
+            "2",
+            "3",
+            "11",
+            "P1011",
+            "9000000010110",
+            "Haferflocken zart",
+            null,
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#12+ESL#10+PRODUKT#12",
+          "entities": [
+            "ESL_ZUWEISUNG#12",
+            "ESL#10",
+            "PRODUKT#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "10",
+            "12",
+            "5",
+            "2026-10-20T00:00:00",
+            null,
+            "10",
+            "E-0010",
+            "81",
+            "OK",
+            "4",
+            "1",
+            "2",
+            "12",
+            "P1012",
+            "9000000010127",
+            "Tomaten passiert",
+            "Passierte Tomaten",
+            "400 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#13+ESL#11+PRODUKT#1",
+          "entities": [
+            "ESL_ZUWEISUNG#13",
+            "ESL#11",
+            "PRODUKT#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "11",
+            "1",
+            "9",
+            "2026-09-15T00:00:00",
+            null,
+            "11",
+            "E-0011",
+            "39",
+            "OFFLINE",
+            "5",
+            "1",
+            "1",
+            "1",
+            "P1001",
+            "9000000010011",
+            "Vollmilch 1 l",
+            "Frischmilch 3,5 % Fett",
+            "1 l"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#14+ESL#12+PRODUKT#2",
+          "entities": [
+            "ESL_ZUWEISUNG#14",
+            "ESL#12",
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "14",
+            "12",
+            "2",
+            "10",
+            "2026-09-15T00:00:00",
+            null,
+            "12",
+            "E-0012",
+            "95",
+            "OK",
+            "5",
+            "2",
+            "3",
+            "2",
+            "P1002",
+            "9000000010028",
+            "Butter 250 g",
+            null,
+            "250 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#15+ESL#13+PRODUKT#3",
+          "entities": [
+            "ESL_ZUWEISUNG#15",
+            "ESL#13",
+            "PRODUKT#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "15",
+            "13",
+            "3",
+            "11",
+            "2026-09-20T00:00:00",
+            "2026-11-10T00:00:00",
+            "13",
+            "E-0013",
+            "12",
+            "OK",
+            "5",
+            "1",
+            "2",
+            "3",
+            "P1003",
+            "9000000010035",
+            "Toastbrot",
+            "Weizentoast, geschnitten",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#16+ESL#13+PRODUKT#5",
+          "entities": [
+            "ESL_ZUWEISUNG#16",
+            "ESL#13",
+            "PRODUKT#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "16",
+            "13",
+            "5",
+            "11",
+            "2026-11-10T00:00:00",
+            null,
+            "13",
+            "E-0013",
+            "12",
+            "OK",
+            "5",
+            "1",
+            "2",
+            "5",
+            "P1005",
+            "9000000010059",
+            "Spaghetti 500 g",
+            "Hartweizennudeln",
+            "500 g"
+          ]
+        }
+      ],
+      "rowCount": 16,
+      "rowLimitHit": false,
+      "detail": {
+        "join": {
+          "type": "INNER",
+          "syntax": "ANSI",
+          "condition": "z.produkt_id = p.produkt_id",
+          "source": {
+            "table": "PRODUKT",
+            "alias": "p"
+          },
+          "foreignKey": {
+            "name": "FK_ZUW_PRODUKT",
+            "childAlias": "z",
+            "childColumns": [
+              "PRODUKT_ID"
+            ],
+            "parentAlias": "p",
+            "parentColumns": [
+              "PRODUKT_ID"
+            ]
+          }
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.join.chain"
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "clause": "WHERE",
+      "sqlRange": {
+        "start": 147,
+        "end": 174
+      },
+      "explanation": {
+        "key": "step.where",
+        "params": {
+          "condition": "z.entfernt_am IS NULL",
+          "kept": 12,
+          "removed": 4
+        }
+      },
+      "columns": [
+        {
+          "label": "Z.ZUWEISUNG_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUWEISUNG_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ESL_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ESL_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.PRODUKT_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "PRODUKT_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.POSITION_ID",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "POSITION_ID",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ZUGEWIESEN_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUGEWIESEN_AM",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "Z.ENTFERNT_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ENTFERNT_AM",
+          "sourceAlias": "z"
+        },
+        {
+          "label": "E.ESL_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "ESL_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.HARDWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "HARDWARE_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.BATTERIE_PROZENT",
+          "sourceTable": "ESL",
+          "sourceColumn": "BATTERIE_PROZENT",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.STATUS",
+          "sourceTable": "ESL",
+          "sourceColumn": "STATUS",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.GATEWAY_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "GATEWAY_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.TYP_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "TYP_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "E.FIRMWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "FIRMWARE_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "P.PRODUKT_ID",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PRODUKT_ID",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.PLU",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PLU",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.EAN",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "EAN",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.NAME",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "NAME",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.BESCHREIBUNG",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "BESCHREIBUNG",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "P.PACKUNGSGROESSE",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "PACKUNGSGROESSE",
+          "sourceAlias": "p"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "ESL_ZUWEISUNG#1+ESL#1+PRODUKT#1",
+          "entities": [
+            "ESL_ZUWEISUNG#1",
+            "ESL#1",
+            "PRODUKT#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "1",
+            "1",
+            "1",
+            "2026-09-01T00:00:00",
+            null,
+            "1",
+            "E-0001",
+            "87",
+            "OK",
+            "1",
+            "1",
+            "3",
+            "1",
+            "P1001",
+            "9000000010011",
+            "Vollmilch 1 l",
+            "Frischmilch 3,5 % Fett",
+            "1 l"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#2+ESL#2+PRODUKT#2",
+          "entities": [
+            "ESL_ZUWEISUNG#2",
+            "ESL#2",
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "2",
+            "2",
+            "2",
+            "2026-09-01T00:00:00",
+            null,
+            "2",
+            "E-0002",
+            "64",
+            "OK",
+            "1",
+            "1",
+            "3",
+            "2",
+            "P1002",
+            "9000000010028",
+            "Butter 250 g",
+            null,
+            "250 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#3+ESL#3+PRODUKT#3",
+          "entities": [
+            "ESL_ZUWEISUNG#3",
+            "ESL#3",
+            "PRODUKT#3"
+          ],
+          "status": "removed",
+          "cells": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "2026-09-03T00:00:00",
+            "2026-10-15T00:00:00",
+            "3",
+            "E-0003",
+            "15",
+            "OK",
+            "1",
+            "2",
+            "2",
+            "3",
+            "P1003",
+            "9000000010035",
+            "Toastbrot",
+            "Weizentoast, geschnitten",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#4+ESL#3+PRODUKT#4",
+          "entities": [
+            "ESL_ZUWEISUNG#4",
+            "ESL#3",
+            "PRODUKT#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "3",
+            "4",
+            "12",
+            "2026-10-15T00:00:00",
+            null,
+            "3",
+            "E-0003",
+            "15",
+            "OK",
+            "1",
+            "2",
+            "2",
+            "4",
+            "P1004",
+            "9000000010042",
+            "Bio-Eier 10 Stk",
+            null,
+            "10 Stk"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#5+ESL#4+PRODUKT#5",
+          "entities": [
+            "ESL_ZUWEISUNG#5",
+            "ESL#4",
+            "PRODUKT#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "4",
+            "5",
+            "4",
+            "2026-09-05T00:00:00",
+            null,
+            "4",
+            "E-0004",
+            "92",
+            "OK",
+            "2",
+            "1",
+            "3",
+            "5",
+            "P1005",
+            "9000000010059",
+            "Spaghetti 500 g",
+            "Hartweizennudeln",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#6+ESL#5+PRODUKT#6",
+          "entities": [
+            "ESL_ZUWEISUNG#6",
+            "ESL#5",
+            "PRODUKT#6"
+          ],
+          "status": "removed",
+          "cells": [
+            "6",
+            "5",
+            "6",
+            "13",
+            "2026-09-07T00:00:00",
+            "2026-11-02T00:00:00",
+            "5",
+            "E-0005",
+            "48",
+            "OK",
+            "2",
+            "2",
+            "2",
+            "6",
+            "P1006",
+            "9000000010066",
+            "Mineralwasser 6x1,5 l",
+            null,
+            "9 l"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#7+ESL#5+PRODUKT#7",
+          "entities": [
+            "ESL_ZUWEISUNG#7",
+            "ESL#5",
+            "PRODUKT#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "5",
+            "7",
+            "3",
+            "2026-11-02T00:00:00",
+            null,
+            "5",
+            "E-0005",
+            "48",
+            "OK",
+            "2",
+            "2",
+            "2",
+            "7",
+            "P1007",
+            "9000000010073",
+            "Vollmilchschokolade",
+            "Alpenmilchschokolade",
+            "100 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#8+ESL#6+PRODUKT#8",
+          "entities": [
+            "ESL_ZUWEISUNG#8",
+            "ESL#6",
+            "PRODUKT#8"
+          ],
+          "status": "removed",
+          "cells": [
+            "8",
+            "6",
+            "8",
+            "5",
+            "2026-09-10T00:00:00",
+            "2026-10-20T00:00:00",
+            "6",
+            "E-0006",
+            "0",
+            "DEFEKT",
+            "3",
+            "1",
+            "1",
+            "8",
+            "P1008",
+            "9000000010080",
+            "Äpfel Gala 1 kg",
+            "Österreichische Äpfel",
+            "1 kg"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#9+ESL#7+PRODUKT#9",
+          "entities": [
+            "ESL_ZUWEISUNG#9",
+            "ESL#7",
+            "PRODUKT#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "9",
+            "7",
+            "9",
+            "6",
+            "2026-09-10T00:00:00",
+            null,
+            "7",
+            "E-0007",
+            "73",
+            "OK",
+            "3",
+            "1",
+            "3",
+            "9",
+            "P1009",
+            "9000000010097",
+            "Röstkaffee gemahlen",
+            null,
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#10+ESL#8+PRODUKT#10",
+          "entities": [
+            "ESL_ZUWEISUNG#10",
+            "ESL#8",
+            "PRODUKT#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "10",
+            "8",
+            "10",
+            "7",
+            "2026-09-12T00:00:00",
+            null,
+            "8",
+            "E-0008",
+            "18",
+            "OK",
+            "3",
+            "2",
+            "2",
+            "10",
+            "P1010",
+            "9000000010103",
+            "Olivenöl nativ extra",
+            "Kaltgepresst",
+            "750 ml"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#11+ESL#9+PRODUKT#11",
+          "entities": [
+            "ESL_ZUWEISUNG#11",
+            "ESL#9",
+            "PRODUKT#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "11",
+            "9",
+            "11",
+            "8",
+            "2026-09-12T00:00:00",
+            null,
+            "9",
+            "E-0009",
+            "55",
+            "OK",
+            "4",
+            "2",
+            "3",
+            "11",
+            "P1011",
+            "9000000010110",
+            "Haferflocken zart",
+            null,
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#12+ESL#10+PRODUKT#12",
+          "entities": [
+            "ESL_ZUWEISUNG#12",
+            "ESL#10",
+            "PRODUKT#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "12",
+            "10",
+            "12",
+            "5",
+            "2026-10-20T00:00:00",
+            null,
+            "10",
+            "E-0010",
+            "81",
+            "OK",
+            "4",
+            "1",
+            "2",
+            "12",
+            "P1012",
+            "9000000010127",
+            "Tomaten passiert",
+            "Passierte Tomaten",
+            "400 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#13+ESL#11+PRODUKT#1",
+          "entities": [
+            "ESL_ZUWEISUNG#13",
+            "ESL#11",
+            "PRODUKT#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "13",
+            "11",
+            "1",
+            "9",
+            "2026-09-15T00:00:00",
+            null,
+            "11",
+            "E-0011",
+            "39",
+            "OFFLINE",
+            "5",
+            "1",
+            "1",
+            "1",
+            "P1001",
+            "9000000010011",
+            "Vollmilch 1 l",
+            "Frischmilch 3,5 % Fett",
+            "1 l"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#14+ESL#12+PRODUKT#2",
+          "entities": [
+            "ESL_ZUWEISUNG#14",
+            "ESL#12",
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "14",
+            "12",
+            "2",
+            "10",
+            "2026-09-15T00:00:00",
+            null,
+            "12",
+            "E-0012",
+            "95",
+            "OK",
+            "5",
+            "2",
+            "3",
+            "2",
+            "P1002",
+            "9000000010028",
+            "Butter 250 g",
+            null,
+            "250 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#15+ESL#13+PRODUKT#3",
+          "entities": [
+            "ESL_ZUWEISUNG#15",
+            "ESL#13",
+            "PRODUKT#3"
+          ],
+          "status": "removed",
+          "cells": [
+            "15",
+            "13",
+            "3",
+            "11",
+            "2026-09-20T00:00:00",
+            "2026-11-10T00:00:00",
+            "13",
+            "E-0013",
+            "12",
+            "OK",
+            "5",
+            "1",
+            "2",
+            "3",
+            "P1003",
+            "9000000010035",
+            "Toastbrot",
+            "Weizentoast, geschnitten",
+            "500 g"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#16+ESL#13+PRODUKT#5",
+          "entities": [
+            "ESL_ZUWEISUNG#16",
+            "ESL#13",
+            "PRODUKT#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "16",
+            "13",
+            "5",
+            "11",
+            "2026-11-10T00:00:00",
+            null,
+            "13",
+            "E-0013",
+            "12",
+            "OK",
+            "5",
+            "1",
+            "2",
+            "5",
+            "P1005",
+            "9000000010059",
+            "Spaghetti 500 g",
+            "Hartweizennudeln",
+            "500 g"
+          ]
+        }
+      ],
+      "rowCount": 16,
+      "rowLimitHit": false,
+      "detail": {
+        "condition": "z.entfernt_am IS NULL"
+      },
+      "hints": [
+        {
+          "key": "hint.where.isNull"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "clause": "SELECT",
+      "sqlRange": {
+        "start": 0,
+        "end": 45
+      },
+      "explanation": {
+        "key": "step.select",
+        "params": {
+          "columns": "HARDWARE_ID, NAME, ZUGEWIESEN_AM"
+        }
+      },
+      "columns": [
+        {
+          "label": "HARDWARE_ID",
+          "sourceTable": "ESL",
+          "sourceColumn": "HARDWARE_ID",
+          "sourceAlias": "e"
+        },
+        {
+          "label": "NAME",
+          "sourceTable": "PRODUKT",
+          "sourceColumn": "NAME",
+          "sourceAlias": "p"
+        },
+        {
+          "label": "ZUGEWIESEN_AM",
+          "sourceTable": "ESL_ZUWEISUNG",
+          "sourceColumn": "ZUGEWIESEN_AM",
+          "sourceAlias": "z"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "ESL_ZUWEISUNG#1+ESL#1+PRODUKT#1",
+          "entities": [
+            "ESL_ZUWEISUNG#1",
+            "ESL#1",
+            "PRODUKT#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0001",
+            "Vollmilch 1 l",
+            "2026-09-01T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#2+ESL#2+PRODUKT#2",
+          "entities": [
+            "ESL_ZUWEISUNG#2",
+            "ESL#2",
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0002",
+            "Butter 250 g",
+            "2026-09-01T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#4+ESL#3+PRODUKT#4",
+          "entities": [
+            "ESL_ZUWEISUNG#4",
+            "ESL#3",
+            "PRODUKT#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0003",
+            "Bio-Eier 10 Stk",
+            "2026-10-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#5+ESL#4+PRODUKT#5",
+          "entities": [
+            "ESL_ZUWEISUNG#5",
+            "ESL#4",
+            "PRODUKT#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0004",
+            "Spaghetti 500 g",
+            "2026-09-05T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#7+ESL#5+PRODUKT#7",
+          "entities": [
+            "ESL_ZUWEISUNG#7",
+            "ESL#5",
+            "PRODUKT#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0005",
+            "Vollmilchschokolade",
+            "2026-11-02T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#9+ESL#7+PRODUKT#9",
+          "entities": [
+            "ESL_ZUWEISUNG#9",
+            "ESL#7",
+            "PRODUKT#9"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0007",
+            "Röstkaffee gemahlen",
+            "2026-09-10T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#10+ESL#8+PRODUKT#10",
+          "entities": [
+            "ESL_ZUWEISUNG#10",
+            "ESL#8",
+            "PRODUKT#10"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0008",
+            "Olivenöl nativ extra",
+            "2026-09-12T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#11+ESL#9+PRODUKT#11",
+          "entities": [
+            "ESL_ZUWEISUNG#11",
+            "ESL#9",
+            "PRODUKT#11"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0009",
+            "Haferflocken zart",
+            "2026-09-12T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#12+ESL#10+PRODUKT#12",
+          "entities": [
+            "ESL_ZUWEISUNG#12",
+            "ESL#10",
+            "PRODUKT#12"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0010",
+            "Tomaten passiert",
+            "2026-10-20T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#13+ESL#11+PRODUKT#1",
+          "entities": [
+            "ESL_ZUWEISUNG#13",
+            "ESL#11",
+            "PRODUKT#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0011",
+            "Vollmilch 1 l",
+            "2026-09-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#14+ESL#12+PRODUKT#2",
+          "entities": [
+            "ESL_ZUWEISUNG#14",
+            "ESL#12",
+            "PRODUKT#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0012",
+            "Butter 250 g",
+            "2026-09-15T00:00:00"
+          ]
+        },
+        {
+          "rowId": "ESL_ZUWEISUNG#16+ESL#13+PRODUKT#5",
+          "entities": [
+            "ESL_ZUWEISUNG#16",
+            "ESL#13",
+            "PRODUKT#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "E-0013",
+            "Spaghetti 500 g",
+            "2026-11-10T00:00:00"
+          ]
+        }
+      ],
+      "rowCount": 12,
+      "rowLimitHit": false
+    }
+  ],
+  "result": {
+    "columns": [
+      {
+        "label": "HARDWARE_ID",
+        "sourceTable": "ESL",
+        "sourceColumn": "HARDWARE_ID",
+        "sourceAlias": "e"
+      },
+      {
+        "label": "NAME",
+        "sourceTable": "PRODUKT",
+        "sourceColumn": "NAME",
+        "sourceAlias": "p"
+      },
+      {
+        "label": "ZUGEWIESEN_AM",
+        "sourceTable": "ESL_ZUWEISUNG",
+        "sourceColumn": "ZUGEWIESEN_AM",
+        "sourceAlias": "z"
+      }
+    ],
+    "rows": [
+      {
+        "rowId": "ESL_ZUWEISUNG#1+ESL#1+PRODUKT#1",
+        "cells": [
+          "E-0001",
+          "Vollmilch 1 l",
+          "2026-09-01T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#2+ESL#2+PRODUKT#2",
+        "cells": [
+          "E-0002",
+          "Butter 250 g",
+          "2026-09-01T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#4+ESL#3+PRODUKT#4",
+        "cells": [
+          "E-0003",
+          "Bio-Eier 10 Stk",
+          "2026-10-15T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#5+ESL#4+PRODUKT#5",
+        "cells": [
+          "E-0004",
+          "Spaghetti 500 g",
+          "2026-09-05T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#7+ESL#5+PRODUKT#7",
+        "cells": [
+          "E-0005",
+          "Vollmilchschokolade",
+          "2026-11-02T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#9+ESL#7+PRODUKT#9",
+        "cells": [
+          "E-0007",
+          "Röstkaffee gemahlen",
+          "2026-09-10T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#10+ESL#8+PRODUKT#10",
+        "cells": [
+          "E-0008",
+          "Olivenöl nativ extra",
+          "2026-09-12T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#11+ESL#9+PRODUKT#11",
+        "cells": [
+          "E-0009",
+          "Haferflocken zart",
+          "2026-09-12T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#12+ESL#10+PRODUKT#12",
+        "cells": [
+          "E-0010",
+          "Tomaten passiert",
+          "2026-10-20T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#13+ESL#11+PRODUKT#1",
+        "cells": [
+          "E-0011",
+          "Vollmilch 1 l",
+          "2026-09-15T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#14+ESL#12+PRODUKT#2",
+        "cells": [
+          "E-0012",
+          "Butter 250 g",
+          "2026-09-15T00:00:00"
+        ]
+      },
+      {
+        "rowId": "ESL_ZUWEISUNG#16+ESL#13+PRODUKT#5",
+        "cells": [
+          "E-0013",
+          "Spaghetti 500 g",
+          "2026-11-10T00:00:00"
+        ]
+      }
+    ],
+    "rowCount": 12,
+    "rowLimitHit": false
+  },
+  "error": null
+}

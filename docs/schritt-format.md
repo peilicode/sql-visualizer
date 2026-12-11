@@ -21,7 +21,7 @@ Das genaue Schema steht in [`schema/step.schema.json`](../schema/step.schema.jso
 
 | Feld | Inhalt |
 |---|---|
-| `formatVersion` | `"1.0"` |
+| `formatVersion` | `"1.1"` (1.1 = mit JOINs; `"1.0"`-Dateien bleiben gültig) |
 | `source` | `demo` oder `oracle` |
 | `dataset` | Name des Datensatzes (wählt die Zuordnungsdatei), z. B. `schule` |
 | `statement` | SQL-Text, Art (`SELECT`, …), Quelltabellen mit Alias |
@@ -53,9 +53,42 @@ Das genaue Schema steht in [`schema/step.schema.json`](../schema/step.schema.jso
 
 - `sqlRange`: welche Zeichen im SQL markiert werden (Start inklusive, Ende exklusive).
 - `rows`: Die Reihenfolge ist die Reihenfolge auf der Bühne (nach ORDER BY also sortiert).
-- `status`: `kept` (bleibt) oder `removed` (fällt in diesem Schritt raus). Weitere Werte
-  (`unmatched`, `grouped`, `inserted`, …) sind für JOIN, GROUP BY und DML reserviert.
-- `entities`: Bei JOINs stehen hier später mehrere Figuren; `null` = fehlender Partner (NULL-Platzhalter).
+- `status`: `kept` (bleibt), `removed` (fällt in diesem Schritt raus) oder `unmatched`
+  (OUTER JOIN: Zeile ohne Partner, die fehlende Seite ist NULL). Weitere Werte
+  (`grouped`, `inserted`, …) sind für GROUP BY und DML reserviert.
+- `entities`: eine Figur pro Quelltabelle, die bis zu diesem Schritt dazugekommen ist;
+  `null` = fehlender Partner (die Bühne zeigt eine NULL-Figur).
+- `rowId`: die Figuren-Kennungen mit `+` verbunden, `-` für NULL, z. B. `SCHUELER#7+-`.
+
+## JOIN-Schritte
+
+Jeder JOIN (auch `(+)` und die Komma-Schreibweise) ist ein eigener Schritt mit `"clause": "JOIN"`.
+Zusätzlich gibt es:
+
+```json
+"detail": {
+  "join": {
+    "type": "LEFT",
+    "syntax": "ANSI",
+    "condition": "s.klasse_id = k.id",
+    "source": { "table": "KLASSE", "alias": "k" },
+    "foreignKey": { "name": "FK_SCHUELER_KLASSE", "childAlias": "s", "childColumns": ["KLASSE_ID"],
+                    "parentAlias": "k", "parentColumns": ["ID"] }
+  }
+}
+```
+
+- `type`: `INNER`, `LEFT`, `RIGHT`, `FULL` oder `CROSS`; `syntax`: `ANSI`, `ORACLE_PLUS` oder `COMMA`.
+- `foreignKey`: der Fremdschlüssel, über den verbunden wird – oder `null`.
+- Spalten haben ein `sourceAlias`, damit `s.id` und `k.id` unterscheidbar sind.
+- Zeilen der neuen Tabelle, die keinen Partner finden und wegfallen, stehen als `removed` in `rows`.
+  Die Tabelle in der App zeigt sie nicht als Zeile, sondern darunter als „Nicht im Ergebnis: …“.
+
+Wie die Bühne das zeichnet (entscheidet die App, nicht die Datei): Ist der JOIN ein
+Fremdschlüssel-JOIN zur Elterntabelle mit höchstens 6 Elternzeilen, gibt es pro Elternzeile ein
+**Haus**, in das die Figuren hineingehen (plus ein gestricheltes NULL-Haus). Sonst stehen die
+Figuren als **Paare/Dreiergruppen an einem Seil**. Kommt eine Zeile mehrmals vor, gibt es das
+Original plus Kopien und ein „×n“.
 
 ## Prüfen
 

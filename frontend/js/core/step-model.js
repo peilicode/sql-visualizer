@@ -1,10 +1,10 @@
 // Turns a step file (+ optional mapping) into a model the UI can render:
-// which figures are drawn (sample), where each figure is at a given step,
-// and what its name tag / badge / colour are. Pure, no DOM.
-import { FIGURE_LIMIT } from "./constants.js";
+// figure instances and their lineage, visible rows per step, colours, and how each figure looks
+// (name tag, badge) in a given row. Pure, no DOM.
 import { buildColorScale, colorSlot } from "./colors.js";
 import { formatValue, shorten } from "./format.js";
 import { checkMapping, columnsMentioned, nameTagText, resolveLook } from "./mapping.js";
+import { buildLineage, chooseVisible, entityOf, isHouseJoin } from "./scene.js";
 
 const SOURCE_CLAUSES = new Set(["FROM", "JOIN", "WHERE"]);
 const TAG_MAX = 12;
@@ -19,17 +19,30 @@ export function buildModel(doc, mapping = null) {
   const tableByName = new Map(tables.map((t) => [t.name, t]));
   const looks = new Map(tables.map((t) => [t.name, resolveLook(t, mapping?.tables?.[t.name] || {})]));
   const warnings = checkMapping(mapping, tables);
+  const sources = (doc.statement.sources?.length ? doc.statement.sources : [{ table: tables[0]?.name, alias: null }])
+    .map((s) => ({ table: s.table, alias: s.alias ?? null, key: s.alias ?? s.table }));
 
-  const primary = doc.statement.sources?.[0]?.table || tables[0]?.name || null;
+  // Colours: one scale, defined by the first table's colour column. A parent table referenced by
+  // that column (FK) gets the same colours via its key, so "class 1" and "KLASSE_ID 1" match.
+  const primary = sources[0]?.table || null;
   const primaryLook = primary ? looks.get(primary) : null;
-  const entitiesOfPrimary = Object.values(doc.entities).filter((e) => e.table === primary);
   const colorBy = primaryLook?.colorBy || null;
-  const colorScale = colorBy ? buildColorScale(entitiesOfPrimary.map((e) => e.values[colorBy] ?? null)) : null;
+  const entitiesOf = (t) => Object.values(doc.entities).filter((e) => e.table === t);
   const colorColumnType = colorBy ? columnType(tableByName.get(primary), colorBy) : null;
+  const fk = colorBy ? tableByName.get(primary).foreignKeys.find((f) => f.columns.length === 1 && f.columns[0] === colorBy) : null;
+  const colorViaParent = fk && tableByName.has(fk.refTable) ? { table: fk.refTable, column: fk.refColumns[0] } : null;
+  // Parent rows without children (e.g. an empty class) still get their own colour.
+  const colorValues = colorBy ? entitiesOf(primary).map((e) => e.values[colorBy] ?? null) : [];
+  if (colorViaParent) colorValues.push(...entitiesOf(colorViaParent.table).map((e) => e.values[colorViaParent.column] ?? null));
+  const colorScale = colorBy ? buildColorScale(colorValues) : null;
+
+  const lineage = buildLineage(doc);
+  const houseSteps = new Set(doc.steps.map((_, k) => k).filter((k) => isHouseJoin(doc, k)));
 
   return {
     doc,
     steps: doc.steps,
+    sources,
     tableByName,
     looks,
     warnings,
@@ -37,91 +50,38 @@ export function buildModel(doc, mapping = null) {
     colorBy,
     colorColumnType,
     colorScale,
-    sample: selectSample(doc, FIGURE_LIMIT),
+    colorViaParent,
+    lineage,
+    visible: chooseVisible(doc, lineage),
+    houseSteps,
   };
 }
 
-/**
- * Choose at most `limit` figures, fixed for all steps (so figures never pop in/out).
- * Rows that reach the final result are preferred, then the rest in FROM order.
- * Returned in FROM order.
- */
-export function selectSample(doc, limit) {
-  if (doc.steps.length === 0) return [];
-  const order = unique(doc.steps[0].rows.flatMap((r) => r.entities.filter(Boolean)));
-  if (order.length <= limit) return order;
-
-  const last = doc.steps[doc.steps.length - 1];
-  const entitiesByRow = new Map(last.rows.map((r) => [r.rowId, r.entities]));
-  const inResult = new Set(
-    (doc.result?.rows || []).flatMap((r) => (r.rowId && entitiesByRow.get(r.rowId)) || []).filter(Boolean),
-  );
-  const chosen = new Set([...order.filter((id) => inResult.has(id)), ...order.filter((id) => !inResult.has(id))].slice(0, limit));
-  return order.filter((id) => chosen.has(id));
+/** Colour slot of an entity (number 0..5, "other", "null") or null = neutral. */
+export function entityColor(model, entity) {
+  if (!model.colorScale || !entity) return null;
+  if (entity.table === model.primary) return colorSlot(model.colorScale, entity.values[model.colorBy] ?? null);
+  if (model.colorViaParent && entity.table === model.colorViaParent.table) {
+    return colorSlot(model.colorScale, entity.values[model.colorViaParent.column] ?? null);
+  }
+  return null;
 }
 
 /**
- * Where is every sampled figure at step `index`, and how many rows are hidden?
- * @returns {{
- *   figures: Map<string, {zone:"shelf"|"result"|"pit", slot:number, row:object, rowStep:number}>,
- *   hiddenActive: number, hiddenRemoved: number, activeCount: number, removedCount: number,
- *   zone: "shelf"|"result"
- * }}
+ * Name tag, badge and colour of one figure instance in `row` (seen at step `rowStep`, position `pos`).
+ * @returns {{isNull:boolean, tag:string, tagFull:string, badge:string|null, badgeFull:string|null,
+ *            badgeIsNull:boolean, badgeColumn:string|null, color:number|"other"|"null"|null}}
  */
-export function figurePositions(model, index) {
-  const { steps, sample } = model;
-  const inSample = new Set(sample);
-  const lastSeen = new Map(); // id -> {row, rowStep}
-  const removed = [];         // ids in removal order
-  const removedSet = new Set();
-  let hiddenRemoved = 0;
-
-  for (let k = 0; k <= index && k < steps.length; k++) {
-    for (const row of steps[k].rows) {
-      const ids = row.entities.filter(Boolean);
-      const visible = ids.filter((id) => inSample.has(id));
-      if (row.status === "removed" && visible.length === 0) hiddenRemoved++;
-      for (const id of visible) {
-        if (removedSet.has(id)) continue;
-        lastSeen.set(id, { row, rowStep: k });
-        if (row.status === "removed") {
-          removedSet.add(id);
-          removed.push(id);
-        }
-      }
-    }
+export function figureLook(model, entityId, row, rowStep, pos) {
+  if (!entityId) {
+    return { isNull: true, tag: "NULL", tagFull: "NULL", badge: null, badgeFull: null, badgeIsNull: false, badgeColumn: null, color: "null" };
   }
-
-  const step = steps[index];
-  const zone = step && step.clause === "FROM" ? "shelf" : "result";
-  const figures = new Map();
-  let slot = 0;
-  let hiddenActive = 0;
-  for (const row of step ? step.rows : []) {
-    if (row.status === "removed") continue;
-    const ids = row.entities.filter(Boolean);
-    const visible = ids.filter((id) => inSample.has(id) && !removedSet.has(id));
-    if (visible.length === 0) {
-      hiddenActive++;
-      continue;
-    }
-    for (const id of visible) figures.set(id, { zone, slot: slot++, ...lastSeen.get(id) });
-  }
-  removed.forEach((id, i) => figures.set(id, { zone: "pit", slot: i, ...lastSeen.get(id) }));
-
-  return { figures, hiddenActive, hiddenRemoved, activeCount: slot, removedCount: removed.length, zone };
-}
-
-/**
- * Name tag, badge and colour of one figure, based on the row it was last seen in.
- * @returns {{tag:string, tagFull:string, badge:string|null, badgeFull:string|null, badgeIsNull:boolean,
- *            badgeColumn:string|null, color:number|"other"|"null"|null, colorValue:string|null}}
- */
-export function figureLook(model, id, row, rowStep) {
-  const entity = model.doc.entities[id];
+  const entity = model.doc.entities[entityId];
   const table = model.tableByName.get(entity.table);
   const look = model.looks.get(entity.table);
   const step = model.steps[rowStep];
+  const source = model.sources[pos];
+  const single = model.sources.length === 1;
 
   let tagFull;
   let badgeColumn = null;
@@ -130,20 +90,25 @@ export function figureLook(model, id, row, rowStep) {
 
   if (SOURCE_CLAUSES.has(step.clause)) {
     tagFull = nameTagText(entity, look);
-    badgeColumn = step.clause === "WHERE"
-      ? columnsMentioned(step.detail?.condition, table)[0] || look.badge
-      : look.badge;
+    if (step.clause === "WHERE") {
+      badgeColumn = columnsMentionedFor(step.detail?.condition, table, source, single)[0] || look.badge;
+    } else {
+      badgeColumn = look.badge;
+    }
     if (badgeColumn) {
       badgeValue = entity.values[badgeColumn] ?? null;
       badgeType = columnType(table, badgeColumn);
     }
   } else {
-    const types = step.columns.map((c) => (c.sourceColumn ? columnType(table, c.sourceColumn) : null));
-    const first = formatValue(row.cells[0] ?? null, types[0]);
-    tagFull = first.text;
-    const bi = badgeIndex(model, rowStep);
-    // Column 0 is already on the name tag: no duplicate badge.
-    if (bi !== null && bi > 0 && bi < row.cells.length) {
+    const types = stepColumnTypes(model, step);
+    const mine = step.columns.map((c, i) => i).filter((i) => belongsTo(step.columns[i], source, single, pos === 0));
+    if (mine.length) {
+      tagFull = formatValue(row.cells[mine[0]] ?? null, types[mine[0]]).text;
+    } else {
+      tagFull = nameTagText(entity, look);
+    }
+    const bi = badgeIndex(model, rowStep, mine);
+    if (bi !== null && bi !== mine[0] && bi < row.cells.length) {
       badgeColumn = step.columns[bi].label;
       badgeValue = row.cells[bi];
       badgeType = types[bi];
@@ -151,39 +116,60 @@ export function figureLook(model, id, row, rowStep) {
   }
 
   const badge = badgeColumn ? formatValue(badgeValue, badgeType) : null;
-  const colorValue = model.colorBy ? entity.values[model.colorBy] ?? null : null;
   return {
+    isNull: false,
     tag: shorten(tagFull, TAG_MAX),
     tagFull,
     badge: badge ? shorten(badge.text, BADGE_MAX) : null,
     badgeFull: badge ? badge.text : null,
     badgeIsNull: badge ? badge.isNull : false,
     badgeColumn,
-    color: model.colorScale ? colorSlot(model.colorScale, colorValue) : null,
-    colorValue,
+    color: entityColor(model, entity),
   };
 }
 
-/** Which result column goes on the badge from SELECT on: the sort key, else the 2nd column. */
-function badgeIndex(model, rowStep) {
+/** Does a result column come from this source? Computed columns belong to the first source. */
+function belongsTo(col, source, single, isFirst) {
+  if (single) return true;
+  if (!col.sourceColumn) return isFirst;
+  return (col.sourceAlias ?? col.sourceTable) === (source.alias ?? source.table);
+}
+
+/** Columns of the condition that refer to this source ("s.note" → only for alias s). */
+function columnsMentionedFor(text, table, source, single) {
+  if (!text) return [];
+  if (single) return columnsMentioned(text, table);
+  const alias = source.alias;
+  return columnsMentioned(text, table).filter((c) => {
+    if (!alias) return true;
+    return new RegExp(`(^|[^\\w$#])${alias}\\.${c}(?![\\w$#])`, "i").test(text);
+  });
+}
+
+/** Badge column from SELECT on: the first sort key if it belongs to this figure, else its 2nd column. */
+function badgeIndex(model, rowStep, mine) {
   for (let k = rowStep; k >= 0; k--) {
     const s = model.steps[k];
     if (s.clause === "ORDER_BY" && s.detail?.sortKeys?.length) {
       const idx = matchColumn(s.columns, s.detail.sortKeys[0].label);
-      if (idx !== null) return idx;
+      if (idx !== null && mine.includes(idx)) return idx;
       break;
     }
   }
-  const cols = model.steps[rowStep].columns;
-  return cols.length > 1 ? 1 : null;
+  return mine.length > 1 ? mine[1] : null;
 }
 
 /** Match a sort key / expression label ("s.name", "note") to a step column index. */
 export function matchColumn(columns, label) {
-  const bare = label.replace(/^\w+\./, "").toUpperCase();
-  const idx = columns.findIndex(
-    (c) => c.label.toUpperCase() === bare || (c.sourceColumn && c.sourceColumn.toUpperCase() === bare),
-  );
+  const m = /^(\w+)\.(\w+)$/.exec(label);
+  const alias = m ? m[1].toUpperCase() : null;
+  const bare = (m ? m[2] : label).toUpperCase();
+  const idx = columns.findIndex((c) => {
+    const sameName = c.label.toUpperCase() === bare || c.label.toUpperCase() === label.toUpperCase()
+      || (c.sourceColumn && c.sourceColumn.toUpperCase() === bare);
+    if (!sameName) return false;
+    return !alias || !c.sourceAlias || c.sourceAlias.toUpperCase() === alias;
+  });
   return idx >= 0 ? idx : null;
 }
 
@@ -201,6 +187,4 @@ export function stepColumnTypes(model, step) {
   });
 }
 
-function unique(list) {
-  return [...new Set(list)];
-}
+export { entityOf };

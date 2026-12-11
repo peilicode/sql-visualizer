@@ -1,0 +1,839 @@
+{
+  "formatVersion": "1.1",
+  "source": "demo",
+  "dataset": "schule",
+  "statement": {
+    "sql": "SELECT s.name, k.klasse\nFROM schueler s\nINNER JOIN klasse k ON s.klasse_id = k.id",
+    "kind": "SELECT",
+    "sources": [
+      {
+        "table": "SCHUELER",
+        "alias": "s"
+      },
+      {
+        "table": "KLASSE",
+        "alias": "k"
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      {
+        "name": "SCHUELER",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 5,
+            "scale": 0
+          },
+          {
+            "name": "NAME",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 40
+          },
+          {
+            "name": "NOTE",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 1,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE_ID",
+            "type": "NUMBER",
+            "nullable": true,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_SCHUELER",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [],
+        "foreignKeys": [
+          {
+            "name": "FK_SCHUELER_KLASSE",
+            "columns": [
+              "KLASSE_ID"
+            ],
+            "refTable": "KLASSE",
+            "refColumns": [
+              "ID"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "CK_SCHUELER_NOTE",
+            "condition": "note BETWEEN 1 AND 5"
+          }
+        ],
+        "rowCount": 8
+      },
+      {
+        "name": "KLASSE",
+        "owner": null,
+        "columns": [
+          {
+            "name": "ID",
+            "type": "NUMBER",
+            "nullable": false,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "KLASSE",
+            "type": "VARCHAR2",
+            "nullable": false,
+            "length": 10
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_KLASSE",
+          "columns": [
+            "ID"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "UK_KLASSE_NAME",
+            "columns": [
+              "KLASSE"
+            ]
+          }
+        ],
+        "foreignKeys": [],
+        "checks": [],
+        "rowCount": 4
+      }
+    ]
+  },
+  "entities": {
+    "SCHUELER#1": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "1"
+      },
+      "values": {
+        "ID": "1",
+        "NAME": "Lena",
+        "NOTE": "1",
+        "KLASSE_ID": "1"
+      }
+    },
+    "SCHUELER#2": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "2"
+      },
+      "values": {
+        "ID": "2",
+        "NAME": "Ben",
+        "NOTE": "4",
+        "KLASSE_ID": "1"
+      }
+    },
+    "SCHUELER#3": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "3"
+      },
+      "values": {
+        "ID": "3",
+        "NAME": "Clara",
+        "NOTE": "2",
+        "KLASSE_ID": "2"
+      }
+    },
+    "SCHUELER#4": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "4"
+      },
+      "values": {
+        "ID": "4",
+        "NAME": "David",
+        "NOTE": "5",
+        "KLASSE_ID": "2"
+      }
+    },
+    "SCHUELER#5": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "5"
+      },
+      "values": {
+        "ID": "5",
+        "NAME": "Anna",
+        "NOTE": "3",
+        "KLASSE_ID": "3"
+      }
+    },
+    "SCHUELER#6": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "6"
+      },
+      "values": {
+        "ID": "6",
+        "NAME": "Fatima",
+        "NOTE": "2",
+        "KLASSE_ID": "3"
+      }
+    },
+    "SCHUELER#7": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "7"
+      },
+      "values": {
+        "ID": "7",
+        "NAME": "Hannah",
+        "NOTE": "3",
+        "KLASSE_ID": null
+      }
+    },
+    "SCHUELER#8": {
+      "table": "SCHUELER",
+      "key": {
+        "ID": "8"
+      },
+      "values": {
+        "ID": "8",
+        "NAME": "Ivo",
+        "NOTE": null,
+        "KLASSE_ID": "1"
+      }
+    },
+    "KLASSE#1": {
+      "table": "KLASSE",
+      "key": {
+        "ID": "1"
+      },
+      "values": {
+        "ID": "1",
+        "KLASSE": "3AHIF"
+      }
+    },
+    "KLASSE#2": {
+      "table": "KLASSE",
+      "key": {
+        "ID": "2"
+      },
+      "values": {
+        "ID": "2",
+        "KLASSE": "3BHIF"
+      }
+    },
+    "KLASSE#3": {
+      "table": "KLASSE",
+      "key": {
+        "ID": "3"
+      },
+      "values": {
+        "ID": "3",
+        "KLASSE": "3CHIF"
+      }
+    },
+    "KLASSE#4": {
+      "table": "KLASSE",
+      "key": {
+        "ID": "4"
+      },
+      "values": {
+        "ID": "4",
+        "KLASSE": "3DHIF"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "from",
+      "clause": "FROM",
+      "sqlRange": {
+        "start": 24,
+        "end": 39
+      },
+      "explanation": {
+        "key": "step.from",
+        "params": {
+          "table": "SCHUELER",
+          "rows": 8
+        }
+      },
+      "columns": [
+        {
+          "label": "S.ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "ID",
+          "sourceAlias": "s"
+        },
+        {
+          "label": "S.NAME",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NAME",
+          "sourceAlias": "s"
+        },
+        {
+          "label": "S.NOTE",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NOTE",
+          "sourceAlias": "s"
+        },
+        {
+          "label": "S.KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID",
+          "sourceAlias": "s"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "SCHUELER#1",
+          "entities": [
+            "SCHUELER#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "Lena",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#2",
+          "entities": [
+            "SCHUELER#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "Ben",
+            "4",
+            "1"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#3",
+          "entities": [
+            "SCHUELER#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "Clara",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#4",
+          "entities": [
+            "SCHUELER#4"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "David",
+            "5",
+            "2"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#5",
+          "entities": [
+            "SCHUELER#5"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "Anna",
+            "3",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#6",
+          "entities": [
+            "SCHUELER#6"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "Fatima",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#7",
+          "entities": [
+            "SCHUELER#7"
+          ],
+          "status": "kept",
+          "cells": [
+            "7",
+            "Hannah",
+            "3",
+            null
+          ]
+        },
+        {
+          "rowId": "SCHUELER#8",
+          "entities": [
+            "SCHUELER#8"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "Ivo",
+            null,
+            "1"
+          ]
+        }
+      ],
+      "rowCount": 8,
+      "rowLimitHit": false
+    },
+    {
+      "id": "join1",
+      "clause": "JOIN",
+      "sqlRange": {
+        "start": 40,
+        "end": 81
+      },
+      "explanation": {
+        "key": "step.join.inner",
+        "params": {
+          "table": "KLASSE",
+          "condition": "s.klasse_id = k.id",
+          "rows": 7,
+          "matched": 7,
+          "unmatched": 0,
+          "removed": 2,
+          "left": 8,
+          "right": 4
+        }
+      },
+      "columns": [
+        {
+          "label": "S.ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "ID",
+          "sourceAlias": "s"
+        },
+        {
+          "label": "S.NAME",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NAME",
+          "sourceAlias": "s"
+        },
+        {
+          "label": "S.NOTE",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NOTE",
+          "sourceAlias": "s"
+        },
+        {
+          "label": "S.KLASSE_ID",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "KLASSE_ID",
+          "sourceAlias": "s"
+        },
+        {
+          "label": "K.ID",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "ID",
+          "sourceAlias": "k"
+        },
+        {
+          "label": "K.KLASSE",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "KLASSE",
+          "sourceAlias": "k"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "SCHUELER#1+KLASSE#1",
+          "entities": [
+            "SCHUELER#1",
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "1",
+            "Lena",
+            "1",
+            "1",
+            "1",
+            "3AHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#2+KLASSE#1",
+          "entities": [
+            "SCHUELER#2",
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "2",
+            "Ben",
+            "4",
+            "1",
+            "1",
+            "3AHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#3+KLASSE#2",
+          "entities": [
+            "SCHUELER#3",
+            "KLASSE#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "3",
+            "Clara",
+            "2",
+            "2",
+            "2",
+            "3BHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#4+KLASSE#2",
+          "entities": [
+            "SCHUELER#4",
+            "KLASSE#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "4",
+            "David",
+            "5",
+            "2",
+            "2",
+            "3BHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#5+KLASSE#3",
+          "entities": [
+            "SCHUELER#5",
+            "KLASSE#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "5",
+            "Anna",
+            "3",
+            "3",
+            "3",
+            "3CHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#6+KLASSE#3",
+          "entities": [
+            "SCHUELER#6",
+            "KLASSE#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "6",
+            "Fatima",
+            "2",
+            "3",
+            "3",
+            "3CHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#7+-",
+          "entities": [
+            "SCHUELER#7",
+            null
+          ],
+          "status": "removed",
+          "cells": [
+            "7",
+            "Hannah",
+            "3",
+            null,
+            null,
+            null
+          ],
+          "note": {
+            "key": "note.join.noPartner",
+            "params": {
+              "table": "KLASSE"
+            }
+          }
+        },
+        {
+          "rowId": "SCHUELER#8+KLASSE#1",
+          "entities": [
+            "SCHUELER#8",
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "8",
+            "Ivo",
+            null,
+            "1",
+            "1",
+            "3AHIF"
+          ]
+        },
+        {
+          "rowId": "-+KLASSE#4",
+          "entities": [
+            null,
+            "KLASSE#4"
+          ],
+          "status": "removed",
+          "cells": [
+            null,
+            null,
+            null,
+            null,
+            "4",
+            "3DHIF"
+          ],
+          "note": {
+            "key": "note.join.noPartner",
+            "params": {
+              "table": "SCHUELER"
+            }
+          }
+        }
+      ],
+      "rowCount": 9,
+      "rowLimitHit": false,
+      "detail": {
+        "join": {
+          "type": "INNER",
+          "syntax": "ANSI",
+          "condition": "s.klasse_id = k.id",
+          "source": {
+            "table": "KLASSE",
+            "alias": "k"
+          },
+          "foreignKey": {
+            "name": "FK_SCHUELER_KLASSE",
+            "childAlias": "s",
+            "childColumns": [
+              "KLASSE_ID"
+            ],
+            "parentAlias": "k",
+            "parentColumns": [
+              "ID"
+            ]
+          }
+        }
+      },
+      "hints": [
+        {
+          "key": "hint.join.innerDrops"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "clause": "SELECT",
+      "sqlRange": {
+        "start": 0,
+        "end": 23
+      },
+      "explanation": {
+        "key": "step.select",
+        "params": {
+          "columns": "NAME, KLASSE"
+        }
+      },
+      "columns": [
+        {
+          "label": "NAME",
+          "sourceTable": "SCHUELER",
+          "sourceColumn": "NAME",
+          "sourceAlias": "s"
+        },
+        {
+          "label": "KLASSE",
+          "sourceTable": "KLASSE",
+          "sourceColumn": "KLASSE",
+          "sourceAlias": "k"
+        }
+      ],
+      "rows": [
+        {
+          "rowId": "SCHUELER#1+KLASSE#1",
+          "entities": [
+            "SCHUELER#1",
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "Lena",
+            "3AHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#2+KLASSE#1",
+          "entities": [
+            "SCHUELER#2",
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "Ben",
+            "3AHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#3+KLASSE#2",
+          "entities": [
+            "SCHUELER#3",
+            "KLASSE#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "Clara",
+            "3BHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#4+KLASSE#2",
+          "entities": [
+            "SCHUELER#4",
+            "KLASSE#2"
+          ],
+          "status": "kept",
+          "cells": [
+            "David",
+            "3BHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#5+KLASSE#3",
+          "entities": [
+            "SCHUELER#5",
+            "KLASSE#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "Anna",
+            "3CHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#6+KLASSE#3",
+          "entities": [
+            "SCHUELER#6",
+            "KLASSE#3"
+          ],
+          "status": "kept",
+          "cells": [
+            "Fatima",
+            "3CHIF"
+          ]
+        },
+        {
+          "rowId": "SCHUELER#8+KLASSE#1",
+          "entities": [
+            "SCHUELER#8",
+            "KLASSE#1"
+          ],
+          "status": "kept",
+          "cells": [
+            "Ivo",
+            "3AHIF"
+          ]
+        }
+      ],
+      "rowCount": 7,
+      "rowLimitHit": false
+    }
+  ],
+  "result": {
+    "columns": [
+      {
+        "label": "NAME",
+        "sourceTable": "SCHUELER",
+        "sourceColumn": "NAME",
+        "sourceAlias": "s"
+      },
+      {
+        "label": "KLASSE",
+        "sourceTable": "KLASSE",
+        "sourceColumn": "KLASSE",
+        "sourceAlias": "k"
+      }
+    ],
+    "rows": [
+      {
+        "rowId": "SCHUELER#1+KLASSE#1",
+        "cells": [
+          "Lena",
+          "3AHIF"
+        ]
+      },
+      {
+        "rowId": "SCHUELER#2+KLASSE#1",
+        "cells": [
+          "Ben",
+          "3AHIF"
+        ]
+      },
+      {
+        "rowId": "SCHUELER#3+KLASSE#2",
+        "cells": [
+          "Clara",
+          "3BHIF"
+        ]
+      },
+      {
+        "rowId": "SCHUELER#4+KLASSE#2",
+        "cells": [
+          "David",
+          "3BHIF"
+        ]
+      },
+      {
+        "rowId": "SCHUELER#5+KLASSE#3",
+        "cells": [
+          "Anna",
+          "3CHIF"
+        ]
+      },
+      {
+        "rowId": "SCHUELER#6+KLASSE#3",
+        "cells": [
+          "Fatima",
+          "3CHIF"
+        ]
+      },
+      {
+        "rowId": "SCHUELER#8+KLASSE#1",
+        "cells": [
+          "Ivo",
+          "3AHIF"
+        ]
+      }
+    ],
+    "rowCount": 7,
+    "rowLimitHit": false
+  },
+  "error": null
+}

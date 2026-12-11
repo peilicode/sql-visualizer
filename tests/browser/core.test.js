@@ -4,7 +4,8 @@ import { formatValue, shorten } from "../../frontend/js/core/format.js";
 import { splitByRange, normalizeSql } from "../../frontend/js/core/sql-range.js";
 import { buildColorScale, colorSlot } from "../../frontend/js/core/colors.js";
 import { resolveLook, nameTagText, columnsMentioned, checkMapping } from "../../frontend/js/core/mapping.js";
-import { buildModel, selectSample, figurePositions, figureLook } from "../../frontend/js/core/step-model.js";
+import { buildModel, figureLook } from "../../frontend/js/core/step-model.js";
+import { sceneAt, droppedRightOnly } from "../../frontend/js/core/scene.js";
 import { computeLayout } from "../../frontend/js/core/layout.js";
 import { initialPlayer, playerReducer } from "../../frontend/js/core/player.js";
 import { FIGURE_LIMIT, GEOMETRY } from "../../frontend/js/core/constants.js";
@@ -122,37 +123,90 @@ await test("player: steps, bounds, play to end", () => {
 const index = await fetchJson(DEMO + "index.json");
 const mappings = { esl: await fetchJson(DEMO + "mappings/esl.json") };
 
-await test("model: sample prefers result rows (Aktionspreise, 21 rows)", async () => {
+const unitOf = (sc, entityId) => sc.units.find((u) => u.row.entities.includes(entityId));
+const figOf = (L, key) => L.figures.find((f) => f.key === key);
+
+await test("model: visible rows prefer result rows (Aktionspreise, 21 rows)", async () => {
   const doc = await fetchJson(DEMO + "esl/03-aktionspreise.json");
-  const sample = selectSample(doc, FIGURE_LIMIT);
-  eq(sample.length, 15);
-  for (const id of ["PREIS#16", "PREIS#17", "PREIS#18", "PREIS#19", "PREIS#20", "PREIS#21"]) ok(sample.includes(id), id);
+  const m = buildModel(doc, mappings.esl);
+  eq(m.visible[0].size, 15);
+  for (const id of ["PREIS#16", "PREIS#17", "PREIS#18", "PREIS#19", "PREIS#20", "PREIS#21"]) ok(m.visible[0].has(id), id);
 });
 await test("model: WHERE sends removed rows to the pit, NULL row too", async () => {
   const doc = await fetchJson(DEMO + "schule/01-where-order-by.json");
   const m = buildModel(doc, null);
-  const p = figurePositions(m, 1);
-  eq(p.figures.get("SCHUELER#8").zone, "pit");   // Ivo, NOTE NULL
-  eq(p.figures.get("SCHUELER#2").zone, "pit");   // Ben, 4
-  eq(p.figures.get("SCHUELER#1").zone, "result");
-  eq(p.removedCount, 3);
-  const look = figureLook(m, "SCHUELER#1", p.figures.get("SCHUELER#1").row, 1);
+  const L = computeLayout(m, 1);
+  eq(figOf(L, "SCHUELER#8~0").zone, "pit");   // Ivo, NOTE NULL
+  eq(figOf(L, "SCHUELER#2~0").zone, "pit");   // Ben, 4
+  eq(figOf(L, "SCHUELER#1~0").zone, "result");
+  eq(sceneAt(m, 1).removed.length, 3);
+  const f = figOf(L, "SCHUELER#1~0");
+  const look = figureLook(m, f.entityId, f.row, f.rowStep, f.pos);
   eq([look.tag, look.badge, look.badgeColumn], ["Lena", "1", "NOTE"]);
 });
 await test("model: ORDER BY order matches result", async () => {
   const doc = await fetchJson(DEMO + "schule/01-where-order-by.json");
   const m = buildModel(doc, null);
-  const p = figurePositions(m, 3);
-  const order = [...p.figures].filter(([, f]) => f.zone === "result").sort((a, b) => a[1].slot - b[1].slot)
-    .map(([id]) => doc.entities[id].values.NAME);
+  const order = sceneAt(m, 3).units.map((u) => doc.entities[u.row.entities[0]].values.NAME);
   eq(order, ["Anna", "Clara", "Fatima", "Hannah", "Lena"]);
 });
 await test("model: mapping overrides tag (PREIS_ID) and colour (ESL.STATUS)", async () => {
   const preis = buildModel(await fetchJson(DEMO + "esl/03-aktionspreise.json"), mappings.esl);
-  const f = figurePositions(preis, 0).figures.get("PREIS#16");
-  eq(figureLook(preis, "PREIS#16", f.row, 0).tag, "16");
+  const f = figOf(computeLayout(preis, 0), "PREIS#16~0");
+  eq(figureLook(preis, f.entityId, f.row, f.rowStep, f.pos).tag, "16");
   const esl = buildModel(await fetchJson(DEMO + "esl/01-batterie-schwach.json"), mappings.esl);
   eq(esl.colorBy, "STATUS");
+});
+
+// ---------------------------------------------------------------- JOIN
+await test("join: INNER is drawn as houses, 3DHIF house is gone, figure keeps its instance", async () => {
+  const doc = await fetchJson(DEMO + "schule/06-inner-join.json");
+  const m = buildModel(doc, null);
+  ok(m.houseSteps.has(1), "JOIN step drawn as houses");
+  const L = computeLayout(m, 1, { availableWidth: 1200 });
+  const houses = L.props.filter((p) => p.type === "house");
+  eq(houses.length, 4);
+  eq(houses.find((h) => h.key.endsWith("KLASSE#4")).state, "gone");
+  const lena = figOf(L, "SCHUELER#1~0");
+  ok(lena && !lena.hidden, "Lena visible in a house");
+  ok(figOf(L, "KLASSE#1~0").hidden, "parent figure hidden under the roof");
+  const last = sceneAt(m, doc.steps.length - 1);
+  ok(unitOf(last, "SCHUELER#1").instances.includes("SCHUELER#1~0"), "same instance in the result");
+  eq(droppedRightOnly(doc.steps[1]).length, 1);
+});
+await test("join: LEFT gives Hannah a NULL partner and a NULL house", async () => {
+  const doc = await fetchJson(DEMO + "schule/07-left-join.json");
+  const m = buildModel(doc, null);
+  const sc = sceneAt(m, 1);
+  const hannah = unitOf(sc, "SCHUELER#7");
+  eq(hannah.status, "unmatched");
+  ok(hannah.instances[1].startsWith("NULL~"), "NULL placeholder");
+  ok(sc.houses.hasNullHouse, "NULL house");
+  ok(!sc.removed.some((k) => k.startsWith("NULL~")), "no NULL placeholders in the pit");
+});
+await test("join: RIGHT gives 3DHIF a NULL student", async () => {
+  const doc = await fetchJson(DEMO + "schule/08-right-join.json");
+  const m = buildModel(doc, null);
+  const u = unitOf(sceneAt(m, 1), "KLASSE#4");
+  ok(u.instances[0].startsWith("NULL~"), "NULL placeholder left");
+});
+await test("join: cross product uses copies with ×n, at most 15 rows on stage", async () => {
+  const doc = await fetchJson(DEMO + "schule/11-kreuzprodukt.json");
+  const m = buildModel(doc, null);
+  ok(!m.houseSteps.has(1), "pairs, not houses");
+  const sc = sceneAt(m, 1);
+  eq(sc.units.length, FIGURE_LIMIT);
+  eq(sc.units.length + sc.hiddenActive, 32);
+  const L = computeLayout(m, 1, { availableWidth: 1200 });
+  ok(L.figures.some((f) => f.key.endsWith("~1")), "copies exist");
+  ok(L.figures.some((f) => f.count > 1), "×n marker");
+  ok(L.props.some((p) => p.type === "rope"), "pairs on a rope");
+});
+await test("join: three tables keep entity order and lineage", async () => {
+  const doc = await fetchJson(DEMO + "esl/05-drei-tabellen.json");
+  const m = buildModel(doc, mappings.esl);
+  const k = doc.steps.length - 1;
+  for (const u of sceneAt(m, k).units) eq(u.instances.length, 3);
 });
 
 for (const ds of index.datasets) for (const ex of ds.examples) {
@@ -160,24 +214,28 @@ for (const ds of index.datasets) for (const ex of ds.examples) {
     const doc = await fetchJson(DEMO + ex.file);
     const m = buildModel(doc, mappings[doc.dataset] || null);
     if (doc.error) { eq(doc.steps.length, 0); return; }
-    ok(m.sample.length <= FIGURE_LIMIT, "figure limit");
     for (const width of [340, 820, 1200]) {
       for (let k = 0; k < doc.steps.length; k++) {
+        const sc = sceneAt(m, k);
+        ok(sc.units.length <= FIGURE_LIMIT, `step ${k}: row limit`);
         const L = computeLayout(m, k, { availableWidth: width });
-        eq(L.figures.length, m.sample.length, `step ${k}: every sampled figure placed`);
         const spots = new Set();
+        const keys = new Set();
         for (const f of L.figures) {
+          ok(!keys.has(f.key), `step ${k}: instance ${f.key} placed twice`);
+          keys.add(f.key);
+          if (f.hidden) continue;
           const key = `${Math.round(f.x)}:${Math.round(f.y)}`;
           ok(!spots.has(key), `step ${k} width ${width}: two figures at ${key}`);
           spots.add(key);
-          ok(f.x >= 0 && f.x + GEOMETRY.figW * f.scale <= L.width + 1, `step ${k}: x out of stage`);
+          ok(f.x >= 0 && f.x + GEOMETRY.figW * f.scale <= L.width + 1, `step ${k} width ${width}: x out of stage (${f.key} ${f.x})`);
           ok(f.y >= 0 && f.y + GEOMETRY.figH * f.scale <= L.height + 1, `step ${k} width ${width}: y out of stage (${f.y})`);
         }
-        // hidden + shown = rows of this step (kept ones)
+        // shown rows + chip = kept rows
         const kept = doc.steps[k].rows.filter((r) => r.status !== "removed").length;
-        const shownActive = L.figures.filter((f) => f.zone !== "pit").length;
         const chip = L.chips.find((c) => c.zone !== "pit");
-        eq(shownActive + (chip ? chip.count : 0), kept, `step ${k}: shown + chip = kept rows`);
+        eq(sc.units.length + (chip ? chip.count : 0), kept, `step ${k}: shown + chip = kept rows`);
+        eq(L.figures.filter((f) => f.zone !== "pit").length, sc.units.reduce((n, u) => n + u.instances.length, 0), `step ${k}: every instance placed`);
       }
     }
   });

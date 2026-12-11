@@ -46,7 +46,8 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 
 ## Figures and mapping
 
-- At most **15 figures per stage** (`FIGURE_LIMIT` in `frontend/js/core/constants.js`), with a "+N weitere" chip. The result table shows all rows up to the row limit.
+- At most **15 rows per stage** (`FIGURE_LIMIT` in `frontend/js/core/constants.js`; a joined pair/triple counts as one row), with a "+N weitere" chip. The result table shows all rows up to the row limit.
+- JOINs: FK joins with ≤ 6 parent rows are drawn as houses, all other joins as pairs/triples on a rope. A row that occurs several times is shown as the original figure plus copies ("×n").
 - The step JSON contains **facts only**: schema, entities, rows and the status of each row per step. How a figure looks is decided in `core/mapping.js`, from heuristics plus an optional mapping file per schema (validated against `schema/mapping.schema.json`).
 - Name tag = the first non-key text column; if there is none, the key value. Composite keys are shown as `(a|b)`.
 - Body colour comes from deterministic colours, **at most 6**, plus a neutral "andere". Colour is never the only cue (always add a label).

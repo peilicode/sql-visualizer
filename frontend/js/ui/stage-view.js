@@ -1,7 +1,9 @@
 // Renders props, figures, "+N" chips and the colour legend.
-// Each figure is created once per example and only moved (transform) between steps,
-// so CSS transitions make it travel visibly.
+// One DOM element per figure instance (see core/scene.js). It is created the first time the
+// instance appears and then only moved (transform) between steps, so CSS transitions make it
+// travel visibly. Copies of a row spawn at the original's position and walk to their place.
 import { computeLayout } from "../core/layout.js";
+import { copyIndex, isNullInstance, originalOf } from "../core/scene.js";
 import { figureLook, matchColumn, stepColumnTypes } from "../core/step-model.js";
 import { formatValue } from "../core/format.js";
 import { el } from "./dom.js";
@@ -42,16 +44,21 @@ export function createStageView(stageRoot, legendRoot, i18n) {
     figEls = new Map();
     propEls = new Map();
     chipEls = new Map();
-    for (const id of model.sample) {
-      const fig = el("div", { class: "fig", role: "img", dataset: { id } }, [
-        el("span", { class: "fig-badge", hidden: true }),
-        figureSvg(),
-        el("span", { class: "fig-tag" }),
-      ]);
-      figLayer.append(fig);
-      figEls.set(id, fig);
-    }
     renderLegend(model);
+  }
+
+  function createFigure(key) {
+    const fig = el("div", { class: "fig", role: "img", dataset: { key } }, [
+      el("span", { class: "fig-badge", hidden: true }),
+      el("span", { class: "fig-count", hidden: true, "aria-hidden": "true" }),
+      figureSvg(),
+      el("span", { class: "fig-tag" }),
+    ]);
+    fig.classList.toggle("is-copy", copyIndex(key) > 0);
+    fig.classList.toggle("is-nullfig", isNullInstance(key));
+    figLayer.append(fig);
+    figEls.set(key, fig);
+    return fig;
   }
 
   /** Render step `index`. `instant`: place without transition (first frame of an example). */
@@ -63,7 +70,7 @@ export function createStageView(stageRoot, legendRoot, i18n) {
     if (instant) stageRoot.classList.add("no-anim");
 
     renderProps(model, layout);
-    renderFigures(model, layout);
+    renderFigures(model, layout, instant);
     renderChips(layout);
 
     if (instant) {
@@ -75,17 +82,18 @@ export function createStageView(stageRoot, legendRoot, i18n) {
   function renderProps(model, layout) {
     const seen = new Set();
     for (const p of layout.props) {
-      const key = p.type;
+      const key = p.key;
       seen.add(key);
       let node = propEls.get(key);
       if (!node) {
-        node = el("div", { class: `prop prop-${p.type}`, "aria-hidden": "true" });
+        node = el("div", { class: `prop prop-${p.type}${p.data?.isNull ? " is-null" : ""}`, "aria-hidden": "true" });
         propEls.set(key, node);
         propLayer.append(node);
       }
       node.classList.toggle("is-active", p.state === "active");
       node.classList.toggle("is-done", p.state === "done");
       node.classList.toggle("is-upcoming", p.state === "upcoming");
+      node.classList.toggle("is-gone", p.state === "gone");
       Object.assign(node.style, { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` });
       node.replaceChildren(...propContent(model, p));
     }
@@ -106,7 +114,14 @@ export function createStageView(stageRoot, legendRoot, i18n) {
     switch (p.type) {
       case "shelf":
       case "sieve":
+      case "joinzone":
         return [el("span", { class: "prop-label", text: sqlOf(p.stepIndex) })];
+      case "house": {
+        const label = p.data.isNull ? i18n.t("stage.houseNull") : p.data.label;
+        const roof = el("span", { class: "house-roof" });
+        if (!p.data.isNull) roof.style.setProperty("--body", colorVar(p.data.color));
+        return [roof, el("span", { class: "house-label", text: label })];
+      }
       case "result":
         return [el("span", { class: "prop-label", text: `${i18n.t("stage.result")} · ${sqlOf(p.stepIndex)}` })];
       case "pit":
@@ -134,29 +149,60 @@ export function createStageView(stageRoot, legendRoot, i18n) {
     }
   }
 
-  function renderFigures(model, layout) {
+  function renderFigures(model, layout, instant) {
+    const shown = new Set();
+    const spawned = [];
     for (const f of layout.figures) {
-      const node = figEls.get(f.id);
-      if (!node) continue;
-      const look = figureLook(model, f.id, f.row, f.rowStep);
+      shown.add(f.key);
+      let node = figEls.get(f.key);
+      if (!node) {
+        node = createFigure(f.key);
+        // A copy starts where its original stands; anything else fades in at its place.
+        const origin = copyIndex(f.key) > 0 ? figEls.get(originalOf(f.key)) : null;
+        const from = origin && !origin.classList.contains("is-hidden") ? origin.style.transform : null;
+        node.style.transform = from || transformOf(f);
+        if (!instant) {
+          node.classList.add("is-spawning");
+          spawned.push(node);
+        }
+      }
+      const look = figureLook(model, f.entityId, f.row, f.rowStep, f.pos);
       const removed = f.zone === "pit";
-      node.style.transform = `translate(${f.x}px, ${f.y}px) scale(${f.scale})`;
+      node.dataset.target = transformOf(f);
+      node.classList.toggle("is-hidden", f.hidden);
       node.classList.toggle("is-removed", removed);
       node.classList.toggle("is-nullcolor", look.color === "null");
       node.style.setProperty("--body", colorVar(look.color));
 
-      const tag = node.querySelector(".fig-tag");
-      tag.textContent = look.tag;
+      node.querySelector(".fig-tag").textContent = look.tag;
       const badge = node.querySelector(".fig-badge");
       badge.hidden = !look.badge;
       badge.textContent = look.badge || "";
       badge.classList.toggle("is-null", look.badgeIsNull);
+      const count = node.querySelector(".fig-count");
+      count.hidden = f.count < 2;
+      count.textContent = f.count > 1 ? `×${f.count}` : "";
 
-      const base = look.badge
-        ? i18n.t("stage.figureBadge", { tag: look.tagFull, column: look.badgeColumn, badge: look.badgeFull })
+      let label = look.isNull ? i18n.t("stage.figureNull")
+        : look.badge ? i18n.t("stage.figureBadge", { tag: look.tagFull, column: look.badgeColumn, badge: look.badgeFull })
         : i18n.t("stage.figure", { tag: look.tagFull });
-      node.setAttribute("aria-label", removed ? i18n.t("stage.figureRemoved", { label: base }) : base);
-      node.title = node.getAttribute("aria-label");
+      if (f.count > 1) label = i18n.t("stage.figureCount", { label, count: f.count });
+      if (removed) label = i18n.t("stage.figureRemoved", { label });
+      node.setAttribute("aria-label", label);
+      node.setAttribute("aria-hidden", f.hidden ? "true" : "false");
+      node.title = f.hidden ? "" : label;
+    }
+    // Instances that do not exist at this step (e.g. copies when stepping back) are hidden in place.
+    for (const [key, node] of figEls) {
+      if (shown.has(key)) continue;
+      node.classList.add("is-hidden");
+      node.setAttribute("aria-hidden", "true");
+    }
+    if (spawned.length) void figLayer.offsetWidth; // commit the spawn position before moving
+    for (const node of spawned) node.classList.remove("is-spawning");
+    for (const key of shown) {
+      const node = figEls.get(key);
+      node.style.transform = node.dataset.target;
     }
   }
 
@@ -214,6 +260,10 @@ export function createStageView(stageRoot, legendRoot, i18n) {
   }
 
   return { reset, render, showError, setSpeed };
+}
+
+function transformOf(f) {
+  return `translate(${f.x}px, ${f.y}px) scale(${f.scale})`;
 }
 
 function colorVar(slot) {

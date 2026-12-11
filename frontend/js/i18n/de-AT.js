@@ -50,6 +50,11 @@ export default {
   "stage.figure": "{tag}",
   "stage.figureBadge": "{tag}, {column}: {badge}",
   "stage.figureRemoved": "{label} (aussortiert)",
+  "stage.figureNull": "NULL – kein Partner",
+  "stage.figureCount": "{label}, kommt {count}-mal vor",
+  "stage.house": "Haus {label}",
+  "stage.houseNull": "NULL",
+  "stage.join": "{sql}",
 
   // --- Controls
   "controls.label": "Abspielsteuerung",
@@ -81,6 +86,8 @@ export default {
   "table.status": "Status",
   "table.statusKept": "bleibt",
   "table.statusRemoved": "fällt raus",
+  "table.statusUnmatched": "ohne Partner (NULL)",
+  "table.droppedRight": "Nicht im Ergebnis (kein Partner): {names}",
   "table.why": "Warum?",
   "table.rowLimit": "Es werden nicht alle Zeilen angezeigt (Zeilenlimit erreicht).",
   "table.empty": "Keine Zeilen.",
@@ -96,6 +103,12 @@ export default {
   "step.orderBy": "ORDER BY sortiert die Zeilen nach {keys}. Erst jetzt hat das Ergebnis eine feste Reihenfolge.",
   "step.fetch": "FETCH FIRST {rows} ROWS ONLY behält nur die ersten {rows} {rows:Zeile|Zeilen}; {removed} {removed:fällt|fallen} weg.",
 
+  "step.join.inner": "INNER JOIN verbindet jede Zeile mit den passenden Zeilen aus {table} ({condition}). {matched} {matched:Paar entsteht|Paare entstehen}; {removed} {removed:Zeile|Zeilen} ohne Partner {removed:fällt|fallen} weg.",
+  "step.join.left": "LEFT JOIN verbindet über {condition} und behält alle Zeilen der linken Seite: {matched} {matched:Paar|Paare}, {unmatched} {unmatched:Zeile|Zeilen} ohne Partner – dort ist {table} NULL. Zeilen aus {table} ohne Partner ({removed}) fallen weg.",
+  "step.join.right": "RIGHT JOIN verbindet über {condition} und behält alle Zeilen aus {table}: {matched} {matched:Paar|Paare}, {unmatched} {unmatched:Zeile|Zeilen} aus {table} ohne Partner – dort ist die linke Seite NULL. Linke Zeilen ohne Partner ({removed}) fallen weg.",
+  "step.join.full": "FULL JOIN verbindet über {condition} und behält alle Zeilen beider Seiten: {matched} {matched:Paar|Paare} und {unmatched} {unmatched:Zeile|Zeilen} ohne Partner, jeweils mit NULL auf der anderen Seite.",
+  "step.join.cross": "Ohne Join-Bedingung wird jede Zeile mit jeder Zeile aus {table} kombiniert (Kreuzprodukt): {left} × {right} = {rows} Zeilen.",
+
   // --- Oracle hints
   "hint.where.nullComparison": "Ein Vergleich mit NULL ist weder wahr noch falsch, sondern „unbekannt“. WHERE lässt nur Zeilen durch, bei denen die Bedingung wahr ist – deshalb fällt die Zeile mit NULL raus.",
   "hint.where.isNull": "Auf NULL prüfst du mit IS NULL bzw. IS NOT NULL. „= NULL“ ist nie wahr.",
@@ -108,8 +121,17 @@ export default {
   "hint.fetch.oracleVersion": "FETCH FIRST gibt es in Oracle ab Version 12c. In älteren Versionen verwendet man ROWNUM.",
   "hint.fetch.orderFirst": "FETCH FIRST schneidet erst nach dem Sortieren ab. Ohne ORDER BY wäre nicht festgelegt, welche Zeilen „die ersten“ sind.",
 
+  "hint.join.innerDrops": "INNER JOIN zeigt nur Zeilen, die auf beiden Seiten einen Partner haben. Wer keinen hat, fehlt im Ergebnis – ohne Fehlermeldung.",
+  "hint.join.outerNull": "Bei einem OUTER JOIN füllt Oracle die fehlende Seite mit NULL. Dieses NULL steht nicht in der Tabelle, es heißt „kein Partner gefunden“.",
+  "hint.join.full": "FULL JOIN ist LEFT JOIN und RIGHT JOIN zusammen: Niemand geht verloren.",
+  "hint.join.oraclePlus": "(+) ist die alte Oracle-Schreibweise für OUTER JOINs. Das (+) steht bei der Tabelle, die mit NULL aufgefüllt wird – hier entspricht das einem LEFT JOIN. In neuem Code schreibt man besser ANSI-JOINs.",
+  "hint.join.crossProduct": "Ein Komma zwischen Tabellen ohne passende Bedingung im WHERE ergibt ein Kreuzprodukt. Das ist meistens ein Fehler – die Zeilenzahl wächst sehr schnell.",
+  "hint.join.joinIsInner": "Nur JOIN (ohne Zusatz) ist in Oracle ein INNER JOIN.",
+  "hint.join.chain": "Bei mehreren JOINs arbeitet Oracle sie der Reihe nach ab: Das Ergebnis des ersten JOINs wird mit der nächsten Tabelle verbunden.",
+
   // --- Row notes
   "note.where.nullIsUnknown": "{column} ist NULL → Bedingung unbekannt",
+  "note.join.noPartner": "kein Partner in {table}",
 
   // --- Errors
   "error.heading": "Da stimmt etwas nicht",

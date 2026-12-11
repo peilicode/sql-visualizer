@@ -22,6 +22,8 @@ Mehr Details: [docs/demo-starten.md](docs/demo-starten.md)
 ## Was kann die Demo?
 
 - Beispiele aus zwei Welten: **Schule** (Klassen, Schüler:innen) und **Krautkopf-Markt** (elektronische Preisschilder)
+- **JOINs** mit bis zu 3 Tabellen: INNER, LEFT, RIGHT, FULL, Oracle-`(+)` und Komma-Schreibweise (Kreuzprodukt).
+  Figuren gehen in „Häuser“ (eine Elternzeile = ein Haus) oder stehen als Paare am Seil; NULL-Partner sind sichtbar
 - Abspielen, Pause, Schritt vor/zurück, von vorne, Tempo – oder direkt auf einen Schritt (FROM, WHERE, …) springen
 - Die gerade arbeitende Stelle im SQL ist markiert
 - **Zwischenergebnis** als Tabelle und **„Was passiert hier?“** mit Oracle-Tipps

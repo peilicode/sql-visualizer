@@ -68,9 +68,23 @@ def consistency_errors(doc):
         elif not ent.get("rowid"):
             errs.append(f"entities/{eid}: table without PK needs rowid")
 
+    n_sources = len(doc["statement"].get("sources") or []) or 1
+    joined = 1  # sources present after FROM
     for i, step in enumerate(doc["steps"]):
         where = f"steps/{i} ({step['id']})"
         check_range(where, step["sqlRange"])
+        if step["clause"] == "JOIN":
+            joined += 1
+            j = (step.get("detail") or {}).get("join")
+            if not j:
+                errs.append(f"{where}: JOIN step without detail.join")
+            elif j["source"]["table"] != doc["statement"]["sources"][joined - 1]["table"]:
+                errs.append(f"{where}: join source {j['source']['table']} != statement.sources[{joined - 1}]")
+        expected_entities = joined if step["clause"] in ("FROM", "JOIN") else n_sources
+        for row in step["rows"]:
+            if len(row["entities"]) != expected_entities:
+                errs.append(f"{where}/{row['rowId']}: {len(row['entities'])} entities, expected {expected_entities}")
+                break
         ncol = len(step["columns"])
         seen = set()
         for row in step["rows"]:

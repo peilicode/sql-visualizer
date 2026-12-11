@@ -1,5 +1,5 @@
 {
-  "formatVersion": "1.0",
+  "formatVersion": "1.1",
   "source": "demo",
   "dataset": "schule",
   "statement": {
@@ -212,7 +212,7 @@
       ],
       "rows": [
         {
-          "rowId": "r1",
+          "rowId": "SCHUELER#1",
           "entities": [
             "SCHUELER#1"
           ],
@@ -225,7 +225,7 @@
           ]
         },
         {
-          "rowId": "r2",
+          "rowId": "SCHUELER#2",
           "entities": [
             "SCHUELER#2"
           ],
@@ -238,7 +238,7 @@
           ]
         },
         {
-          "rowId": "r3",
+          "rowId": "SCHUELER#3",
           "entities": [
             "SCHUELER#3"
           ],
@@ -251,7 +251,7 @@
           ]
         },
         {
-          "rowId": "r4",
+          "rowId": "SCHUELER#4",
           "entities": [
             "SCHUELER#4"
           ],
@@ -264,7 +264,7 @@
           ]
         },
         {
-          "rowId": "r5",
+          "rowId": "SCHUELER#5",
           "entities": [
             "SCHUELER#5"
           ],
@@ -277,7 +277,7 @@
           ]
         },
         {
-          "rowId": "r6",
+          "rowId": "SCHUELER#6",
           "entities": [
             "SCHUELER#6"
           ],
@@ -290,7 +290,7 @@
           ]
         },
         {
-          "rowId": "r7",
+          "rowId": "SCHUELER#7",
           "entities": [
             "SCHUELER#7"
           ],
@@ -303,7 +303,7 @@
           ]
         },
         {
-          "rowId": "r8",
+          "rowId": "SCHUELER#8",
           "entities": [
             "SCHUELER#8"
           ],
@@ -358,7 +358,7 @@
       ],
       "rows": [
         {
-          "rowId": "r1",
+          "rowId": "SCHUELER#1",
           "entities": [
             "SCHUELER#1"
           ],
@@ -371,7 +371,7 @@
           ]
         },
         {
-          "rowId": "r2",
+          "rowId": "SCHUELER#2",
           "entities": [
             "SCHUELER#2"
           ],
@@ -384,7 +384,7 @@
           ]
         },
         {
-          "rowId": "r3",
+          "rowId": "SCHUELER#3",
           "entities": [
             "SCHUELER#3"
           ],
@@ -397,7 +397,7 @@
           ]
         },
         {
-          "rowId": "r4",
+          "rowId": "SCHUELER#4",
           "entities": [
             "SCHUELER#4"
           ],
@@ -410,7 +410,7 @@
           ]
         },
         {
-          "rowId": "r5",
+          "rowId": "SCHUELER#5",
           "entities": [
             "SCHUELER#5"
           ],
@@ -423,7 +423,7 @@
           ]
         },
         {
-          "rowId": "r6",
+          "rowId": "SCHUELER#6",
           "entities": [
             "SCHUELER#6"
           ],
@@ -436,7 +436,7 @@
           ]
         },
         {
-          "rowId": "r7",
+          "rowId": "SCHUELER#7",
           "entities": [
             "SCHUELER#7"
           ],
@@ -455,7 +455,7 @@
           }
         },
         {
-          "rowId": "r8",
+          "rowId": "SCHUELER#8",
           "entities": [
             "SCHUELER#8"
           ],
@@ -513,7 +513,7 @@
       ],
       "rows": [
         {
-          "rowId": "r1",
+          "rowId": "SCHUELER#1",
           "entities": [
             "SCHUELER#1"
           ],
@@ -525,7 +525,7 @@
           ]
         },
         {
-          "rowId": "r2",
+          "rowId": "SCHUELER#2",
           "entities": [
             "SCHUELER#2"
           ],
@@ -537,7 +537,7 @@
           ]
         },
         {
-          "rowId": "r8",
+          "rowId": "SCHUELER#8",
           "entities": [
             "SCHUELER#8"
           ],
@@ -586,7 +586,7 @@
     ],
     "rows": [
       {
-        "rowId": "r1",
+        "rowId": "SCHUELER#1",
         "cells": [
           "Lena",
           "1",
@@ -594,7 +594,7 @@
         ]
       },
       {
-        "rowId": "r2",
+        "rowId": "SCHUELER#2",
         "cells": [
           "Ben",
           "4",
@@ -602,7 +602,7 @@
         ]
       },
       {
-        "rowId": "r8",
+        "rowId": "SCHUELER#8",
         "cells": [
           "Ivo",
           "fehlt",
