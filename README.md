@@ -68,6 +68,9 @@ Mehr Details: [docs/backend-starten.md](docs/backend-starten.md)
 - **Vorhersage:** Tipp abgeben, wie viele Zeilen herauskommen (bei DML: wie viele betroffen sind) – am Ende wird aufgelöst
 - Fehlerbeispiel mit verständlicher Erklärung **und** der Originalmeldung (`ORA-…`)
 - Links auf einen bestimmten Schritt, z. B. `#schule/01-where-order-by.json@2`
+- **Aufgaben:** 26 Übungen (SELECT, JOIN, GROUP BY, INSERT/UPDATE/DELETE) mit Tipp und aufgezeichneter
+  Musterlösung. Mit dem lokalen Backend prüft „Prüfen“ deine Lösung auf deinen eigenen Daten und sagt, was
+  nicht passt – ohne die Lösung zu verraten. Details: [Aufgaben](docs/aufgaben.md)
 
 ## Beispieldaten in Oracle anlegen
 
@@ -86,7 +89,8 @@ Die Skripte in [`data/oracle/`](data/oracle/) legen die Beispieltabellen in dein
 | `frontend/` | Die Web-App (ohne Build-Schritt). Wird so wie sie ist veröffentlicht. |
 | `backend/` | Lokales Java-Backend (Spring Boot, Gradle) für eigene Abfragen gegen Oracle |
 | `frontend/demo/` | Vorbereitete Beispiele (Schritt-Dateien) und Figuren-Zuordnungen |
-| `schema/` | JSON-Schemas für Schritt-Dateien und Zuordnungsdateien |
+| `schema/` | JSON-Schemas für Schritt-, Zuordnungs- und Aufgaben-Dateien |
+| `tasks/` | Übungsaufgaben mit Musterlösung; eigene Aufgaben in `tasks-local/` (nicht im Repo) |
 | `data/oracle/` | Oracle-Skripte für die Beispieldaten |
 | `tools/` | Hilfsprogramme für die Entwicklung (nicht für Schüler:innen nötig) |
 | `tests/browser/` | Automatische Tests, laufen im Browser |
@@ -97,6 +101,7 @@ Dokumentation:
 [Zuordnungsdatei für Figuren](docs/zuordnungsdatei.md) ·
 [Demo starten](docs/demo-starten.md) ·
 [Backend starten](docs/backend-starten.md) ·
+[Aufgaben](docs/aufgaben.md) ·
 [Entwicklungsplan](docs/dev/plan.md)
 
 ## Für Entwickler:innen
@@ -104,6 +109,9 @@ Dokumentation:
 ```bash
 # Beispiele aus den SQL-Skripten neu erzeugen
 python3 tools/gen_demo.py
+
+# Musterlösungen der Aufgaben für die Demo aufzeichnen (braucht Oracle, siehe unten)
+tools/record_tasks.sh
 
 # JSON-Dateien prüfen (einmalig: python3 -m venv .venv && .venv/bin/pip install jsonschema)
 .venv/bin/python tools/validate_json.py

@@ -1,0 +1,281 @@
+{
+  "formatVersion" : "1.3",
+  "source" : "demo",
+  "dataset" : "esl",
+  "statement" : {
+    "sql" : "SELECT name\nFROM filiale\nWHERE filialleiter IS NULL",
+    "kind" : "SELECT",
+    "sources" : [ {
+      "table" : "FILIALE",
+      "alias" : null
+    } ]
+  },
+  "schema" : {
+    "tables" : [ {
+      "name" : "FILIALE",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "FILIALE_ID",
+        "type" : "NUMBER",
+        "precision" : 4,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "FILIALNUMMER",
+        "type" : "VARCHAR2",
+        "length" : 10,
+        "nullable" : false
+      }, {
+        "name" : "NAME",
+        "type" : "VARCHAR2",
+        "length" : 60,
+        "nullable" : false
+      }, {
+        "name" : "STRASSE",
+        "type" : "VARCHAR2",
+        "length" : 80,
+        "nullable" : false
+      }, {
+        "name" : "PLZ",
+        "type" : "VARCHAR2",
+        "length" : 4,
+        "nullable" : false
+      }, {
+        "name" : "ORT",
+        "type" : "VARCHAR2",
+        "length" : 50,
+        "nullable" : false
+      }, {
+        "name" : "FILIALLEITER",
+        "type" : "VARCHAR2",
+        "length" : 60,
+        "nullable" : true
+      } ],
+      "primaryKey" : {
+        "name" : "PK_FILIALE",
+        "columns" : [ "FILIALE_ID" ]
+      },
+      "uniqueKeys" : [ {
+        "name" : "UK_FILIALE_NR",
+        "columns" : [ "FILIALNUMMER" ]
+      } ],
+      "foreignKeys" : [ ],
+      "checks" : [ ],
+      "rowCount" : 3
+    } ]
+  },
+  "entities" : {
+    "FILIALE#1" : {
+      "table" : "FILIALE",
+      "key" : {
+        "FILIALE_ID" : "1"
+      },
+      "values" : {
+        "FILIALE_ID" : "1",
+        "FILIALNUMMER" : "F101",
+        "NAME" : "Krautkopf Zentrum",
+        "STRASSE" : "Krautgasse 1",
+        "PLZ" : "1234",
+        "ORT" : "Krautdorf",
+        "FILIALLEITER" : "Mia Krautner"
+      }
+    },
+    "FILIALE#2" : {
+      "table" : "FILIALE",
+      "key" : {
+        "FILIALE_ID" : "2"
+      },
+      "values" : {
+        "FILIALE_ID" : "2",
+        "FILIALNUMMER" : "F102",
+        "NAME" : "Krautkopf Am Bach",
+        "STRASSE" : "Rübenweg 12",
+        "PLZ" : "1234",
+        "ORT" : "Krautdorf",
+        "FILIALLEITER" : "Jonas Rübl"
+      }
+    },
+    "FILIALE#3" : {
+      "table" : "FILIALE",
+      "key" : {
+        "FILIALE_ID" : "3"
+      },
+      "values" : {
+        "FILIALE_ID" : "3",
+        "FILIALNUMMER" : "F103",
+        "NAME" : "Krautkopf Süd",
+        "STRASSE" : "Kohlstraße 7",
+        "PLZ" : "1234",
+        "ORT" : "Krautdorf",
+        "FILIALLEITER" : null
+      }
+    }
+  },
+  "steps" : [ {
+    "id" : "from",
+    "clause" : "FROM",
+    "sqlRange" : {
+      "start" : 12,
+      "end" : 24
+    },
+    "explanation" : {
+      "key" : "step.from",
+      "params" : {
+        "table" : "FILIALE",
+        "rows" : 3
+      }
+    },
+    "columns" : [ {
+      "label" : "FILIALE_ID",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALE_ID"
+    }, {
+      "label" : "FILIALNUMMER",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALNUMMER"
+    }, {
+      "label" : "NAME",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "NAME"
+    }, {
+      "label" : "STRASSE",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "STRASSE"
+    }, {
+      "label" : "PLZ",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "PLZ"
+    }, {
+      "label" : "ORT",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "ORT"
+    }, {
+      "label" : "FILIALLEITER",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALLEITER"
+    } ],
+    "rows" : [ {
+      "rowId" : "FILIALE#1",
+      "entities" : [ "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "F101", "Krautkopf Zentrum", "Krautgasse 1", "1234", "Krautdorf", "Mia Krautner" ]
+    }, {
+      "rowId" : "FILIALE#2",
+      "entities" : [ "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "F102", "Krautkopf Am Bach", "Rübenweg 12", "1234", "Krautdorf", "Jonas Rübl" ]
+    }, {
+      "rowId" : "FILIALE#3",
+      "entities" : [ "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "F103", "Krautkopf Süd", "Kohlstraße 7", "1234", "Krautdorf", null ]
+    } ],
+    "rowCount" : 3,
+    "rowLimitHit" : false
+  }, {
+    "id" : "where",
+    "clause" : "WHERE",
+    "sqlRange" : {
+      "start" : 25,
+      "end" : 51
+    },
+    "explanation" : {
+      "key" : "step.where",
+      "params" : {
+        "condition" : "filialleiter IS NULL",
+        "kept" : 1,
+        "removed" : 2
+      }
+    },
+    "columns" : [ {
+      "label" : "FILIALE_ID",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALE_ID"
+    }, {
+      "label" : "FILIALNUMMER",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALNUMMER"
+    }, {
+      "label" : "NAME",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "NAME"
+    }, {
+      "label" : "STRASSE",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "STRASSE"
+    }, {
+      "label" : "PLZ",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "PLZ"
+    }, {
+      "label" : "ORT",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "ORT"
+    }, {
+      "label" : "FILIALLEITER",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALLEITER"
+    } ],
+    "rows" : [ {
+      "rowId" : "FILIALE#1",
+      "entities" : [ "FILIALE#1" ],
+      "status" : "removed",
+      "cells" : [ "1", "F101", "Krautkopf Zentrum", "Krautgasse 1", "1234", "Krautdorf", "Mia Krautner" ]
+    }, {
+      "rowId" : "FILIALE#2",
+      "entities" : [ "FILIALE#2" ],
+      "status" : "removed",
+      "cells" : [ "2", "F102", "Krautkopf Am Bach", "Rübenweg 12", "1234", "Krautdorf", "Jonas Rübl" ]
+    }, {
+      "rowId" : "FILIALE#3",
+      "entities" : [ "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "F103", "Krautkopf Süd", "Kohlstraße 7", "1234", "Krautdorf", null ]
+    } ],
+    "rowCount" : 3,
+    "rowLimitHit" : false,
+    "detail" : {
+      "condition" : "filialleiter IS NULL"
+    }
+  }, {
+    "id" : "select",
+    "clause" : "SELECT",
+    "sqlRange" : {
+      "start" : 0,
+      "end" : 11
+    },
+    "explanation" : {
+      "key" : "step.select",
+      "params" : {
+        "columns" : "NAME"
+      }
+    },
+    "columns" : [ {
+      "label" : "NAME",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "NAME"
+    } ],
+    "rows" : [ {
+      "rowId" : "FILIALE#3",
+      "entities" : [ "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "Krautkopf Süd" ]
+    } ],
+    "rowCount" : 1,
+    "rowLimitHit" : false
+  } ],
+  "result" : {
+    "columns" : [ {
+      "label" : "NAME",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "NAME"
+    } ],
+    "rows" : [ {
+      "rowId" : "FILIALE#3",
+      "cells" : [ "Krautkopf Süd" ]
+    } ],
+    "rowCount" : 1,
+    "rowLimitHit" : false
+  },
+  "error" : null
+}

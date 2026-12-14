@@ -1,0 +1,567 @@
+{
+  "formatVersion" : "1.3",
+  "source" : "demo",
+  "dataset" : "esl",
+  "statement" : {
+    "sql" : "DELETE FROM preisprotokoll\nWHERE angezeigt_am < DATE '2026-11-20'",
+    "kind" : "DELETE",
+    "sources" : [ {
+      "table" : "PREISPROTOKOLL",
+      "alias" : null
+    } ]
+  },
+  "schema" : {
+    "tables" : [ {
+      "name" : "PREISPROTOKOLL",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "PROTOKOLL_ID",
+        "type" : "NUMBER",
+        "precision" : 10,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "ESL_ID",
+        "type" : "NUMBER",
+        "precision" : 6,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "PRODUKT_ID",
+        "type" : "NUMBER",
+        "precision" : 6,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "ANGEZEIGTER_BETRAG",
+        "type" : "NUMBER",
+        "precision" : 6,
+        "scale" : 2,
+        "nullable" : false
+      }, {
+        "name" : "ANGEZEIGT_AM",
+        "type" : "DATE",
+        "nullable" : false
+      } ],
+      "primaryKey" : {
+        "name" : "PK_PREISPROTOKOLL",
+        "columns" : [ "PROTOKOLL_ID" ]
+      },
+      "uniqueKeys" : [ ],
+      "foreignKeys" : [ {
+        "name" : "FK_PROTO_ESL",
+        "columns" : [ "ESL_ID" ],
+        "refTable" : "ESL",
+        "refColumns" : [ "ESL_ID" ]
+      }, {
+        "name" : "FK_PROTO_PRODUKT",
+        "columns" : [ "PRODUKT_ID" ],
+        "refTable" : "PRODUKT",
+        "refColumns" : [ "PRODUKT_ID" ]
+      } ],
+      "checks" : [ ],
+      "rowCount" : 9
+    } ]
+  },
+  "entities" : {
+    "PREISPROTOKOLL#1" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "1"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "1",
+        "ESL_ID" : "1",
+        "PRODUKT_ID" : "1",
+        "ANGEZEIGTER_BETRAG" : "1.29",
+        "ANGEZEIGT_AM" : "2026-11-16T06:00:00"
+      }
+    },
+    "PREISPROTOKOLL#2" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "2"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "2",
+        "ESL_ID" : "1",
+        "PRODUKT_ID" : "1",
+        "ANGEZEIGTER_BETRAG" : "0.99",
+        "ANGEZEIGT_AM" : "2026-11-23T06:05:00"
+      }
+    },
+    "PREISPROTOKOLL#3" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "3"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "3",
+        "ESL_ID" : "2",
+        "PRODUKT_ID" : "2",
+        "ANGEZEIGTER_BETRAG" : "2.49",
+        "ANGEZEIGT_AM" : "2026-11-16T06:00:00"
+      }
+    },
+    "PREISPROTOKOLL#4" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "4"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "4",
+        "ESL_ID" : "2",
+        "PRODUKT_ID" : "2",
+        "ANGEZEIGTER_BETRAG" : "1.99",
+        "ANGEZEIGT_AM" : "2026-11-23T06:05:00"
+      }
+    },
+    "PREISPROTOKOLL#5" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "5"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "5",
+        "ESL_ID" : "4",
+        "PRODUKT_ID" : "5",
+        "ANGEZEIGTER_BETRAG" : "1.09",
+        "ANGEZEIGT_AM" : "2026-11-16T06:00:00"
+      }
+    },
+    "PREISPROTOKOLL#6" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "6"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "6",
+        "ESL_ID" : "7",
+        "PRODUKT_ID" : "9",
+        "ANGEZEIGTER_BETRAG" : "5.99",
+        "ANGEZEIGT_AM" : "2026-11-16T06:00:00"
+      }
+    },
+    "PREISPROTOKOLL#7" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "7"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "7",
+        "ESL_ID" : "5",
+        "PRODUKT_ID" : "7",
+        "ANGEZEIGTER_BETRAG" : "0.99",
+        "ANGEZEIGT_AM" : "2026-11-16T06:00:00"
+      }
+    },
+    "PREISPROTOKOLL#8" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "8"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "8",
+        "ESL_ID" : "10",
+        "PRODUKT_ID" : "12",
+        "ANGEZEIGTER_BETRAG" : "0.89",
+        "ANGEZEIGT_AM" : "2026-11-16T06:00:00"
+      }
+    },
+    "PREISPROTOKOLL#9" : {
+      "table" : "PREISPROTOKOLL",
+      "key" : {
+        "PROTOKOLL_ID" : "9"
+      },
+      "values" : {
+        "PROTOKOLL_ID" : "9",
+        "ESL_ID" : "12",
+        "PRODUKT_ID" : "2",
+        "ANGEZEIGTER_BETRAG" : "2.49",
+        "ANGEZEIGT_AM" : "2026-11-16T06:00:00"
+      }
+    }
+  },
+  "steps" : [ {
+    "id" : "table",
+    "clause" : "FROM",
+    "sqlRange" : {
+      "start" : 0,
+      "end" : 26
+    },
+    "explanation" : {
+      "key" : "step.dml.table",
+      "params" : {
+        "table" : "PREISPROTOKOLL",
+        "rows" : 9,
+        "action" : "DELETE"
+      }
+    },
+    "columns" : [ {
+      "label" : "PROTOKOLL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PROTOKOLL_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "PRODUKT_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PRODUKT_ID"
+    }, {
+      "label" : "ANGEZEIGTER_BETRAG",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGTER_BETRAG"
+    }, {
+      "label" : "ANGEZEIGT_AM",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGT_AM"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREISPROTOKOLL#1",
+      "entities" : [ "PREISPROTOKOLL#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "1", "1", "1.29", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#2",
+      "entities" : [ "PREISPROTOKOLL#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "1", "1", "0.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#3",
+      "entities" : [ "PREISPROTOKOLL#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "2", "2", "2.49", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#4",
+      "entities" : [ "PREISPROTOKOLL#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "2", "2", "1.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#5",
+      "entities" : [ "PREISPROTOKOLL#5" ],
+      "status" : "kept",
+      "cells" : [ "5", "4", "5", "1.09", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#6",
+      "entities" : [ "PREISPROTOKOLL#6" ],
+      "status" : "kept",
+      "cells" : [ "6", "7", "9", "5.99", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#7",
+      "entities" : [ "PREISPROTOKOLL#7" ],
+      "status" : "kept",
+      "cells" : [ "7", "5", "7", "0.99", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#8",
+      "entities" : [ "PREISPROTOKOLL#8" ],
+      "status" : "kept",
+      "cells" : [ "8", "10", "12", "0.89", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#9",
+      "entities" : [ "PREISPROTOKOLL#9" ],
+      "status" : "kept",
+      "cells" : [ "9", "12", "2", "2.49", "2026-11-16T06:00:00" ]
+    } ],
+    "rowCount" : 9,
+    "rowLimitHit" : false
+  }, {
+    "id" : "where",
+    "clause" : "WHERE",
+    "sqlRange" : {
+      "start" : 27,
+      "end" : 65
+    },
+    "explanation" : {
+      "key" : "step.dml.where",
+      "params" : {
+        "condition" : "angezeigt_am < DATE '2026-11-20'",
+        "affected" : 7,
+        "action" : "DELETE"
+      }
+    },
+    "columns" : [ {
+      "label" : "PROTOKOLL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PROTOKOLL_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "PRODUKT_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PRODUKT_ID"
+    }, {
+      "label" : "ANGEZEIGTER_BETRAG",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGTER_BETRAG"
+    }, {
+      "label" : "ANGEZEIGT_AM",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGT_AM"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREISPROTOKOLL#1",
+      "entities" : [ "PREISPROTOKOLL#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "1", "1", "1.29", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#2",
+      "entities" : [ "PREISPROTOKOLL#2" ],
+      "status" : "removed",
+      "cells" : [ "2", "1", "1", "0.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#3",
+      "entities" : [ "PREISPROTOKOLL#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "2", "2", "2.49", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#4",
+      "entities" : [ "PREISPROTOKOLL#4" ],
+      "status" : "removed",
+      "cells" : [ "4", "2", "2", "1.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#5",
+      "entities" : [ "PREISPROTOKOLL#5" ],
+      "status" : "kept",
+      "cells" : [ "5", "4", "5", "1.09", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#6",
+      "entities" : [ "PREISPROTOKOLL#6" ],
+      "status" : "kept",
+      "cells" : [ "6", "7", "9", "5.99", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#7",
+      "entities" : [ "PREISPROTOKOLL#7" ],
+      "status" : "kept",
+      "cells" : [ "7", "5", "7", "0.99", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#8",
+      "entities" : [ "PREISPROTOKOLL#8" ],
+      "status" : "kept",
+      "cells" : [ "8", "10", "12", "0.89", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#9",
+      "entities" : [ "PREISPROTOKOLL#9" ],
+      "status" : "kept",
+      "cells" : [ "9", "12", "2", "2.49", "2026-11-16T06:00:00" ]
+    } ],
+    "rowCount" : 9,
+    "rowLimitHit" : false,
+    "detail" : {
+      "condition" : "angezeigt_am < DATE '2026-11-20'"
+    }
+  }, {
+    "id" : "delete",
+    "clause" : "DELETE",
+    "sqlRange" : {
+      "start" : 0,
+      "end" : 26
+    },
+    "explanation" : {
+      "key" : "step.dml.delete",
+      "params" : {
+        "table" : "PREISPROTOKOLL",
+        "rows" : 7
+      }
+    },
+    "hints" : [ {
+      "key" : "hint.delete.whereMatters"
+    } ],
+    "columns" : [ {
+      "label" : "PROTOKOLL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PROTOKOLL_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "PRODUKT_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PRODUKT_ID"
+    }, {
+      "label" : "ANGEZEIGTER_BETRAG",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGTER_BETRAG"
+    }, {
+      "label" : "ANGEZEIGT_AM",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGT_AM"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREISPROTOKOLL#1",
+      "entities" : [ "PREISPROTOKOLL#1" ],
+      "status" : "deleted",
+      "cells" : [ "1", "1", "1", "1.29", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#2",
+      "entities" : [ "PREISPROTOKOLL#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "1", "1", "0.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#3",
+      "entities" : [ "PREISPROTOKOLL#3" ],
+      "status" : "deleted",
+      "cells" : [ "3", "2", "2", "2.49", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#4",
+      "entities" : [ "PREISPROTOKOLL#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "2", "2", "1.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#5",
+      "entities" : [ "PREISPROTOKOLL#5" ],
+      "status" : "deleted",
+      "cells" : [ "5", "4", "5", "1.09", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#6",
+      "entities" : [ "PREISPROTOKOLL#6" ],
+      "status" : "deleted",
+      "cells" : [ "6", "7", "9", "5.99", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#7",
+      "entities" : [ "PREISPROTOKOLL#7" ],
+      "status" : "deleted",
+      "cells" : [ "7", "5", "7", "0.99", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#8",
+      "entities" : [ "PREISPROTOKOLL#8" ],
+      "status" : "deleted",
+      "cells" : [ "8", "10", "12", "0.89", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#9",
+      "entities" : [ "PREISPROTOKOLL#9" ],
+      "status" : "deleted",
+      "cells" : [ "9", "12", "2", "2.49", "2026-11-16T06:00:00" ]
+    } ],
+    "rowCount" : 9,
+    "rowLimitHit" : false
+  }, {
+    "id" : "rollback",
+    "clause" : "ROLLBACK",
+    "sqlRange" : null,
+    "explanation" : {
+      "key" : "step.rollback.demo",
+      "params" : {
+        "rows" : 7,
+        "table" : "PREISPROTOKOLL"
+      }
+    },
+    "hints" : [ {
+      "key" : "hint.rollback.demo"
+    } ],
+    "columns" : [ {
+      "label" : "PROTOKOLL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PROTOKOLL_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "PRODUKT_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PRODUKT_ID"
+    }, {
+      "label" : "ANGEZEIGTER_BETRAG",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGTER_BETRAG"
+    }, {
+      "label" : "ANGEZEIGT_AM",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGT_AM"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREISPROTOKOLL#1",
+      "entities" : [ "PREISPROTOKOLL#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "1", "1", "1.29", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#2",
+      "entities" : [ "PREISPROTOKOLL#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "1", "1", "0.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#3",
+      "entities" : [ "PREISPROTOKOLL#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "2", "2", "2.49", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#4",
+      "entities" : [ "PREISPROTOKOLL#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "2", "2", "1.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#5",
+      "entities" : [ "PREISPROTOKOLL#5" ],
+      "status" : "kept",
+      "cells" : [ "5", "4", "5", "1.09", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#6",
+      "entities" : [ "PREISPROTOKOLL#6" ],
+      "status" : "kept",
+      "cells" : [ "6", "7", "9", "5.99", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#7",
+      "entities" : [ "PREISPROTOKOLL#7" ],
+      "status" : "kept",
+      "cells" : [ "7", "5", "7", "0.99", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#8",
+      "entities" : [ "PREISPROTOKOLL#8" ],
+      "status" : "kept",
+      "cells" : [ "8", "10", "12", "0.89", "2026-11-16T06:00:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#9",
+      "entities" : [ "PREISPROTOKOLL#9" ],
+      "status" : "kept",
+      "cells" : [ "9", "12", "2", "2.49", "2026-11-16T06:00:00" ]
+    } ],
+    "rowCount" : 9,
+    "rowLimitHit" : false,
+    "detail" : {
+      "transaction" : {
+        "kind" : "ROLLBACK"
+      }
+    }
+  } ],
+  "result" : {
+    "columns" : [ {
+      "label" : "PROTOKOLL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PROTOKOLL_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "PRODUKT_ID",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "PRODUKT_ID"
+    }, {
+      "label" : "ANGEZEIGTER_BETRAG",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGTER_BETRAG"
+    }, {
+      "label" : "ANGEZEIGT_AM",
+      "sourceTable" : "PREISPROTOKOLL",
+      "sourceColumn" : "ANGEZEIGT_AM"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREISPROTOKOLL#2",
+      "cells" : [ "2", "1", "1", "0.99", "2026-11-23T06:05:00" ]
+    }, {
+      "rowId" : "PREISPROTOKOLL#4",
+      "cells" : [ "4", "2", "2", "1.99", "2026-11-23T06:05:00" ]
+    } ],
+    "rowCount" : 2,
+    "rowLimitHit" : false
+  },
+  "error" : null,
+  "dml" : {
+    "rowsAffected" : 7
+  }
+}

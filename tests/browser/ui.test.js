@@ -203,6 +203,32 @@ await test("CREATE INDEX: card box; SELECT example can open the schema tab", asy
   ok(!q("#view-stage").hidden && qa(".fig").length === 8, "back to the stage");
 });
 
+await test("tasks (demo): choose a task, hint, check needs the backend, watch the recorded solution", async () => {
+  await open("schule/01-where-order-by.json");
+  await waitFor(() => !q("#tasks-panel").hidden, "tasks panel");
+  const sel = q("#task-select");
+  ok(sel.querySelectorAll("optgroup").length === 2, "two task sets");
+  ok(q("#task-progress").textContent.startsWith("0 von "), q("#task-progress").textContent);
+  sel.value = "schule/s03";
+  sel.dispatchEvent(new Event("change"));
+  ok(!q("#task-card").hidden && q("#task-text").textContent.includes("keine Note"), "task text");
+  ok(q("#task-hint").hidden && !q("#task-hint-btn").hidden, "hint hidden first");
+  q("#task-hint-btn").click();
+  ok(!q("#task-hint").hidden && q("#task-hint-btn").getAttribute("aria-expanded") === "true", "hint shown");
+  q("#task-check").click();
+  ok(q("#task-feedback").textContent === strings["tasks.needBackend"], q("#task-feedback").textContent);
+  ok(!q("#task-solution").hidden && !q("#task-solution").disabled, "watch button in demo");
+  q("#task-solution").click();
+  await waitFor(() => frame.contentWindow.location.hash.startsWith("#tasks/schule/s03.json"), "recorded solution loaded");
+  ok(q("#sql-input").value.includes("IS NULL"), q("#sql-input").value);
+  ok(qa(".fig").length === 8, `figures: ${qa(".fig").length}`);
+});
+
+await test("tasks: deep link to a recorded solution", async () => {
+  await open("tasks/schule/s12.json@2");
+  ok(q("#sql-input").value.startsWith("UPDATE schueler"), q("#sql-input").value);
+});
+
 await test("no JavaScript errors", async () => {
   ok(errors.length === 0, errors.join(" | "));
 });

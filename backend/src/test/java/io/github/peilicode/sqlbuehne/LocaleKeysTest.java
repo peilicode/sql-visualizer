@@ -24,7 +24,7 @@ class LocaleKeysTest {
         while (m.find()) {
             defined.add(m.group(1));
         }
-        Pattern used = Pattern.compile("\"((?:api|notice|error|step|hint|note)\\.[A-Za-z0-9.]+)\"");
+        Pattern used = Pattern.compile("\"((?:api|notice|error|step|hint|note|task)\\.[A-Za-z0-9.]+)\"");
         Set<String> missing = new TreeSet<>();
         List<Path> sources;
         try (Stream<Path> s = Files.walk(Path.of("src/main/java"))) {

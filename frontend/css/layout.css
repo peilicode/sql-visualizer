@@ -145,3 +145,18 @@ table.result tr.is-removed td.cell { text-decoration: line-through; text-decorat
 .dialog-buttons .btn { margin-top: 0; }
 .hint-small { font-size: 0.85rem; color: var(--text-2); margin: 0.4rem 0 0; }
 .stage-message { padding: 1.25rem; color: var(--text-2); margin: 0; }
+
+/* Tasks panel */
+.task-card { margin-top: 0.6rem; }
+.task-meta { margin: 0 0 0.3rem; color: var(--text-2); font-size: 0.9rem; }
+.task-text { margin: 0 0 0.6rem; font-weight: 600; }
+.task-hint { margin: 0 0 0.6rem; }
+.task-feedback:empty { display: none; }
+.task-feedback { margin-top: 0.6rem; padding: 0.5rem 0.8rem; border-radius: var(--radius-small); border-left: 4px solid var(--border); background: var(--stage); }
+.task-feedback.is-ok { border-left-color: var(--teal); background: var(--teal-tint); color: var(--teal-text); font-weight: 700; }
+.task-feedback.is-warn { border-left-color: var(--red); background: var(--red-tint); }
+.task-feedback p, .task-messages { margin: 0; }
+.task-messages { padding-left: 1.1rem; }
+.task-examples { margin-top: 0.5rem; max-height: none; }
+.task-examples table.result { background: #fff; }
+.task-progress { margin-top: 0.6rem; color: var(--text-2); justify-content: space-between; }

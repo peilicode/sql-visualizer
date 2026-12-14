@@ -1,0 +1,522 @@
+{
+  "formatVersion" : "1.3",
+  "source" : "demo",
+  "dataset" : "esl",
+  "statement" : {
+    "sql" : "UPDATE fehlermeldung\nSET status = 'BEHOBEN'\nWHERE fehlertyp = 'BATTERIE' AND status = 'OFFEN'",
+    "kind" : "UPDATE",
+    "sources" : [ {
+      "table" : "FEHLERMELDUNG",
+      "alias" : null
+    } ]
+  },
+  "schema" : {
+    "tables" : [ {
+      "name" : "FEHLERMELDUNG",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "MELDUNG_ID",
+        "type" : "NUMBER",
+        "precision" : 8,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "ESL_ID",
+        "type" : "NUMBER",
+        "precision" : 6,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "FEHLERTYP",
+        "type" : "VARCHAR2",
+        "length" : 20,
+        "nullable" : false
+      }, {
+        "name" : "BESCHREIBUNG",
+        "type" : "VARCHAR2",
+        "length" : 200,
+        "nullable" : true
+      }, {
+        "name" : "GEMELDET_AM",
+        "type" : "DATE",
+        "nullable" : false
+      }, {
+        "name" : "STATUS",
+        "type" : "VARCHAR2",
+        "length" : 10,
+        "nullable" : false
+      } ],
+      "primaryKey" : {
+        "name" : "PK_FEHLERMELDUNG",
+        "columns" : [ "MELDUNG_ID" ]
+      },
+      "uniqueKeys" : [ ],
+      "foreignKeys" : [ {
+        "name" : "FK_FEHLER_ESL",
+        "columns" : [ "ESL_ID" ],
+        "refTable" : "ESL",
+        "refColumns" : [ "ESL_ID" ]
+      } ],
+      "checks" : [ {
+        "name" : "CK_FEHLER_STATUS",
+        "condition" : "status IN ('OFFEN','BEHOBEN')"
+      } ],
+      "rowCount" : 6
+    } ]
+  },
+  "entities" : {
+    "FEHLERMELDUNG#1" : {
+      "table" : "FEHLERMELDUNG",
+      "key" : {
+        "MELDUNG_ID" : "1"
+      },
+      "values" : {
+        "MELDUNG_ID" : "1",
+        "ESL_ID" : "6",
+        "FEHLERTYP" : "DEFEKT",
+        "BESCHREIBUNG" : "Display schwarz",
+        "GEMELDET_AM" : "2026-10-19T08:15:00",
+        "STATUS" : "BEHOBEN"
+      }
+    },
+    "FEHLERMELDUNG#2" : {
+      "table" : "FEHLERMELDUNG",
+      "key" : {
+        "MELDUNG_ID" : "2"
+      },
+      "values" : {
+        "MELDUNG_ID" : "2",
+        "ESL_ID" : "3",
+        "FEHLERTYP" : "BATTERIE",
+        "BESCHREIBUNG" : "Batterie unter 20 %",
+        "GEMELDET_AM" : "2026-11-18T06:00:00",
+        "STATUS" : "OFFEN"
+      }
+    },
+    "FEHLERMELDUNG#3" : {
+      "table" : "FEHLERMELDUNG",
+      "key" : {
+        "MELDUNG_ID" : "3"
+      },
+      "values" : {
+        "MELDUNG_ID" : "3",
+        "ESL_ID" : "8",
+        "FEHLERTYP" : "BATTERIE",
+        "BESCHREIBUNG" : "Batterie unter 20 %",
+        "GEMELDET_AM" : "2026-11-19T06:00:00",
+        "STATUS" : "OFFEN"
+      }
+    },
+    "FEHLERMELDUNG#4" : {
+      "table" : "FEHLERMELDUNG",
+      "key" : {
+        "MELDUNG_ID" : "4"
+      },
+      "values" : {
+        "MELDUNG_ID" : "4",
+        "ESL_ID" : "11",
+        "FEHLERTYP" : "OFFLINE",
+        "BESCHREIBUNG" : null,
+        "GEMELDET_AM" : "2026-11-20T14:30:00",
+        "STATUS" : "OFFEN"
+      }
+    },
+    "FEHLERMELDUNG#5" : {
+      "table" : "FEHLERMELDUNG",
+      "key" : {
+        "MELDUNG_ID" : "5"
+      },
+      "values" : {
+        "MELDUNG_ID" : "5",
+        "ESL_ID" : "13",
+        "FEHLERTYP" : "BATTERIE",
+        "BESCHREIBUNG" : "Batterie unter 20 %",
+        "GEMELDET_AM" : "2026-11-21T06:00:00",
+        "STATUS" : "OFFEN"
+      }
+    },
+    "FEHLERMELDUNG#6" : {
+      "table" : "FEHLERMELDUNG",
+      "key" : {
+        "MELDUNG_ID" : "6"
+      },
+      "values" : {
+        "MELDUNG_ID" : "6",
+        "ESL_ID" : "6",
+        "FEHLERTYP" : "DEFEKT",
+        "BESCHREIBUNG" : null,
+        "GEMELDET_AM" : "2026-11-05T09:40:00",
+        "STATUS" : "OFFEN"
+      }
+    }
+  },
+  "steps" : [ {
+    "id" : "table",
+    "clause" : "FROM",
+    "sqlRange" : {
+      "start" : 0,
+      "end" : 20
+    },
+    "explanation" : {
+      "key" : "step.dml.table",
+      "params" : {
+        "table" : "FEHLERMELDUNG",
+        "rows" : 6,
+        "action" : "UPDATE"
+      }
+    },
+    "columns" : [ {
+      "label" : "MELDUNG_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "MELDUNG_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "FEHLERTYP",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "FEHLERTYP"
+    }, {
+      "label" : "BESCHREIBUNG",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "BESCHREIBUNG"
+    }, {
+      "label" : "GEMELDET_AM",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "GEMELDET_AM"
+    }, {
+      "label" : "STATUS",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "STATUS"
+    } ],
+    "rows" : [ {
+      "rowId" : "FEHLERMELDUNG#1",
+      "entities" : [ "FEHLERMELDUNG#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "6", "DEFEKT", "Display schwarz", "2026-10-19T08:15:00", "BEHOBEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#2",
+      "entities" : [ "FEHLERMELDUNG#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "3", "BATTERIE", "Batterie unter 20 %", "2026-11-18T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#3",
+      "entities" : [ "FEHLERMELDUNG#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "8", "BATTERIE", "Batterie unter 20 %", "2026-11-19T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#4",
+      "entities" : [ "FEHLERMELDUNG#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "11", "OFFLINE", null, "2026-11-20T14:30:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#5",
+      "entities" : [ "FEHLERMELDUNG#5" ],
+      "status" : "kept",
+      "cells" : [ "5", "13", "BATTERIE", "Batterie unter 20 %", "2026-11-21T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#6",
+      "entities" : [ "FEHLERMELDUNG#6" ],
+      "status" : "kept",
+      "cells" : [ "6", "6", "DEFEKT", null, "2026-11-05T09:40:00", "OFFEN" ]
+    } ],
+    "rowCount" : 6,
+    "rowLimitHit" : false
+  }, {
+    "id" : "where",
+    "clause" : "WHERE",
+    "sqlRange" : {
+      "start" : 44,
+      "end" : 93
+    },
+    "explanation" : {
+      "key" : "step.dml.where",
+      "params" : {
+        "condition" : "fehlertyp = 'BATTERIE' AND status = 'OFFEN'",
+        "affected" : 3,
+        "action" : "UPDATE"
+      }
+    },
+    "columns" : [ {
+      "label" : "MELDUNG_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "MELDUNG_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "FEHLERTYP",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "FEHLERTYP"
+    }, {
+      "label" : "BESCHREIBUNG",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "BESCHREIBUNG"
+    }, {
+      "label" : "GEMELDET_AM",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "GEMELDET_AM"
+    }, {
+      "label" : "STATUS",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "STATUS"
+    } ],
+    "rows" : [ {
+      "rowId" : "FEHLERMELDUNG#1",
+      "entities" : [ "FEHLERMELDUNG#1" ],
+      "status" : "removed",
+      "cells" : [ "1", "6", "DEFEKT", "Display schwarz", "2026-10-19T08:15:00", "BEHOBEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#2",
+      "entities" : [ "FEHLERMELDUNG#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "3", "BATTERIE", "Batterie unter 20 %", "2026-11-18T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#3",
+      "entities" : [ "FEHLERMELDUNG#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "8", "BATTERIE", "Batterie unter 20 %", "2026-11-19T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#4",
+      "entities" : [ "FEHLERMELDUNG#4" ],
+      "status" : "removed",
+      "cells" : [ "4", "11", "OFFLINE", null, "2026-11-20T14:30:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#5",
+      "entities" : [ "FEHLERMELDUNG#5" ],
+      "status" : "kept",
+      "cells" : [ "5", "13", "BATTERIE", "Batterie unter 20 %", "2026-11-21T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#6",
+      "entities" : [ "FEHLERMELDUNG#6" ],
+      "status" : "removed",
+      "cells" : [ "6", "6", "DEFEKT", null, "2026-11-05T09:40:00", "OFFEN" ]
+    } ],
+    "rowCount" : 6,
+    "rowLimitHit" : false,
+    "detail" : {
+      "condition" : "fehlertyp = 'BATTERIE' AND status = 'OFFEN'"
+    }
+  }, {
+    "id" : "update",
+    "clause" : "UPDATE",
+    "sqlRange" : {
+      "start" : 21,
+      "end" : 43
+    },
+    "explanation" : {
+      "key" : "step.dml.update",
+      "params" : {
+        "table" : "FEHLERMELDUNG",
+        "rows" : 3
+      }
+    },
+    "hints" : [ {
+      "key" : "hint.update.whereMatters"
+    } ],
+    "columns" : [ {
+      "label" : "MELDUNG_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "MELDUNG_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "FEHLERTYP",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "FEHLERTYP"
+    }, {
+      "label" : "BESCHREIBUNG",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "BESCHREIBUNG"
+    }, {
+      "label" : "GEMELDET_AM",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "GEMELDET_AM"
+    }, {
+      "label" : "STATUS",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "STATUS"
+    } ],
+    "rows" : [ {
+      "rowId" : "FEHLERMELDUNG#1",
+      "entities" : [ "FEHLERMELDUNG#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "6", "DEFEKT", "Display schwarz", "2026-10-19T08:15:00", "BEHOBEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#2",
+      "entities" : [ "FEHLERMELDUNG#2" ],
+      "status" : "updated",
+      "cells" : [ "2", "3", "BATTERIE", "Batterie unter 20 %", "2026-11-18T06:00:00", "BEHOBEN" ],
+      "changes" : [ {
+        "column" : "STATUS",
+        "old" : "OFFEN",
+        "new" : "BEHOBEN"
+      } ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#3",
+      "entities" : [ "FEHLERMELDUNG#3" ],
+      "status" : "updated",
+      "cells" : [ "3", "8", "BATTERIE", "Batterie unter 20 %", "2026-11-19T06:00:00", "BEHOBEN" ],
+      "changes" : [ {
+        "column" : "STATUS",
+        "old" : "OFFEN",
+        "new" : "BEHOBEN"
+      } ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#4",
+      "entities" : [ "FEHLERMELDUNG#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "11", "OFFLINE", null, "2026-11-20T14:30:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#5",
+      "entities" : [ "FEHLERMELDUNG#5" ],
+      "status" : "updated",
+      "cells" : [ "5", "13", "BATTERIE", "Batterie unter 20 %", "2026-11-21T06:00:00", "BEHOBEN" ],
+      "changes" : [ {
+        "column" : "STATUS",
+        "old" : "OFFEN",
+        "new" : "BEHOBEN"
+      } ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#6",
+      "entities" : [ "FEHLERMELDUNG#6" ],
+      "status" : "kept",
+      "cells" : [ "6", "6", "DEFEKT", null, "2026-11-05T09:40:00", "OFFEN" ]
+    } ],
+    "rowCount" : 6,
+    "rowLimitHit" : false
+  }, {
+    "id" : "rollback",
+    "clause" : "ROLLBACK",
+    "sqlRange" : null,
+    "explanation" : {
+      "key" : "step.rollback.demo",
+      "params" : {
+        "rows" : 3,
+        "table" : "FEHLERMELDUNG"
+      }
+    },
+    "hints" : [ {
+      "key" : "hint.rollback.demo"
+    } ],
+    "columns" : [ {
+      "label" : "MELDUNG_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "MELDUNG_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "FEHLERTYP",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "FEHLERTYP"
+    }, {
+      "label" : "BESCHREIBUNG",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "BESCHREIBUNG"
+    }, {
+      "label" : "GEMELDET_AM",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "GEMELDET_AM"
+    }, {
+      "label" : "STATUS",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "STATUS"
+    } ],
+    "rows" : [ {
+      "rowId" : "FEHLERMELDUNG#1",
+      "entities" : [ "FEHLERMELDUNG#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "6", "DEFEKT", "Display schwarz", "2026-10-19T08:15:00", "BEHOBEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#2",
+      "entities" : [ "FEHLERMELDUNG#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "3", "BATTERIE", "Batterie unter 20 %", "2026-11-18T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#3",
+      "entities" : [ "FEHLERMELDUNG#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "8", "BATTERIE", "Batterie unter 20 %", "2026-11-19T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#4",
+      "entities" : [ "FEHLERMELDUNG#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "11", "OFFLINE", null, "2026-11-20T14:30:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#5",
+      "entities" : [ "FEHLERMELDUNG#5" ],
+      "status" : "kept",
+      "cells" : [ "5", "13", "BATTERIE", "Batterie unter 20 %", "2026-11-21T06:00:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#6",
+      "entities" : [ "FEHLERMELDUNG#6" ],
+      "status" : "kept",
+      "cells" : [ "6", "6", "DEFEKT", null, "2026-11-05T09:40:00", "OFFEN" ]
+    } ],
+    "rowCount" : 6,
+    "rowLimitHit" : false,
+    "detail" : {
+      "transaction" : {
+        "kind" : "ROLLBACK"
+      }
+    }
+  } ],
+  "result" : {
+    "columns" : [ {
+      "label" : "MELDUNG_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "MELDUNG_ID"
+    }, {
+      "label" : "ESL_ID",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "ESL_ID"
+    }, {
+      "label" : "FEHLERTYP",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "FEHLERTYP"
+    }, {
+      "label" : "BESCHREIBUNG",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "BESCHREIBUNG"
+    }, {
+      "label" : "GEMELDET_AM",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "GEMELDET_AM"
+    }, {
+      "label" : "STATUS",
+      "sourceTable" : "FEHLERMELDUNG",
+      "sourceColumn" : "STATUS"
+    } ],
+    "rows" : [ {
+      "rowId" : "FEHLERMELDUNG#1",
+      "cells" : [ "1", "6", "DEFEKT", "Display schwarz", "2026-10-19T08:15:00", "BEHOBEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#2",
+      "cells" : [ "2", "3", "BATTERIE", "Batterie unter 20 %", "2026-11-18T06:00:00", "BEHOBEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#3",
+      "cells" : [ "3", "8", "BATTERIE", "Batterie unter 20 %", "2026-11-19T06:00:00", "BEHOBEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#4",
+      "cells" : [ "4", "11", "OFFLINE", null, "2026-11-20T14:30:00", "OFFEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#5",
+      "cells" : [ "5", "13", "BATTERIE", "Batterie unter 20 %", "2026-11-21T06:00:00", "BEHOBEN" ]
+    }, {
+      "rowId" : "FEHLERMELDUNG#6",
+      "cells" : [ "6", "6", "DEFEKT", null, "2026-11-05T09:40:00", "OFFEN" ]
+    } ],
+    "rowCount" : 6,
+    "rowLimitHit" : false
+  },
+  "error" : null,
+  "dml" : {
+    "rowsAffected" : 3
+  }
+}

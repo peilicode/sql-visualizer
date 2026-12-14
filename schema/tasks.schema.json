@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/peilicode/sql-visualizer/schema/tasks.schema.json",
+  "title": "SQL-Bühne task set (tasks/*.json, tasks-local/*.json) or the demo task index (frontend/demo/tasks/index.json)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/taskset"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formatVersion",
+        "sets"
+      ],
+      "properties": {
+        "formatVersion": {
+          "const": "1.0"
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/taskset"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "topic",
+        "kind",
+        "text",
+        "check"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "topic": {
+          "description": "Clause or topic the task practises, e.g. WHERE, JOIN, GROUP BY, UPDATE.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "description": "Kind of statement the student writes.",
+          "enum": [
+            "SELECT",
+            "INSERT",
+            "UPDATE",
+            "DELETE"
+          ]
+        },
+        "text": {
+          "description": "The task as shown to students (German).",
+          "type": "string",
+          "minLength": 1
+        },
+        "solution": {
+          "description": "Solution SQL (task files). The backend runs it on the student's data to compare.",
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "description": "Demo task index only: recorded step file of the solution, relative to frontend/demo/.",
+          "type": "string"
+        },
+        "hint": {
+          "description": "Optional tip, shown on request.",
+          "type": "string"
+        },
+        "showSolution": {
+          "description": "false: the app never shows the solution (e.g. graded tasks). Default true.",
+          "type": "boolean"
+        },
+        "check": {
+          "description": "SELECT: compare rows (ordered: order matters; columnNames: labels must match). DML: compare the table afterwards.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ordered": {
+              "type": "boolean"
+            },
+            "columnNames": {
+              "type": "boolean"
+            },
+            "table": {
+              "description": "DML: target table whose state after the statement is compared.",
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_$#]*$"
+            }
+          }
+        }
+      }
+    },
+    "taskset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "tasks"
+      ],
+      "properties": {
+        "formatVersion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,40}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "description": "Data set the tasks are written for (selects the mapping file, e.g. schule).",
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "setup": {
+          "description": "Script that creates the tables the tasks need.",
+          "type": "string"
+        },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        }
+      }
+    }
+  }
+}

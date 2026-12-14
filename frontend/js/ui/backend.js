@@ -62,5 +62,8 @@ export function createBackend(token) {
     disconnect: () => call("POST", "/api/disconnect", {}),
     /** opts.commit: "wirklich speichern" ticked; opts.confirm: id from the confirmation (second call). */
     run: (sql, opts = {}) => call("POST", "/api/run", { sql, ...opts }),
+    tasks: () => call("GET", "/api/tasks"),
+    checkTask: (set, task, sql) => call("POST", "/api/tasks/check", { set, task, sql }),
+    taskSolution: (set, task) => call("POST", "/api/tasks/solution", { set, task }),
   };
 }

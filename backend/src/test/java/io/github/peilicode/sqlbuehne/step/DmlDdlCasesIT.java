@@ -201,4 +201,12 @@ class DmlDdlCasesIT {
         assertThrows(DdlStepper.Refused.class, () -> DdlStepper.analyse("ALTER TABLE t MODIFY (a NUMBER)", "X"));
         assertThrows(DdlStepper.Refused.class, () -> DdlStepper.analyse("DROP USER x", "X"));
     }
+
+    @Test
+    void selectRightAfterCreateTableWaitsForOracle() throws Exception {
+        ddl("CREATE TABLE fresh_t (id NUMBER PRIMARY KEY)");
+        Map<String, Object> doc = SelectStepper.run(c, user[0], "SELECT * FROM fresh_t", 500, 10);
+        assertNull(doc.get("error"), String.valueOf(doc.get("error")));
+        ddl("DROP TABLE fresh_t");
+    }
 }

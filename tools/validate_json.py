@@ -5,9 +5,11 @@ Usage (from repo root):
     python3 -m venv .venv && .venv/bin/pip install jsonschema   # once
     .venv/bin/python tools/validate_json.py [files...]
 
-Without arguments, every *.json under frontend/demo/ is checked:
+Without arguments, every *.json under frontend/demo/ and the task sets are checked:
   - frontend/demo/mappings/*.json  -> schema/mapping.schema.json
   - frontend/demo/index.json       -> files exist, dataset and SQL match
+  - tasks/*.json, tasks-local/*.json -> schema/tasks.schema.json + task checks
+  - frontend/demo/tasks/index.json -> schema/tasks.schema.json, recorded solution files exist and match
   - all other files                -> schema/step.schema.json + consistency checks
 Exit code 0 = all valid, 1 = errors found.
 """
@@ -201,16 +203,82 @@ def index_errors(index):
     return errs
 
 
+TASK_KINDS = {"SELECT": ("SELECT", "WITH"), "INSERT": ("INSERT",), "UPDATE": ("UPDATE",), "DELETE": ("DELETE",)}
+
+
+def task_errors(task_v, doc, is_index):
+    errs = schema_errors(task_v, doc)
+    if errs:
+        return errs
+    sets = doc["sets"] if is_index else [doc]
+    for ts in sets:
+        seen = set()
+        for t in ts["tasks"]:
+            where = f"{ts['id']}/{t['id']}"
+            if t["id"] in seen:
+                errs.append(f"{where}: duplicate task id")
+            seen.add(t["id"])
+            dml = t["kind"] != "SELECT"
+            check = t.get("check")
+            if check is None and not is_index:
+                errs.append(f"{where}: check missing")
+                continue
+            if check is not None and dml != ("table" in check):
+                errs.append(f"{where}: check.table is required for DML tasks and not allowed for SELECT tasks")
+            if check is not None and dml and ({"ordered", "columnNames"} & set(check)):
+                errs.append(f"{where}: ordered/columnNames only for SELECT tasks")
+            if is_index:
+                if "solution" in t:
+                    errs.append(f"{where}: the demo index lists no solution SQL (it is in the recorded file)")
+                f = t.get("file")
+                path = DEMO / f if f else None
+                if not path or not path.is_file():
+                    errs.append(f"{where}: recorded file {f} missing")
+                    continue
+                rec = load(path)
+                if rec.get("dataset") != ts.get("dataset"):
+                    errs.append(f"{where}: recorded file has dataset {rec.get('dataset')}, set has {ts.get('dataset')}")
+                if rec.get("notices") or rec.get("error") or not rec.get("steps"):
+                    errs.append(f"{where}: recorded solution must animate without notices or errors")
+                src = ROOT / "tasks" / f"{ts['id']}.json"
+                orig = next((x for x in load(src)["tasks"] if x["id"] == t["id"]), None) if src.is_file() else None
+                if orig is None:
+                    errs.append(f"{where}: no such task in tasks/{ts['id']}.json")
+                elif orig.get("solution") != rec.get("statement", {}).get("sql"):
+                    errs.append(f"{where}: recorded SQL differs from the solution in tasks/ (run tools/record_tasks.sh)")
+            else:
+                if "solution" not in t or "file" in t:
+                    errs.append(f"{where}: task files need 'solution' and no 'file'")
+                    continue
+                first = t["solution"].split(None, 1)[0].upper()
+                if first not in TASK_KINDS[t["kind"]]:
+                    errs.append(f"{where}: solution starts with {first}, task kind is {t['kind']}")
+                if ";" in t["solution"]:
+                    errs.append(f"{where}: solution must be one statement without ';'")
+    return errs
+
+
 def main(argv):
     step_v = Draft202012Validator(load(ROOT / "schema" / "step.schema.json"))
     map_v = Draft202012Validator(load(ROOT / "schema" / "mapping.schema.json"))
     for v in (step_v, map_v):
         Draft202012Validator.check_schema(v.schema)
 
-    files = [Path(a).resolve() for a in argv] or sorted(DEMO.rglob("*.json"))
+    task_v = Draft202012Validator(load(ROOT / "schema" / "tasks.schema.json"))
+    Draft202012Validator.check_schema(task_v.schema)
+    files = [Path(a).resolve() for a in argv] or (
+        sorted(DEMO.rglob("*.json")) + sorted((ROOT / "tasks").glob("*.json")) + sorted((ROOT / "tasks-local").glob("*.json")))
     failed = 0
     for path in files:
         rel = path.relative_to(ROOT)
+        is_task_index = path.name == "index.json" and path.parent.name == "tasks" and DEMO in path.parents
+        if is_task_index or path.parent.name in ("tasks", "tasks-local") and DEMO not in path.parents:
+            errs = task_errors(task_v, load(path), is_task_index)
+            print(f"{'FAIL' if errs else 'OK  '} {rel}")
+            for e in errs:
+                print(f"  {e}")
+            failed += bool(errs)
+            continue
         if path.name == "index.json":
             errs = index_errors(load(path))
             print(f"{'FAIL' if errs else 'OK  '} {rel}")

@@ -1,0 +1,1161 @@
+{
+  "formatVersion" : "1.3",
+  "source" : "demo",
+  "dataset" : "esl",
+  "statement" : {
+    "sql" : "SELECT e.hardware_id, f.name\nFROM esl e\nJOIN gateway g ON g.gateway_id = e.gateway_id\nJOIN filiale f ON f.filiale_id = g.filiale_id",
+    "kind" : "SELECT",
+    "sources" : [ {
+      "table" : "ESL",
+      "alias" : "e"
+    }, {
+      "table" : "GATEWAY",
+      "alias" : "g"
+    }, {
+      "table" : "FILIALE",
+      "alias" : "f"
+    } ]
+  },
+  "schema" : {
+    "tables" : [ {
+      "name" : "ESL",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "ESL_ID",
+        "type" : "NUMBER",
+        "precision" : 6,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "HARDWARE_ID",
+        "type" : "VARCHAR2",
+        "length" : 12,
+        "nullable" : false
+      }, {
+        "name" : "BATTERIE_PROZENT",
+        "type" : "NUMBER",
+        "precision" : 3,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "STATUS",
+        "type" : "VARCHAR2",
+        "length" : 10,
+        "nullable" : false
+      }, {
+        "name" : "GATEWAY_ID",
+        "type" : "NUMBER",
+        "precision" : 4,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "TYP_ID",
+        "type" : "NUMBER",
+        "precision" : 3,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "FIRMWARE_ID",
+        "type" : "NUMBER",
+        "precision" : 3,
+        "scale" : 0,
+        "nullable" : false
+      } ],
+      "primaryKey" : {
+        "name" : "PK_ESL",
+        "columns" : [ "ESL_ID" ]
+      },
+      "uniqueKeys" : [ {
+        "name" : "UK_ESL_HW",
+        "columns" : [ "HARDWARE_ID" ]
+      } ],
+      "foreignKeys" : [ {
+        "name" : "FK_ESL_FIRMWARE",
+        "columns" : [ "FIRMWARE_ID" ],
+        "refTable" : "FIRMWARE",
+        "refColumns" : [ "FIRMWARE_ID" ]
+      }, {
+        "name" : "FK_ESL_GATEWAY",
+        "columns" : [ "GATEWAY_ID" ],
+        "refTable" : "GATEWAY",
+        "refColumns" : [ "GATEWAY_ID" ]
+      }, {
+        "name" : "FK_ESL_TYP",
+        "columns" : [ "TYP_ID" ],
+        "refTable" : "ESL_TYP",
+        "refColumns" : [ "TYP_ID" ]
+      } ],
+      "checks" : [ {
+        "name" : "CK_ESL_BATTERIE",
+        "condition" : "batterie_prozent BETWEEN 0 AND 100"
+      }, {
+        "name" : "CK_ESL_STATUS",
+        "condition" : "status IN ('OK','DEFEKT','OFFLINE')"
+      } ],
+      "rowCount" : 14
+    }, {
+      "name" : "GATEWAY",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "GATEWAY_ID",
+        "type" : "NUMBER",
+        "precision" : 4,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "SERIENNUMMER",
+        "type" : "VARCHAR2",
+        "length" : 20,
+        "nullable" : false
+      }, {
+        "name" : "MAX_ESL",
+        "type" : "NUMBER",
+        "precision" : 4,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "FILIALE_ID",
+        "type" : "NUMBER",
+        "precision" : 4,
+        "scale" : 0,
+        "nullable" : false
+      } ],
+      "primaryKey" : {
+        "name" : "PK_GATEWAY",
+        "columns" : [ "GATEWAY_ID" ]
+      },
+      "uniqueKeys" : [ {
+        "name" : "UK_GATEWAY_SERIE",
+        "columns" : [ "SERIENNUMMER" ]
+      } ],
+      "foreignKeys" : [ {
+        "name" : "FK_GATEWAY_FILIALE",
+        "columns" : [ "FILIALE_ID" ],
+        "refTable" : "FILIALE",
+        "refColumns" : [ "FILIALE_ID" ]
+      } ],
+      "checks" : [ {
+        "name" : "CK_GATEWAY_MAX",
+        "condition" : "max_esl > 0"
+      } ],
+      "rowCount" : 5
+    }, {
+      "name" : "FILIALE",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "FILIALE_ID",
+        "type" : "NUMBER",
+        "precision" : 4,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "FILIALNUMMER",
+        "type" : "VARCHAR2",
+        "length" : 10,
+        "nullable" : false
+      }, {
+        "name" : "NAME",
+        "type" : "VARCHAR2",
+        "length" : 60,
+        "nullable" : false
+      }, {
+        "name" : "STRASSE",
+        "type" : "VARCHAR2",
+        "length" : 80,
+        "nullable" : false
+      }, {
+        "name" : "PLZ",
+        "type" : "VARCHAR2",
+        "length" : 4,
+        "nullable" : false
+      }, {
+        "name" : "ORT",
+        "type" : "VARCHAR2",
+        "length" : 50,
+        "nullable" : false
+      }, {
+        "name" : "FILIALLEITER",
+        "type" : "VARCHAR2",
+        "length" : 60,
+        "nullable" : true
+      } ],
+      "primaryKey" : {
+        "name" : "PK_FILIALE",
+        "columns" : [ "FILIALE_ID" ]
+      },
+      "uniqueKeys" : [ {
+        "name" : "UK_FILIALE_NR",
+        "columns" : [ "FILIALNUMMER" ]
+      } ],
+      "foreignKeys" : [ ],
+      "checks" : [ ],
+      "rowCount" : 3
+    } ]
+  },
+  "entities" : {
+    "ESL#1" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "1"
+      },
+      "values" : {
+        "ESL_ID" : "1",
+        "HARDWARE_ID" : "E-0001",
+        "BATTERIE_PROZENT" : "87",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "1",
+        "TYP_ID" : "1",
+        "FIRMWARE_ID" : "3"
+      }
+    },
+    "ESL#2" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "2"
+      },
+      "values" : {
+        "ESL_ID" : "2",
+        "HARDWARE_ID" : "E-0002",
+        "BATTERIE_PROZENT" : "64",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "1",
+        "TYP_ID" : "1",
+        "FIRMWARE_ID" : "3"
+      }
+    },
+    "ESL#3" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "3"
+      },
+      "values" : {
+        "ESL_ID" : "3",
+        "HARDWARE_ID" : "E-0003",
+        "BATTERIE_PROZENT" : "15",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "1",
+        "TYP_ID" : "2",
+        "FIRMWARE_ID" : "2"
+      }
+    },
+    "ESL#4" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "4"
+      },
+      "values" : {
+        "ESL_ID" : "4",
+        "HARDWARE_ID" : "E-0004",
+        "BATTERIE_PROZENT" : "92",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "2",
+        "TYP_ID" : "1",
+        "FIRMWARE_ID" : "3"
+      }
+    },
+    "ESL#5" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "5"
+      },
+      "values" : {
+        "ESL_ID" : "5",
+        "HARDWARE_ID" : "E-0005",
+        "BATTERIE_PROZENT" : "48",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "2",
+        "TYP_ID" : "2",
+        "FIRMWARE_ID" : "2"
+      }
+    },
+    "ESL#6" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "6"
+      },
+      "values" : {
+        "ESL_ID" : "6",
+        "HARDWARE_ID" : "E-0006",
+        "BATTERIE_PROZENT" : "0",
+        "STATUS" : "DEFEKT",
+        "GATEWAY_ID" : "3",
+        "TYP_ID" : "1",
+        "FIRMWARE_ID" : "1"
+      }
+    },
+    "ESL#7" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "7"
+      },
+      "values" : {
+        "ESL_ID" : "7",
+        "HARDWARE_ID" : "E-0007",
+        "BATTERIE_PROZENT" : "73",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "3",
+        "TYP_ID" : "1",
+        "FIRMWARE_ID" : "3"
+      }
+    },
+    "ESL#8" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "8"
+      },
+      "values" : {
+        "ESL_ID" : "8",
+        "HARDWARE_ID" : "E-0008",
+        "BATTERIE_PROZENT" : "18",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "3",
+        "TYP_ID" : "2",
+        "FIRMWARE_ID" : "2"
+      }
+    },
+    "ESL#9" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "9"
+      },
+      "values" : {
+        "ESL_ID" : "9",
+        "HARDWARE_ID" : "E-0009",
+        "BATTERIE_PROZENT" : "55",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "4",
+        "TYP_ID" : "2",
+        "FIRMWARE_ID" : "3"
+      }
+    },
+    "ESL#10" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "10"
+      },
+      "values" : {
+        "ESL_ID" : "10",
+        "HARDWARE_ID" : "E-0010",
+        "BATTERIE_PROZENT" : "81",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "4",
+        "TYP_ID" : "1",
+        "FIRMWARE_ID" : "2"
+      }
+    },
+    "ESL#11" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "11"
+      },
+      "values" : {
+        "ESL_ID" : "11",
+        "HARDWARE_ID" : "E-0011",
+        "BATTERIE_PROZENT" : "39",
+        "STATUS" : "OFFLINE",
+        "GATEWAY_ID" : "5",
+        "TYP_ID" : "1",
+        "FIRMWARE_ID" : "1"
+      }
+    },
+    "ESL#12" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "12"
+      },
+      "values" : {
+        "ESL_ID" : "12",
+        "HARDWARE_ID" : "E-0012",
+        "BATTERIE_PROZENT" : "95",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "5",
+        "TYP_ID" : "2",
+        "FIRMWARE_ID" : "3"
+      }
+    },
+    "ESL#13" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "13"
+      },
+      "values" : {
+        "ESL_ID" : "13",
+        "HARDWARE_ID" : "E-0013",
+        "BATTERIE_PROZENT" : "12",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "5",
+        "TYP_ID" : "1",
+        "FIRMWARE_ID" : "2"
+      }
+    },
+    "ESL#14" : {
+      "table" : "ESL",
+      "key" : {
+        "ESL_ID" : "14"
+      },
+      "values" : {
+        "ESL_ID" : "14",
+        "HARDWARE_ID" : "E-0014",
+        "BATTERIE_PROZENT" : "100",
+        "STATUS" : "OK",
+        "GATEWAY_ID" : "2",
+        "TYP_ID" : "2",
+        "FIRMWARE_ID" : "3"
+      }
+    },
+    "GATEWAY#1" : {
+      "table" : "GATEWAY",
+      "key" : {
+        "GATEWAY_ID" : "1"
+      },
+      "values" : {
+        "GATEWAY_ID" : "1",
+        "SERIENNUMMER" : "GW-Z-001",
+        "MAX_ESL" : "500",
+        "FILIALE_ID" : "1"
+      }
+    },
+    "GATEWAY#2" : {
+      "table" : "GATEWAY",
+      "key" : {
+        "GATEWAY_ID" : "2"
+      },
+      "values" : {
+        "GATEWAY_ID" : "2",
+        "SERIENNUMMER" : "GW-Z-002",
+        "MAX_ESL" : "300",
+        "FILIALE_ID" : "1"
+      }
+    },
+    "GATEWAY#3" : {
+      "table" : "GATEWAY",
+      "key" : {
+        "GATEWAY_ID" : "3"
+      },
+      "values" : {
+        "GATEWAY_ID" : "3",
+        "SERIENNUMMER" : "GW-B-001",
+        "MAX_ESL" : "500",
+        "FILIALE_ID" : "2"
+      }
+    },
+    "GATEWAY#4" : {
+      "table" : "GATEWAY",
+      "key" : {
+        "GATEWAY_ID" : "4"
+      },
+      "values" : {
+        "GATEWAY_ID" : "4",
+        "SERIENNUMMER" : "GW-B-002",
+        "MAX_ESL" : "500",
+        "FILIALE_ID" : "2"
+      }
+    },
+    "GATEWAY#5" : {
+      "table" : "GATEWAY",
+      "key" : {
+        "GATEWAY_ID" : "5"
+      },
+      "values" : {
+        "GATEWAY_ID" : "5",
+        "SERIENNUMMER" : "GW-S-001",
+        "MAX_ESL" : "300",
+        "FILIALE_ID" : "3"
+      }
+    },
+    "FILIALE#1" : {
+      "table" : "FILIALE",
+      "key" : {
+        "FILIALE_ID" : "1"
+      },
+      "values" : {
+        "FILIALE_ID" : "1",
+        "FILIALNUMMER" : "F101",
+        "NAME" : "Krautkopf Zentrum",
+        "STRASSE" : "Krautgasse 1",
+        "PLZ" : "1234",
+        "ORT" : "Krautdorf",
+        "FILIALLEITER" : "Mia Krautner"
+      }
+    },
+    "FILIALE#2" : {
+      "table" : "FILIALE",
+      "key" : {
+        "FILIALE_ID" : "2"
+      },
+      "values" : {
+        "FILIALE_ID" : "2",
+        "FILIALNUMMER" : "F102",
+        "NAME" : "Krautkopf Am Bach",
+        "STRASSE" : "Rübenweg 12",
+        "PLZ" : "1234",
+        "ORT" : "Krautdorf",
+        "FILIALLEITER" : "Jonas Rübl"
+      }
+    },
+    "FILIALE#3" : {
+      "table" : "FILIALE",
+      "key" : {
+        "FILIALE_ID" : "3"
+      },
+      "values" : {
+        "FILIALE_ID" : "3",
+        "FILIALNUMMER" : "F103",
+        "NAME" : "Krautkopf Süd",
+        "STRASSE" : "Kohlstraße 7",
+        "PLZ" : "1234",
+        "ORT" : "Krautdorf",
+        "FILIALLEITER" : null
+      }
+    }
+  },
+  "steps" : [ {
+    "id" : "from",
+    "clause" : "FROM",
+    "sqlRange" : {
+      "start" : 29,
+      "end" : 39
+    },
+    "explanation" : {
+      "key" : "step.from",
+      "params" : {
+        "table" : "ESL",
+        "rows" : 14
+      }
+    },
+    "columns" : [ {
+      "label" : "E.ESL_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "ESL_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.HARDWARE_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "HARDWARE_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.BATTERIE_PROZENT",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "BATTERIE_PROZENT",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.STATUS",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "STATUS",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.GATEWAY_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "GATEWAY_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.TYP_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "TYP_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.FIRMWARE_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "FIRMWARE_ID",
+      "sourceAlias" : "e"
+    } ],
+    "rows" : [ {
+      "rowId" : "ESL#1",
+      "entities" : [ "ESL#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "E-0001", "87", "OK", "1", "1", "3" ]
+    }, {
+      "rowId" : "ESL#2",
+      "entities" : [ "ESL#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "E-0002", "64", "OK", "1", "1", "3" ]
+    }, {
+      "rowId" : "ESL#3",
+      "entities" : [ "ESL#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "E-0003", "15", "OK", "1", "2", "2" ]
+    }, {
+      "rowId" : "ESL#4",
+      "entities" : [ "ESL#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "E-0004", "92", "OK", "2", "1", "3" ]
+    }, {
+      "rowId" : "ESL#5",
+      "entities" : [ "ESL#5" ],
+      "status" : "kept",
+      "cells" : [ "5", "E-0005", "48", "OK", "2", "2", "2" ]
+    }, {
+      "rowId" : "ESL#6",
+      "entities" : [ "ESL#6" ],
+      "status" : "kept",
+      "cells" : [ "6", "E-0006", "0", "DEFEKT", "3", "1", "1" ]
+    }, {
+      "rowId" : "ESL#7",
+      "entities" : [ "ESL#7" ],
+      "status" : "kept",
+      "cells" : [ "7", "E-0007", "73", "OK", "3", "1", "3" ]
+    }, {
+      "rowId" : "ESL#8",
+      "entities" : [ "ESL#8" ],
+      "status" : "kept",
+      "cells" : [ "8", "E-0008", "18", "OK", "3", "2", "2" ]
+    }, {
+      "rowId" : "ESL#9",
+      "entities" : [ "ESL#9" ],
+      "status" : "kept",
+      "cells" : [ "9", "E-0009", "55", "OK", "4", "2", "3" ]
+    }, {
+      "rowId" : "ESL#10",
+      "entities" : [ "ESL#10" ],
+      "status" : "kept",
+      "cells" : [ "10", "E-0010", "81", "OK", "4", "1", "2" ]
+    }, {
+      "rowId" : "ESL#11",
+      "entities" : [ "ESL#11" ],
+      "status" : "kept",
+      "cells" : [ "11", "E-0011", "39", "OFFLINE", "5", "1", "1" ]
+    }, {
+      "rowId" : "ESL#12",
+      "entities" : [ "ESL#12" ],
+      "status" : "kept",
+      "cells" : [ "12", "E-0012", "95", "OK", "5", "2", "3" ]
+    }, {
+      "rowId" : "ESL#13",
+      "entities" : [ "ESL#13" ],
+      "status" : "kept",
+      "cells" : [ "13", "E-0013", "12", "OK", "5", "1", "2" ]
+    }, {
+      "rowId" : "ESL#14",
+      "entities" : [ "ESL#14" ],
+      "status" : "kept",
+      "cells" : [ "14", "E-0014", "100", "OK", "2", "2", "3" ]
+    } ],
+    "rowCount" : 14,
+    "rowLimitHit" : false
+  }, {
+    "id" : "join1",
+    "clause" : "JOIN",
+    "sqlRange" : {
+      "start" : 40,
+      "end" : 85
+    },
+    "explanation" : {
+      "key" : "step.join.inner",
+      "params" : {
+        "table" : "GATEWAY",
+        "condition" : "g.gateway_id = e.gateway_id",
+        "rows" : 14,
+        "matched" : 14,
+        "unmatched" : 0,
+        "removed" : 0,
+        "left" : 14,
+        "right" : 5
+      }
+    },
+    "columns" : [ {
+      "label" : "E.ESL_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "ESL_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.HARDWARE_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "HARDWARE_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.BATTERIE_PROZENT",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "BATTERIE_PROZENT",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.STATUS",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "STATUS",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.GATEWAY_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "GATEWAY_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.TYP_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "TYP_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.FIRMWARE_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "FIRMWARE_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "G.GATEWAY_ID",
+      "sourceTable" : "GATEWAY",
+      "sourceColumn" : "GATEWAY_ID",
+      "sourceAlias" : "g"
+    }, {
+      "label" : "G.SERIENNUMMER",
+      "sourceTable" : "GATEWAY",
+      "sourceColumn" : "SERIENNUMMER",
+      "sourceAlias" : "g"
+    }, {
+      "label" : "G.MAX_ESL",
+      "sourceTable" : "GATEWAY",
+      "sourceColumn" : "MAX_ESL",
+      "sourceAlias" : "g"
+    }, {
+      "label" : "G.FILIALE_ID",
+      "sourceTable" : "GATEWAY",
+      "sourceColumn" : "FILIALE_ID",
+      "sourceAlias" : "g"
+    } ],
+    "rows" : [ {
+      "rowId" : "ESL#1+GATEWAY#1",
+      "entities" : [ "ESL#1", "GATEWAY#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "E-0001", "87", "OK", "1", "1", "3", "1", "GW-Z-001", "500", "1" ]
+    }, {
+      "rowId" : "ESL#2+GATEWAY#1",
+      "entities" : [ "ESL#2", "GATEWAY#1" ],
+      "status" : "kept",
+      "cells" : [ "2", "E-0002", "64", "OK", "1", "1", "3", "1", "GW-Z-001", "500", "1" ]
+    }, {
+      "rowId" : "ESL#3+GATEWAY#1",
+      "entities" : [ "ESL#3", "GATEWAY#1" ],
+      "status" : "kept",
+      "cells" : [ "3", "E-0003", "15", "OK", "1", "2", "2", "1", "GW-Z-001", "500", "1" ]
+    }, {
+      "rowId" : "ESL#4+GATEWAY#2",
+      "entities" : [ "ESL#4", "GATEWAY#2" ],
+      "status" : "kept",
+      "cells" : [ "4", "E-0004", "92", "OK", "2", "1", "3", "2", "GW-Z-002", "300", "1" ]
+    }, {
+      "rowId" : "ESL#5+GATEWAY#2",
+      "entities" : [ "ESL#5", "GATEWAY#2" ],
+      "status" : "kept",
+      "cells" : [ "5", "E-0005", "48", "OK", "2", "2", "2", "2", "GW-Z-002", "300", "1" ]
+    }, {
+      "rowId" : "ESL#6+GATEWAY#3",
+      "entities" : [ "ESL#6", "GATEWAY#3" ],
+      "status" : "kept",
+      "cells" : [ "6", "E-0006", "0", "DEFEKT", "3", "1", "1", "3", "GW-B-001", "500", "2" ]
+    }, {
+      "rowId" : "ESL#7+GATEWAY#3",
+      "entities" : [ "ESL#7", "GATEWAY#3" ],
+      "status" : "kept",
+      "cells" : [ "7", "E-0007", "73", "OK", "3", "1", "3", "3", "GW-B-001", "500", "2" ]
+    }, {
+      "rowId" : "ESL#8+GATEWAY#3",
+      "entities" : [ "ESL#8", "GATEWAY#3" ],
+      "status" : "kept",
+      "cells" : [ "8", "E-0008", "18", "OK", "3", "2", "2", "3", "GW-B-001", "500", "2" ]
+    }, {
+      "rowId" : "ESL#9+GATEWAY#4",
+      "entities" : [ "ESL#9", "GATEWAY#4" ],
+      "status" : "kept",
+      "cells" : [ "9", "E-0009", "55", "OK", "4", "2", "3", "4", "GW-B-002", "500", "2" ]
+    }, {
+      "rowId" : "ESL#10+GATEWAY#4",
+      "entities" : [ "ESL#10", "GATEWAY#4" ],
+      "status" : "kept",
+      "cells" : [ "10", "E-0010", "81", "OK", "4", "1", "2", "4", "GW-B-002", "500", "2" ]
+    }, {
+      "rowId" : "ESL#11+GATEWAY#5",
+      "entities" : [ "ESL#11", "GATEWAY#5" ],
+      "status" : "kept",
+      "cells" : [ "11", "E-0011", "39", "OFFLINE", "5", "1", "1", "5", "GW-S-001", "300", "3" ]
+    }, {
+      "rowId" : "ESL#12+GATEWAY#5",
+      "entities" : [ "ESL#12", "GATEWAY#5" ],
+      "status" : "kept",
+      "cells" : [ "12", "E-0012", "95", "OK", "5", "2", "3", "5", "GW-S-001", "300", "3" ]
+    }, {
+      "rowId" : "ESL#13+GATEWAY#5",
+      "entities" : [ "ESL#13", "GATEWAY#5" ],
+      "status" : "kept",
+      "cells" : [ "13", "E-0013", "12", "OK", "5", "1", "2", "5", "GW-S-001", "300", "3" ]
+    }, {
+      "rowId" : "ESL#14+GATEWAY#2",
+      "entities" : [ "ESL#14", "GATEWAY#2" ],
+      "status" : "kept",
+      "cells" : [ "14", "E-0014", "100", "OK", "2", "2", "3", "2", "GW-Z-002", "300", "1" ]
+    } ],
+    "rowCount" : 14,
+    "rowLimitHit" : false,
+    "detail" : {
+      "join" : {
+        "type" : "INNER",
+        "syntax" : "ANSI",
+        "condition" : "g.gateway_id = e.gateway_id",
+        "source" : {
+          "table" : "GATEWAY",
+          "alias" : "g"
+        },
+        "foreignKey" : {
+          "name" : "FK_ESL_GATEWAY",
+          "childAlias" : "e",
+          "childColumns" : [ "GATEWAY_ID" ],
+          "parentAlias" : "g",
+          "parentColumns" : [ "GATEWAY_ID" ]
+        }
+      }
+    }
+  }, {
+    "id" : "join2",
+    "clause" : "JOIN",
+    "sqlRange" : {
+      "start" : 86,
+      "end" : 131
+    },
+    "explanation" : {
+      "key" : "step.join.inner",
+      "params" : {
+        "table" : "FILIALE",
+        "condition" : "f.filiale_id = g.filiale_id",
+        "rows" : 14,
+        "matched" : 14,
+        "unmatched" : 0,
+        "removed" : 0,
+        "left" : 14,
+        "right" : 3
+      }
+    },
+    "columns" : [ {
+      "label" : "E.ESL_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "ESL_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.HARDWARE_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "HARDWARE_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.BATTERIE_PROZENT",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "BATTERIE_PROZENT",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.STATUS",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "STATUS",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.GATEWAY_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "GATEWAY_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.TYP_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "TYP_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "E.FIRMWARE_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "FIRMWARE_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "G.GATEWAY_ID",
+      "sourceTable" : "GATEWAY",
+      "sourceColumn" : "GATEWAY_ID",
+      "sourceAlias" : "g"
+    }, {
+      "label" : "G.SERIENNUMMER",
+      "sourceTable" : "GATEWAY",
+      "sourceColumn" : "SERIENNUMMER",
+      "sourceAlias" : "g"
+    }, {
+      "label" : "G.MAX_ESL",
+      "sourceTable" : "GATEWAY",
+      "sourceColumn" : "MAX_ESL",
+      "sourceAlias" : "g"
+    }, {
+      "label" : "G.FILIALE_ID",
+      "sourceTable" : "GATEWAY",
+      "sourceColumn" : "FILIALE_ID",
+      "sourceAlias" : "g"
+    }, {
+      "label" : "F.FILIALE_ID",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALE_ID",
+      "sourceAlias" : "f"
+    }, {
+      "label" : "F.FILIALNUMMER",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALNUMMER",
+      "sourceAlias" : "f"
+    }, {
+      "label" : "F.NAME",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "NAME",
+      "sourceAlias" : "f"
+    }, {
+      "label" : "F.STRASSE",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "STRASSE",
+      "sourceAlias" : "f"
+    }, {
+      "label" : "F.PLZ",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "PLZ",
+      "sourceAlias" : "f"
+    }, {
+      "label" : "F.ORT",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "ORT",
+      "sourceAlias" : "f"
+    }, {
+      "label" : "F.FILIALLEITER",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "FILIALLEITER",
+      "sourceAlias" : "f"
+    } ],
+    "rows" : [ {
+      "rowId" : "ESL#1+GATEWAY#1+FILIALE#1",
+      "entities" : [ "ESL#1", "GATEWAY#1", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "E-0001", "87", "OK", "1", "1", "3", "1", "GW-Z-001", "500", "1", "1", "F101", "Krautkopf Zentrum", "Krautgasse 1", "1234", "Krautdorf", "Mia Krautner" ]
+    }, {
+      "rowId" : "ESL#2+GATEWAY#1+FILIALE#1",
+      "entities" : [ "ESL#2", "GATEWAY#1", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "2", "E-0002", "64", "OK", "1", "1", "3", "1", "GW-Z-001", "500", "1", "1", "F101", "Krautkopf Zentrum", "Krautgasse 1", "1234", "Krautdorf", "Mia Krautner" ]
+    }, {
+      "rowId" : "ESL#3+GATEWAY#1+FILIALE#1",
+      "entities" : [ "ESL#3", "GATEWAY#1", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "3", "E-0003", "15", "OK", "1", "2", "2", "1", "GW-Z-001", "500", "1", "1", "F101", "Krautkopf Zentrum", "Krautgasse 1", "1234", "Krautdorf", "Mia Krautner" ]
+    }, {
+      "rowId" : "ESL#4+GATEWAY#2+FILIALE#1",
+      "entities" : [ "ESL#4", "GATEWAY#2", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "4", "E-0004", "92", "OK", "2", "1", "3", "2", "GW-Z-002", "300", "1", "1", "F101", "Krautkopf Zentrum", "Krautgasse 1", "1234", "Krautdorf", "Mia Krautner" ]
+    }, {
+      "rowId" : "ESL#5+GATEWAY#2+FILIALE#1",
+      "entities" : [ "ESL#5", "GATEWAY#2", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "5", "E-0005", "48", "OK", "2", "2", "2", "2", "GW-Z-002", "300", "1", "1", "F101", "Krautkopf Zentrum", "Krautgasse 1", "1234", "Krautdorf", "Mia Krautner" ]
+    }, {
+      "rowId" : "ESL#6+GATEWAY#3+FILIALE#2",
+      "entities" : [ "ESL#6", "GATEWAY#3", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "6", "E-0006", "0", "DEFEKT", "3", "1", "1", "3", "GW-B-001", "500", "2", "2", "F102", "Krautkopf Am Bach", "Rübenweg 12", "1234", "Krautdorf", "Jonas Rübl" ]
+    }, {
+      "rowId" : "ESL#7+GATEWAY#3+FILIALE#2",
+      "entities" : [ "ESL#7", "GATEWAY#3", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "7", "E-0007", "73", "OK", "3", "1", "3", "3", "GW-B-001", "500", "2", "2", "F102", "Krautkopf Am Bach", "Rübenweg 12", "1234", "Krautdorf", "Jonas Rübl" ]
+    }, {
+      "rowId" : "ESL#8+GATEWAY#3+FILIALE#2",
+      "entities" : [ "ESL#8", "GATEWAY#3", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "8", "E-0008", "18", "OK", "3", "2", "2", "3", "GW-B-001", "500", "2", "2", "F102", "Krautkopf Am Bach", "Rübenweg 12", "1234", "Krautdorf", "Jonas Rübl" ]
+    }, {
+      "rowId" : "ESL#9+GATEWAY#4+FILIALE#2",
+      "entities" : [ "ESL#9", "GATEWAY#4", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "9", "E-0009", "55", "OK", "4", "2", "3", "4", "GW-B-002", "500", "2", "2", "F102", "Krautkopf Am Bach", "Rübenweg 12", "1234", "Krautdorf", "Jonas Rübl" ]
+    }, {
+      "rowId" : "ESL#10+GATEWAY#4+FILIALE#2",
+      "entities" : [ "ESL#10", "GATEWAY#4", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "10", "E-0010", "81", "OK", "4", "1", "2", "4", "GW-B-002", "500", "2", "2", "F102", "Krautkopf Am Bach", "Rübenweg 12", "1234", "Krautdorf", "Jonas Rübl" ]
+    }, {
+      "rowId" : "ESL#11+GATEWAY#5+FILIALE#3",
+      "entities" : [ "ESL#11", "GATEWAY#5", "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "11", "E-0011", "39", "OFFLINE", "5", "1", "1", "5", "GW-S-001", "300", "3", "3", "F103", "Krautkopf Süd", "Kohlstraße 7", "1234", "Krautdorf", null ]
+    }, {
+      "rowId" : "ESL#12+GATEWAY#5+FILIALE#3",
+      "entities" : [ "ESL#12", "GATEWAY#5", "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "12", "E-0012", "95", "OK", "5", "2", "3", "5", "GW-S-001", "300", "3", "3", "F103", "Krautkopf Süd", "Kohlstraße 7", "1234", "Krautdorf", null ]
+    }, {
+      "rowId" : "ESL#13+GATEWAY#5+FILIALE#3",
+      "entities" : [ "ESL#13", "GATEWAY#5", "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "13", "E-0013", "12", "OK", "5", "1", "2", "5", "GW-S-001", "300", "3", "3", "F103", "Krautkopf Süd", "Kohlstraße 7", "1234", "Krautdorf", null ]
+    }, {
+      "rowId" : "ESL#14+GATEWAY#2+FILIALE#1",
+      "entities" : [ "ESL#14", "GATEWAY#2", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "14", "E-0014", "100", "OK", "2", "2", "3", "2", "GW-Z-002", "300", "1", "1", "F101", "Krautkopf Zentrum", "Krautgasse 1", "1234", "Krautdorf", "Mia Krautner" ]
+    } ],
+    "rowCount" : 14,
+    "rowLimitHit" : false,
+    "detail" : {
+      "join" : {
+        "type" : "INNER",
+        "syntax" : "ANSI",
+        "condition" : "f.filiale_id = g.filiale_id",
+        "source" : {
+          "table" : "FILIALE",
+          "alias" : "f"
+        },
+        "foreignKey" : {
+          "name" : "FK_GATEWAY_FILIALE",
+          "childAlias" : "g",
+          "childColumns" : [ "FILIALE_ID" ],
+          "parentAlias" : "f",
+          "parentColumns" : [ "FILIALE_ID" ]
+        }
+      }
+    }
+  }, {
+    "id" : "select",
+    "clause" : "SELECT",
+    "sqlRange" : {
+      "start" : 0,
+      "end" : 28
+    },
+    "explanation" : {
+      "key" : "step.select",
+      "params" : {
+        "columns" : "HARDWARE_ID, NAME"
+      }
+    },
+    "columns" : [ {
+      "label" : "HARDWARE_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "HARDWARE_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "NAME",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "NAME",
+      "sourceAlias" : "f"
+    } ],
+    "rows" : [ {
+      "rowId" : "ESL#1+GATEWAY#1+FILIALE#1",
+      "entities" : [ "ESL#1", "GATEWAY#1", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "E-0001", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#2+GATEWAY#1+FILIALE#1",
+      "entities" : [ "ESL#2", "GATEWAY#1", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "E-0002", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#3+GATEWAY#1+FILIALE#1",
+      "entities" : [ "ESL#3", "GATEWAY#1", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "E-0003", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#4+GATEWAY#2+FILIALE#1",
+      "entities" : [ "ESL#4", "GATEWAY#2", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "E-0004", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#5+GATEWAY#2+FILIALE#1",
+      "entities" : [ "ESL#5", "GATEWAY#2", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "E-0005", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#6+GATEWAY#3+FILIALE#2",
+      "entities" : [ "ESL#6", "GATEWAY#3", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "E-0006", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#7+GATEWAY#3+FILIALE#2",
+      "entities" : [ "ESL#7", "GATEWAY#3", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "E-0007", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#8+GATEWAY#3+FILIALE#2",
+      "entities" : [ "ESL#8", "GATEWAY#3", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "E-0008", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#9+GATEWAY#4+FILIALE#2",
+      "entities" : [ "ESL#9", "GATEWAY#4", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "E-0009", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#10+GATEWAY#4+FILIALE#2",
+      "entities" : [ "ESL#10", "GATEWAY#4", "FILIALE#2" ],
+      "status" : "kept",
+      "cells" : [ "E-0010", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#11+GATEWAY#5+FILIALE#3",
+      "entities" : [ "ESL#11", "GATEWAY#5", "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "E-0011", "Krautkopf Süd" ]
+    }, {
+      "rowId" : "ESL#12+GATEWAY#5+FILIALE#3",
+      "entities" : [ "ESL#12", "GATEWAY#5", "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "E-0012", "Krautkopf Süd" ]
+    }, {
+      "rowId" : "ESL#13+GATEWAY#5+FILIALE#3",
+      "entities" : [ "ESL#13", "GATEWAY#5", "FILIALE#3" ],
+      "status" : "kept",
+      "cells" : [ "E-0013", "Krautkopf Süd" ]
+    }, {
+      "rowId" : "ESL#14+GATEWAY#2+FILIALE#1",
+      "entities" : [ "ESL#14", "GATEWAY#2", "FILIALE#1" ],
+      "status" : "kept",
+      "cells" : [ "E-0014", "Krautkopf Zentrum" ]
+    } ],
+    "rowCount" : 14,
+    "rowLimitHit" : false
+  } ],
+  "result" : {
+    "columns" : [ {
+      "label" : "HARDWARE_ID",
+      "sourceTable" : "ESL",
+      "sourceColumn" : "HARDWARE_ID",
+      "sourceAlias" : "e"
+    }, {
+      "label" : "NAME",
+      "sourceTable" : "FILIALE",
+      "sourceColumn" : "NAME",
+      "sourceAlias" : "f"
+    } ],
+    "rows" : [ {
+      "rowId" : "ESL#1+GATEWAY#1+FILIALE#1",
+      "cells" : [ "E-0001", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#2+GATEWAY#1+FILIALE#1",
+      "cells" : [ "E-0002", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#3+GATEWAY#1+FILIALE#1",
+      "cells" : [ "E-0003", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#4+GATEWAY#2+FILIALE#1",
+      "cells" : [ "E-0004", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#5+GATEWAY#2+FILIALE#1",
+      "cells" : [ "E-0005", "Krautkopf Zentrum" ]
+    }, {
+      "rowId" : "ESL#6+GATEWAY#3+FILIALE#2",
+      "cells" : [ "E-0006", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#7+GATEWAY#3+FILIALE#2",
+      "cells" : [ "E-0007", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#8+GATEWAY#3+FILIALE#2",
+      "cells" : [ "E-0008", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#9+GATEWAY#4+FILIALE#2",
+      "cells" : [ "E-0009", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#10+GATEWAY#4+FILIALE#2",
+      "cells" : [ "E-0010", "Krautkopf Am Bach" ]
+    }, {
+      "rowId" : "ESL#11+GATEWAY#5+FILIALE#3",
+      "cells" : [ "E-0011", "Krautkopf Süd" ]
+    }, {
+      "rowId" : "ESL#12+GATEWAY#5+FILIALE#3",
+      "cells" : [ "E-0012", "Krautkopf Süd" ]
+    }, {
+      "rowId" : "ESL#13+GATEWAY#5+FILIALE#3",
+      "cells" : [ "E-0013", "Krautkopf Süd" ]
+    }, {
+      "rowId" : "ESL#14+GATEWAY#2+FILIALE#1",
+      "cells" : [ "E-0014", "Krautkopf Zentrum" ]
+    } ],
+    "rowCount" : 14,
+    "rowLimitHit" : false
+  },
+  "error" : null
+}

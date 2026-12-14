@@ -1,0 +1,334 @@
+{
+  "formatVersion" : "1.0",
+  "sets" : [ {
+    "id" : "esl",
+    "title" : "Krautkopf-Markt – Übungen",
+    "dataset" : "esl",
+    "setup" : "data/oracle/esl_setup.sql",
+    "tasks" : [ {
+      "id" : "e01",
+      "title" : "Filialen ohne Leitung",
+      "topic" : "WHERE",
+      "kind" : "SELECT",
+      "text" : "Welche Filialen haben (noch) keine Filialleitung? Zeige den Namen der Filiale.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e01.json"
+    }, {
+      "id" : "e02",
+      "title" : "Batterie fast leer",
+      "topic" : "ORDER BY",
+      "kind" : "SELECT",
+      "text" : "Zeige Hardware-ID und Batteriestand aller Preisschilder mit weniger als 20 % Batterie – der niedrigste Stand zuerst, bei Gleichstand nach Hardware-ID.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : true,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e02.json"
+    }, {
+      "id" : "e03",
+      "title" : "Produkte ohne Beschreibung",
+      "topic" : "WHERE",
+      "kind" : "SELECT",
+      "text" : "Zeige die Namen aller Produkte ohne Beschreibung.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e03.json"
+    }, {
+      "id" : "e04",
+      "title" : "Welches Schild hängt wo?",
+      "topic" : "JOIN",
+      "kind" : "SELECT",
+      "text" : "Zeige für jedes Preisschild die Hardware-ID und den Namen der Filiale. Das Schild ist über sein Gateway mit der Filiale verbunden.",
+      "hint" : "Du brauchst drei Tabellen: esl → gateway → filiale.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e04.json"
+    }, {
+      "id" : "e05",
+      "title" : "Aktionspreise",
+      "topic" : "JOIN",
+      "kind" : "SELECT",
+      "text" : "Zeige für alle Aktionspreise den Produktnamen, den Betrag und die filiale_id.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e05.json"
+    }, {
+      "id" : "e06",
+      "title" : "Schilder pro Status",
+      "topic" : "GROUP BY",
+      "kind" : "SELECT",
+      "text" : "Wie viele Preisschilder gibt es je Status? Zeige Status und Anzahl.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e06.json"
+    }, {
+      "id" : "e07",
+      "title" : "Schwächste Batterie je Gateway",
+      "topic" : "GROUP BY",
+      "kind" : "SELECT",
+      "text" : "Zeige für jedes Gateway (gateway_id) den niedrigsten Batteriestand seiner Preisschilder.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e07.json"
+    }, {
+      "id" : "e08",
+      "title" : "Volle Gateways",
+      "topic" : "HAVING",
+      "kind" : "SELECT",
+      "text" : "Welche Gateways steuern mehr als 2 Preisschilder? Zeige gateway_id und die Anzahl.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e08.json"
+    }, {
+      "id" : "e09",
+      "title" : "Produkte und Aktionen",
+      "topic" : "LEFT JOIN",
+      "kind" : "SELECT",
+      "text" : "Zeige alle Produkte (Name) mit ihren Aktionspreisen (Betrag) – auch Produkte ohne Aktion.",
+      "hint" : "Steht die Bedingung preistyp = 'AKTION' im WHERE, fallen die Produkte ohne Aktion wieder weg. Sie gehört in die ON-Bedingung.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/esl/e09.json"
+    }, {
+      "id" : "e10",
+      "title" : "Batteriemeldungen erledigt",
+      "topic" : "UPDATE",
+      "kind" : "UPDATE",
+      "text" : "Alle offenen Fehlermeldungen vom Typ BATTERIE sind erledigt: Setze ihren Status auf BEHOBEN.",
+      "showSolution" : true,
+      "check" : {
+        "table" : "FEHLERMELDUNG"
+      },
+      "file" : "tasks/esl/e10.json"
+    }, {
+      "id" : "e11",
+      "title" : "Altes Protokoll löschen",
+      "topic" : "DELETE",
+      "kind" : "DELETE",
+      "text" : "Lösche alle Einträge im Preisprotokoll, die vor dem 20. November 2026 angezeigt wurden.",
+      "hint" : "Ein Datum schreibst du in Oracle zum Beispiel als DATE '2026-11-20'.",
+      "showSolution" : true,
+      "check" : {
+        "table" : "PREISPROTOKOLL"
+      },
+      "file" : "tasks/esl/e11.json"
+    }, {
+      "id" : "e12",
+      "title" : "Neue Firmware",
+      "topic" : "INSERT",
+      "kind" : "INSERT",
+      "text" : "Die Firmware v3.1 ist da: Lege sie mit firmware_id 4 und dem Release-Datum 1. Dezember 2026 an.",
+      "showSolution" : true,
+      "check" : {
+        "table" : "FIRMWARE"
+      },
+      "file" : "tasks/esl/e12.json"
+    } ]
+  }, {
+    "id" : "schule",
+    "title" : "Schule – Übungen",
+    "dataset" : "schule",
+    "setup" : "data/oracle/schule_setup.sql",
+    "tasks" : [ {
+      "id" : "s01",
+      "title" : "Alle Klassen",
+      "topic" : "FROM",
+      "kind" : "SELECT",
+      "text" : "Zeige alle Spalten und alle Zeilen der Tabelle KLASSE.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s01.json"
+    }, {
+      "id" : "s02",
+      "title" : "Gute Noten",
+      "topic" : "WHERE",
+      "kind" : "SELECT",
+      "text" : "Zeige Name und Note aller Schüler:innen, deren Note besser als 3 ist.",
+      "hint" : "„Besser als 3“ heißt: kleiner als 3.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s02.json"
+    }, {
+      "id" : "s03",
+      "title" : "Noch keine Note",
+      "topic" : "WHERE",
+      "kind" : "SELECT",
+      "text" : "Wer hat noch keine Note? Zeige die Namen.",
+      "hint" : "Mit = NULL findet Oracle nichts – dafür gibt es IS NULL.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s03.json"
+    }, {
+      "id" : "s04",
+      "title" : "Rangliste",
+      "topic" : "ORDER BY",
+      "kind" : "SELECT",
+      "text" : "Zeige Name und Note aller Schüler:innen: die beste Note zuerst, bei gleicher Note alphabetisch nach Name. Wer keine Note hat, steht am Ende.",
+      "hint" : "Bei aufsteigender Sortierung stehen NULL-Werte in Oracle automatisch am Ende.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : true,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s04.json"
+    }, {
+      "id" : "s05",
+      "title" : "Die drei Besten",
+      "topic" : "FETCH",
+      "kind" : "SELECT",
+      "text" : "Zeige Name und Note der drei Schüler:innen mit den besten Noten (bei gleicher Note alphabetisch). Schüler:innen ohne Note zählen nicht.",
+      "hint" : "Erst sortieren, dann mit FETCH FIRST abschneiden.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : true,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s05.json"
+    }, {
+      "id" : "s06",
+      "title" : "Wer ist in welcher Klasse?",
+      "topic" : "JOIN",
+      "kind" : "SELECT",
+      "text" : "Zeige für jede Schülerin und jeden Schüler mit Klasse den Namen und die Klassenbezeichnung.",
+      "hint" : "Ein INNER JOIN zeigt nur Zeilen, die einen Partner haben.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s06.json"
+    }, {
+      "id" : "s07",
+      "title" : "Auch leere Klassen",
+      "topic" : "LEFT JOIN",
+      "kind" : "SELECT",
+      "text" : "Zeige alle Klassen mit den Namen ihrer Schüler:innen (Klasse, Name) – auch Klassen, in denen niemand ist.",
+      "hint" : "Die Tabelle, von der alle Zeilen bleiben sollen, steht links vom LEFT JOIN.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s07.json"
+    }, {
+      "id" : "s08",
+      "title" : "Klassengröße",
+      "topic" : "GROUP BY",
+      "kind" : "SELECT",
+      "text" : "Wie viele Schüler:innen hat jede Klasse? Zeige die Klassenbezeichnung und die Anzahl – nur Klassen mit mindestens einer Person.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s08.json"
+    }, {
+      "id" : "s09",
+      "title" : "Beste und schlechteste Note",
+      "topic" : "GROUP BY",
+      "kind" : "SELECT",
+      "text" : "Zeige für jede klasse_id die beste und die schlechteste Note (auch für Schüler:innen ohne Klasse).",
+      "hint" : "NULL bildet bei GROUP BY eine eigene Gruppe.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s09.json"
+    }, {
+      "id" : "s10",
+      "title" : "Große Klassen",
+      "topic" : "HAVING",
+      "kind" : "SELECT",
+      "text" : "Welche klasse_id hat mindestens 3 Schüler:innen? Zeige klasse_id und die Anzahl.",
+      "hint" : "Bedingungen auf Gruppen (COUNT, AVG …) gehören ins HAVING, nicht ins WHERE.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s10.json"
+    }, {
+      "id" : "s11",
+      "title" : "Welche Noten gibt es?",
+      "topic" : "DISTINCT",
+      "kind" : "SELECT",
+      "text" : "Welche Noten kommen vor? Jede Note soll nur einmal erscheinen.",
+      "showSolution" : true,
+      "check" : {
+        "ordered" : false,
+        "columnNames" : false
+      },
+      "file" : "tasks/schule/s11.json"
+    }, {
+      "id" : "s12",
+      "title" : "Ivo bekommt eine Note",
+      "topic" : "UPDATE",
+      "kind" : "UPDATE",
+      "text" : "Ivo bekommt die Note 2. Ändere seine Zeile.",
+      "hint" : "Ohne WHERE würden alle Schüler:innen die Note 2 bekommen.",
+      "showSolution" : true,
+      "check" : {
+        "table" : "SCHUELER"
+      },
+      "file" : "tasks/schule/s12.json"
+    }, {
+      "id" : "s13",
+      "title" : "Neue Klasse",
+      "topic" : "INSERT",
+      "kind" : "INSERT",
+      "text" : "Lege die Klasse 3EHIF mit der id 5 an.",
+      "showSolution" : true,
+      "check" : {
+        "table" : "KLASSE"
+      },
+      "file" : "tasks/schule/s13.json"
+    }, {
+      "id" : "s14",
+      "title" : "Ohne Klasse",
+      "topic" : "DELETE",
+      "kind" : "DELETE",
+      "text" : "Lösche alle Schüler:innen, die keiner Klasse zugeordnet sind.",
+      "showSolution" : true,
+      "check" : {
+        "table" : "SCHUELER"
+      },
+      "file" : "tasks/schule/s14.json"
+    } ]
+  } ]
+}

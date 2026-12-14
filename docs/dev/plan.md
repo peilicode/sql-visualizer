@@ -152,7 +152,20 @@ call executes. Live ERD: the target table plus its direct FK neighbours. Tests: 
 per run (Testcontainers or dev DB) runs every DML/DDL demo through the backend and compares with the demo
 JSON, then the user is dropped.
 
-**Later:** tasks with auto-check, the figure limit as a setting, a shared hosted instance, other database systems.
+**M7: Tasks with auto-check.** Decisions (2026-12-14): checking needs the backend; demo mode lists the
+tasks and plays each solution's recorded animation ("Lösung ansehen"), "Prüfen" asks to connect. The backend
+runs the student's statement and the solution on the student's own data and compares: SELECT in one READ ONLY
+transaction (rows as a multiset, order only if the task requires it, column count must match, names only if
+required); DML as two dry runs (the target table after the student's statement vs. after the solution, both
+rolled back). Feedback: German diagnosis (column count, rows too many/too few, up to 3 missing/extra example
+rows, wrong order, for DML the rows that differ) plus an optional per-task hint; never the full solution. In
+backend mode "Lösung zeigen" unlocks after the first check (task files may set `showSolution: false`). Task
+files: an original practice set in the repo (school + Krautkopf, German, solutions included) plus a gitignored
+`tasks-local/` folder for teachers' own tasks, loaded by the backend only. The demo animations of the practice
+solutions are recorded by the backend against Oracle (new script, second generator next to `gen_demo.py`).
+Progress (tried/solved) lives in localStorage only, with a reset button.
+
+**Later:** the figure limit as a setting, a shared hosted instance, other database systems.
 
 ## 6. Design guesses (no mockup screenshots received yet)
 
@@ -370,3 +383,41 @@ Known gaps / not verified:
 - Dialog facts for DROP TABLE count rows with `COUNT(*)` (10 s timeout on very big tables).
 - `getGeneratedKeys` returning the ROWID was verified with ojdbc11 23.26.4 only.
 - DDL on another user's schema works if the user has the privileges; the dialog shows that schema.
+
+## M7 result (2026-12-14)
+
+Built:
+- Task files: `tasks/schule.json` (14) and `tasks/esl.json` (12), original practice set; teachers' own sets in
+  the gitignored `tasks-local/` (backend only). Schema `schema/tasks.schema.json` (task set or demo index);
+  the validator checks kinds, `check` fields, solution kind, and that every recorded demo file exists, animates
+  cleanly and has the same SQL as the task file.
+- Backend: `TaskStore` (reads `sqlbuehne.task-dirs`, skips broken sets, and rejects a set whose solution is not
+  exactly one statement of the task's kind, so a task file can never smuggle DDL into a check);
+  `TaskChecker` (student statement must be the task's kind, DDL never runs; SELECT: both queries in one READ ONLY
+  transaction, column count, optional names, multiset diff with up to 3 examples, then order; DML: student and
+  solution as dry runs, the target table afterwards compared as a multiset, "unchanged" detected; the solution
+  failing on the student's data gives `task.solutionFailed`); endpoints `GET /api/tasks` (no solutions),
+  `POST /api/tasks/check`, `POST /api/tasks/solution` (only after a check of that task since the backend
+  started, and only if `showSolution`). The check answer includes the step document of the student's statement.
+- ORA-01466 fix (affects M5/M6 too): for about 1 s after DDL on a table (measured on Oracle Free 23 in Podman:
+  ~1.0 s, 6 of 6 tries), a READ ONLY transaction cannot read it. `SelectStepper` and the checker retry up to
+  12 × 250 ms. Regression test `selectRightAfterCreateTableWaitsForOracle`.
+- Recorder: `tools/record_tasks.sh` → Gradle `recordTasks` (test class tagged `record`, kept out of `test`
+  and `oracleTest`) runs every solution in a throwaway user and writes `frontend/demo/tasks/<set>/<id>.json`
+  plus `index.json` (no solution SQL). The compare ITs pick these files up (parent folder `schule`/`esl`).
+- Frontend: "Aufgaben" panel (task select with ✓ + "gelöst", topic and what is checked, hint toggle,
+  "Prüfen", "Lösung zeigen"/"Lösung ansehen", feedback with example tables in an `aria-live` region,
+  "x von y gelöst", reset with the confirm dialog). `core/tasks.js` (pure progress helpers; localStorage key
+  `sqlbuehne.progress.v1`, robust against broken or blocked storage). Deep links to recorded solutions
+  (`#tasks/schule/s03.json@2`).
+
+Known gaps / not verified:
+- Values are compared as text from `Values.read` (same formatting for both sides), so `1` and `1.0` are equal
+  but a different date format in an expression (`TO_CHAR`) counts as different.
+- The comparison runs on the student's data: if they changed their tables, the solution's result on those data
+  is the reference. A task whose result is empty on their data accepts any statement with an empty result.
+- Attempts that unlock the solution are kept in backend memory; after a backend restart the student has to
+  check once more.
+- DML checks run the student's statement twice (stepper + compare) and the solution once: triggers fire and
+  sequences advance each time (same warning as for dry runs).
+- `showSolution: false` only hides the button; the task file is on the student's machine.

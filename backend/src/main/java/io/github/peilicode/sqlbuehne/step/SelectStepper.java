@@ -75,15 +75,40 @@ public final class SelectStepper {
     /** Runs the statement and builds the step document. The caller has checked it with {@link Statements#classify}. */
     public static Map<String, Object> run(Connection c, String currentSchema, String sql, int maxRows, int timeout)
             throws SQLException {
-        SelectStepper s = new SelectStepper(c, sql, currentSchema, maxRows, timeout);
-        c.rollback();
-        try (Statement st = c.createStatement()) {
-            st.execute("SET TRANSACTION READ ONLY");
-        }
-        try {
-            return s.build();
-        } finally {
+        for (int attempt = 1; ; attempt++) {
+            SelectStepper s = new SelectStepper(c, sql, currentSchema, maxRows, timeout);
             c.rollback();
+            try (Statement st = c.createStatement()) {
+                st.execute("SET TRANSACTION READ ONLY");
+            }
+            Map<String, Object> doc;
+            try {
+                doc = s.build();
+            } finally {
+                c.rollback();
+            }
+            if (attempt >= TABLE_CHANGED_TRIES || !tableJustChanged(doc)) {
+                return doc;
+            }
+            pause();
+        }
+    }
+
+    /**
+     * ORA-01466: for about a second after DDL on a table (measured on Oracle Free 23), a READ ONLY transaction
+     * cannot read it. Waiting briefly and starting a new transaction helps.
+     */
+    static final int TABLE_CHANGED_TRIES = 12;
+
+    private static boolean tableJustChanged(Map<String, Object> doc) {
+        return doc.get("error") instanceof Map<?, ?> e && "ORA-01466".equals(e.get("code"));
+    }
+
+    static void pause() {
+        try {
+            Thread.sleep(250);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 

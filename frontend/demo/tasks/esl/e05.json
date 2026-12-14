@@ -1,0 +1,1366 @@
+{
+  "formatVersion" : "1.3",
+  "source" : "demo",
+  "dataset" : "esl",
+  "statement" : {
+    "sql" : "SELECT p.name, pr.betrag, pr.filiale_id\nFROM preis pr\nJOIN produkt p ON p.produkt_id = pr.produkt_id\nWHERE pr.preistyp = 'AKTION'",
+    "kind" : "SELECT",
+    "sources" : [ {
+      "table" : "PREIS",
+      "alias" : "pr"
+    }, {
+      "table" : "PRODUKT",
+      "alias" : "p"
+    } ]
+  },
+  "schema" : {
+    "tables" : [ {
+      "name" : "PREIS",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "PREIS_ID",
+        "type" : "NUMBER",
+        "precision" : 8,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "PRODUKT_ID",
+        "type" : "NUMBER",
+        "precision" : 6,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "FILIALE_ID",
+        "type" : "NUMBER",
+        "precision" : 4,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "PREISTYP",
+        "type" : "VARCHAR2",
+        "length" : 10,
+        "nullable" : false
+      }, {
+        "name" : "BETRAG",
+        "type" : "NUMBER",
+        "precision" : 6,
+        "scale" : 2,
+        "nullable" : false
+      }, {
+        "name" : "GUELTIG_VON",
+        "type" : "DATE",
+        "nullable" : false
+      }, {
+        "name" : "GUELTIG_BIS",
+        "type" : "DATE",
+        "nullable" : true
+      } ],
+      "primaryKey" : {
+        "name" : "PK_PREIS",
+        "columns" : [ "PREIS_ID" ]
+      },
+      "uniqueKeys" : [ {
+        "name" : "UK_PREIS",
+        "columns" : [ "PRODUKT_ID", "FILIALE_ID", "PREISTYP", "GUELTIG_VON" ]
+      } ],
+      "foreignKeys" : [ {
+        "name" : "FK_PREIS_FILIALE",
+        "columns" : [ "FILIALE_ID" ],
+        "refTable" : "FILIALE",
+        "refColumns" : [ "FILIALE_ID" ]
+      }, {
+        "name" : "FK_PREIS_PRODUKT",
+        "columns" : [ "PRODUKT_ID" ],
+        "refTable" : "PRODUKT",
+        "refColumns" : [ "PRODUKT_ID" ]
+      } ],
+      "checks" : [ {
+        "name" : "CK_PREIS_BETRAG",
+        "condition" : "betrag > 0"
+      }, {
+        "name" : "CK_PREIS_TYP",
+        "condition" : "preistyp IN ('NORMAL','AKTION')"
+      }, {
+        "name" : "CK_PREIS_ZEITRAUM",
+        "condition" : "gueltig_bis IS NULL OR gueltig_bis >= gueltig_von"
+      } ],
+      "rowCount" : 21
+    }, {
+      "name" : "PRODUKT",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "PRODUKT_ID",
+        "type" : "NUMBER",
+        "precision" : 6,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "PLU",
+        "type" : "VARCHAR2",
+        "length" : 10,
+        "nullable" : false
+      }, {
+        "name" : "EAN",
+        "type" : "VARCHAR2",
+        "length" : 13,
+        "nullable" : false
+      }, {
+        "name" : "NAME",
+        "type" : "VARCHAR2",
+        "length" : 80,
+        "nullable" : false
+      }, {
+        "name" : "BESCHREIBUNG",
+        "type" : "VARCHAR2",
+        "length" : 200,
+        "nullable" : true
+      }, {
+        "name" : "PACKUNGSGROESSE",
+        "type" : "VARCHAR2",
+        "length" : 20,
+        "nullable" : false
+      } ],
+      "primaryKey" : {
+        "name" : "PK_PRODUKT",
+        "columns" : [ "PRODUKT_ID" ]
+      },
+      "uniqueKeys" : [ {
+        "name" : "UK_PRODUKT_EAN",
+        "columns" : [ "EAN" ]
+      }, {
+        "name" : "UK_PRODUKT_PLU",
+        "columns" : [ "PLU" ]
+      } ],
+      "foreignKeys" : [ ],
+      "checks" : [ ],
+      "rowCount" : 12
+    } ]
+  },
+  "entities" : {
+    "PREIS#1" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "1"
+      },
+      "values" : {
+        "PREIS_ID" : "1",
+        "PRODUKT_ID" : "1",
+        "FILIALE_ID" : "1",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.29",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#2" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "2"
+      },
+      "values" : {
+        "PREIS_ID" : "2",
+        "PRODUKT_ID" : "2",
+        "FILIALE_ID" : "1",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "2.49",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#3" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "3"
+      },
+      "values" : {
+        "PREIS_ID" : "3",
+        "PRODUKT_ID" : "3",
+        "FILIALE_ID" : "1",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.19",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#4" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "4"
+      },
+      "values" : {
+        "PREIS_ID" : "4",
+        "PRODUKT_ID" : "5",
+        "FILIALE_ID" : "1",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.09",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#5" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "5"
+      },
+      "values" : {
+        "PREIS_ID" : "5",
+        "PRODUKT_ID" : "7",
+        "FILIALE_ID" : "1",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "0.99",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#6" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "6"
+      },
+      "values" : {
+        "PREIS_ID" : "6",
+        "PRODUKT_ID" : "1",
+        "FILIALE_ID" : "2",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.34",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#7" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "7"
+      },
+      "values" : {
+        "PREIS_ID" : "7",
+        "PRODUKT_ID" : "2",
+        "FILIALE_ID" : "2",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "2.54",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#8" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "8"
+      },
+      "values" : {
+        "PREIS_ID" : "8",
+        "PRODUKT_ID" : "3",
+        "FILIALE_ID" : "2",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.24",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#9" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "9"
+      },
+      "values" : {
+        "PREIS_ID" : "9",
+        "PRODUKT_ID" : "5",
+        "FILIALE_ID" : "2",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.14",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#10" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "10"
+      },
+      "values" : {
+        "PREIS_ID" : "10",
+        "PRODUKT_ID" : "7",
+        "FILIALE_ID" : "2",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.04",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#11" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "11"
+      },
+      "values" : {
+        "PREIS_ID" : "11",
+        "PRODUKT_ID" : "1",
+        "FILIALE_ID" : "3",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.29",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#12" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "12"
+      },
+      "values" : {
+        "PREIS_ID" : "12",
+        "PRODUKT_ID" : "2",
+        "FILIALE_ID" : "3",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "2.49",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#13" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "13"
+      },
+      "values" : {
+        "PREIS_ID" : "13",
+        "PRODUKT_ID" : "3",
+        "FILIALE_ID" : "3",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.19",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#14" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "14"
+      },
+      "values" : {
+        "PREIS_ID" : "14",
+        "PRODUKT_ID" : "5",
+        "FILIALE_ID" : "3",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "1.09",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#15" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "15"
+      },
+      "values" : {
+        "PREIS_ID" : "15",
+        "PRODUKT_ID" : "7",
+        "FILIALE_ID" : "3",
+        "PREISTYP" : "NORMAL",
+        "BETRAG" : "0.99",
+        "GUELTIG_VON" : "2026-01-01T00:00:00",
+        "GUELTIG_BIS" : null
+      }
+    },
+    "PREIS#16" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "16"
+      },
+      "values" : {
+        "PREIS_ID" : "16",
+        "PRODUKT_ID" : "1",
+        "FILIALE_ID" : "1",
+        "PREISTYP" : "AKTION",
+        "BETRAG" : "0.99",
+        "GUELTIG_VON" : "2026-11-23T00:00:00",
+        "GUELTIG_BIS" : "2026-11-29T00:00:00"
+      }
+    },
+    "PREIS#17" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "17"
+      },
+      "values" : {
+        "PREIS_ID" : "17",
+        "PRODUKT_ID" : "2",
+        "FILIALE_ID" : "1",
+        "PREISTYP" : "AKTION",
+        "BETRAG" : "1.99",
+        "GUELTIG_VON" : "2026-11-23T00:00:00",
+        "GUELTIG_BIS" : "2026-11-29T00:00:00"
+      }
+    },
+    "PREIS#18" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "18"
+      },
+      "values" : {
+        "PREIS_ID" : "18",
+        "PRODUKT_ID" : "5",
+        "FILIALE_ID" : "2",
+        "PREISTYP" : "AKTION",
+        "BETRAG" : "0.79",
+        "GUELTIG_VON" : "2026-11-30T00:00:00",
+        "GUELTIG_BIS" : "2026-12-06T00:00:00"
+      }
+    },
+    "PREIS#19" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "19"
+      },
+      "values" : {
+        "PREIS_ID" : "19",
+        "PRODUKT_ID" : "7",
+        "FILIALE_ID" : "3",
+        "PREISTYP" : "AKTION",
+        "BETRAG" : "0.69",
+        "GUELTIG_VON" : "2026-11-30T00:00:00",
+        "GUELTIG_BIS" : "2026-12-06T00:00:00"
+      }
+    },
+    "PREIS#20" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "20"
+      },
+      "values" : {
+        "PREIS_ID" : "20",
+        "PRODUKT_ID" : "3",
+        "FILIALE_ID" : "1",
+        "PREISTYP" : "AKTION",
+        "BETRAG" : "0.99",
+        "GUELTIG_VON" : "2026-12-07T00:00:00",
+        "GUELTIG_BIS" : "2026-12-13T00:00:00"
+      }
+    },
+    "PREIS#21" : {
+      "table" : "PREIS",
+      "key" : {
+        "PREIS_ID" : "21"
+      },
+      "values" : {
+        "PREIS_ID" : "21",
+        "PRODUKT_ID" : "1",
+        "FILIALE_ID" : "2",
+        "PREISTYP" : "AKTION",
+        "BETRAG" : "0.99",
+        "GUELTIG_VON" : "2026-11-23T00:00:00",
+        "GUELTIG_BIS" : "2026-11-29T00:00:00"
+      }
+    },
+    "PRODUKT#1" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "1"
+      },
+      "values" : {
+        "PRODUKT_ID" : "1",
+        "PLU" : "P1001",
+        "EAN" : "9000000010011",
+        "NAME" : "Vollmilch 1 l",
+        "BESCHREIBUNG" : "Frischmilch 3,5 % Fett",
+        "PACKUNGSGROESSE" : "1 l"
+      }
+    },
+    "PRODUKT#2" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "2"
+      },
+      "values" : {
+        "PRODUKT_ID" : "2",
+        "PLU" : "P1002",
+        "EAN" : "9000000010028",
+        "NAME" : "Butter 250 g",
+        "BESCHREIBUNG" : null,
+        "PACKUNGSGROESSE" : "250 g"
+      }
+    },
+    "PRODUKT#3" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "3"
+      },
+      "values" : {
+        "PRODUKT_ID" : "3",
+        "PLU" : "P1003",
+        "EAN" : "9000000010035",
+        "NAME" : "Toastbrot",
+        "BESCHREIBUNG" : "Weizentoast, geschnitten",
+        "PACKUNGSGROESSE" : "500 g"
+      }
+    },
+    "PRODUKT#4" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "4"
+      },
+      "values" : {
+        "PRODUKT_ID" : "4",
+        "PLU" : "P1004",
+        "EAN" : "9000000010042",
+        "NAME" : "Bio-Eier 10 Stk",
+        "BESCHREIBUNG" : null,
+        "PACKUNGSGROESSE" : "10 Stk"
+      }
+    },
+    "PRODUKT#5" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "5"
+      },
+      "values" : {
+        "PRODUKT_ID" : "5",
+        "PLU" : "P1005",
+        "EAN" : "9000000010059",
+        "NAME" : "Spaghetti 500 g",
+        "BESCHREIBUNG" : "Hartweizennudeln",
+        "PACKUNGSGROESSE" : "500 g"
+      }
+    },
+    "PRODUKT#6" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "6"
+      },
+      "values" : {
+        "PRODUKT_ID" : "6",
+        "PLU" : "P1006",
+        "EAN" : "9000000010066",
+        "NAME" : "Mineralwasser 6x1,5 l",
+        "BESCHREIBUNG" : null,
+        "PACKUNGSGROESSE" : "9 l"
+      }
+    },
+    "PRODUKT#7" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "7"
+      },
+      "values" : {
+        "PRODUKT_ID" : "7",
+        "PLU" : "P1007",
+        "EAN" : "9000000010073",
+        "NAME" : "Vollmilchschokolade",
+        "BESCHREIBUNG" : "Alpenmilchschokolade",
+        "PACKUNGSGROESSE" : "100 g"
+      }
+    },
+    "PRODUKT#8" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "8"
+      },
+      "values" : {
+        "PRODUKT_ID" : "8",
+        "PLU" : "P1008",
+        "EAN" : "9000000010080",
+        "NAME" : "Äpfel Gala 1 kg",
+        "BESCHREIBUNG" : "Österreichische Äpfel",
+        "PACKUNGSGROESSE" : "1 kg"
+      }
+    },
+    "PRODUKT#9" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "9"
+      },
+      "values" : {
+        "PRODUKT_ID" : "9",
+        "PLU" : "P1009",
+        "EAN" : "9000000010097",
+        "NAME" : "Röstkaffee gemahlen",
+        "BESCHREIBUNG" : null,
+        "PACKUNGSGROESSE" : "500 g"
+      }
+    },
+    "PRODUKT#10" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "10"
+      },
+      "values" : {
+        "PRODUKT_ID" : "10",
+        "PLU" : "P1010",
+        "EAN" : "9000000010103",
+        "NAME" : "Olivenöl nativ extra",
+        "BESCHREIBUNG" : "Kaltgepresst",
+        "PACKUNGSGROESSE" : "750 ml"
+      }
+    },
+    "PRODUKT#11" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "11"
+      },
+      "values" : {
+        "PRODUKT_ID" : "11",
+        "PLU" : "P1011",
+        "EAN" : "9000000010110",
+        "NAME" : "Haferflocken zart",
+        "BESCHREIBUNG" : null,
+        "PACKUNGSGROESSE" : "500 g"
+      }
+    },
+    "PRODUKT#12" : {
+      "table" : "PRODUKT",
+      "key" : {
+        "PRODUKT_ID" : "12"
+      },
+      "values" : {
+        "PRODUKT_ID" : "12",
+        "PLU" : "P1012",
+        "EAN" : "9000000010127",
+        "NAME" : "Tomaten passiert",
+        "BESCHREIBUNG" : "Passierte Tomaten",
+        "PACKUNGSGROESSE" : "400 g"
+      }
+    }
+  },
+  "steps" : [ {
+    "id" : "from",
+    "clause" : "FROM",
+    "sqlRange" : {
+      "start" : 40,
+      "end" : 53
+    },
+    "explanation" : {
+      "key" : "step.from",
+      "params" : {
+        "table" : "PREIS",
+        "rows" : 21
+      }
+    },
+    "columns" : [ {
+      "label" : "PR.PREIS_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PREIS_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.PRODUKT_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PRODUKT_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.FILIALE_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "FILIALE_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.PREISTYP",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PREISTYP",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.BETRAG",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "BETRAG",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.GUELTIG_VON",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "GUELTIG_VON",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.GUELTIG_BIS",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "GUELTIG_BIS",
+      "sourceAlias" : "pr"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREIS#1",
+      "entities" : [ "PREIS#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "1", "1", "NORMAL", "1.29", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#2",
+      "entities" : [ "PREIS#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "2", "1", "NORMAL", "2.49", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#3",
+      "entities" : [ "PREIS#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "3", "1", "NORMAL", "1.19", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#4",
+      "entities" : [ "PREIS#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "5", "1", "NORMAL", "1.09", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#5",
+      "entities" : [ "PREIS#5" ],
+      "status" : "kept",
+      "cells" : [ "5", "7", "1", "NORMAL", "0.99", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#6",
+      "entities" : [ "PREIS#6" ],
+      "status" : "kept",
+      "cells" : [ "6", "1", "2", "NORMAL", "1.34", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#7",
+      "entities" : [ "PREIS#7" ],
+      "status" : "kept",
+      "cells" : [ "7", "2", "2", "NORMAL", "2.54", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#8",
+      "entities" : [ "PREIS#8" ],
+      "status" : "kept",
+      "cells" : [ "8", "3", "2", "NORMAL", "1.24", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#9",
+      "entities" : [ "PREIS#9" ],
+      "status" : "kept",
+      "cells" : [ "9", "5", "2", "NORMAL", "1.14", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#10",
+      "entities" : [ "PREIS#10" ],
+      "status" : "kept",
+      "cells" : [ "10", "7", "2", "NORMAL", "1.04", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#11",
+      "entities" : [ "PREIS#11" ],
+      "status" : "kept",
+      "cells" : [ "11", "1", "3", "NORMAL", "1.29", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#12",
+      "entities" : [ "PREIS#12" ],
+      "status" : "kept",
+      "cells" : [ "12", "2", "3", "NORMAL", "2.49", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#13",
+      "entities" : [ "PREIS#13" ],
+      "status" : "kept",
+      "cells" : [ "13", "3", "3", "NORMAL", "1.19", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#14",
+      "entities" : [ "PREIS#14" ],
+      "status" : "kept",
+      "cells" : [ "14", "5", "3", "NORMAL", "1.09", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#15",
+      "entities" : [ "PREIS#15" ],
+      "status" : "kept",
+      "cells" : [ "15", "7", "3", "NORMAL", "0.99", "2026-01-01T00:00:00", null ]
+    }, {
+      "rowId" : "PREIS#16",
+      "entities" : [ "PREIS#16" ],
+      "status" : "kept",
+      "cells" : [ "16", "1", "1", "AKTION", "0.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00" ]
+    }, {
+      "rowId" : "PREIS#17",
+      "entities" : [ "PREIS#17" ],
+      "status" : "kept",
+      "cells" : [ "17", "2", "1", "AKTION", "1.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00" ]
+    }, {
+      "rowId" : "PREIS#18",
+      "entities" : [ "PREIS#18" ],
+      "status" : "kept",
+      "cells" : [ "18", "5", "2", "AKTION", "0.79", "2026-11-30T00:00:00", "2026-12-06T00:00:00" ]
+    }, {
+      "rowId" : "PREIS#19",
+      "entities" : [ "PREIS#19" ],
+      "status" : "kept",
+      "cells" : [ "19", "7", "3", "AKTION", "0.69", "2026-11-30T00:00:00", "2026-12-06T00:00:00" ]
+    }, {
+      "rowId" : "PREIS#20",
+      "entities" : [ "PREIS#20" ],
+      "status" : "kept",
+      "cells" : [ "20", "3", "1", "AKTION", "0.99", "2026-12-07T00:00:00", "2026-12-13T00:00:00" ]
+    }, {
+      "rowId" : "PREIS#21",
+      "entities" : [ "PREIS#21" ],
+      "status" : "kept",
+      "cells" : [ "21", "1", "2", "AKTION", "0.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00" ]
+    } ],
+    "rowCount" : 21,
+    "rowLimitHit" : false
+  }, {
+    "id" : "join1",
+    "clause" : "JOIN",
+    "sqlRange" : {
+      "start" : 54,
+      "end" : 100
+    },
+    "explanation" : {
+      "key" : "step.join.inner",
+      "params" : {
+        "table" : "PRODUKT",
+        "condition" : "p.produkt_id = pr.produkt_id",
+        "rows" : 21,
+        "matched" : 21,
+        "unmatched" : 0,
+        "removed" : 7,
+        "left" : 21,
+        "right" : 12
+      }
+    },
+    "columns" : [ {
+      "label" : "PR.PREIS_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PREIS_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.PRODUKT_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PRODUKT_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.FILIALE_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "FILIALE_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.PREISTYP",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PREISTYP",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.BETRAG",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "BETRAG",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.GUELTIG_VON",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "GUELTIG_VON",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.GUELTIG_BIS",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "GUELTIG_BIS",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "P.PRODUKT_ID",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "PRODUKT_ID",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.PLU",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "PLU",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.EAN",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "EAN",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.NAME",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "NAME",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.BESCHREIBUNG",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "BESCHREIBUNG",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.PACKUNGSGROESSE",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "PACKUNGSGROESSE",
+      "sourceAlias" : "p"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREIS#1+PRODUKT#1",
+      "entities" : [ "PREIS#1", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "1", "1", "NORMAL", "1.29", "2026-01-01T00:00:00", null, "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "PREIS#2+PRODUKT#2",
+      "entities" : [ "PREIS#2", "PRODUKT#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "2", "1", "NORMAL", "2.49", "2026-01-01T00:00:00", null, "2", "P1002", "9000000010028", "Butter 250 g", null, "250 g" ]
+    }, {
+      "rowId" : "PREIS#3+PRODUKT#3",
+      "entities" : [ "PREIS#3", "PRODUKT#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "3", "1", "NORMAL", "1.19", "2026-01-01T00:00:00", null, "3", "P1003", "9000000010035", "Toastbrot", "Weizentoast, geschnitten", "500 g" ]
+    }, {
+      "rowId" : "PREIS#4+PRODUKT#5",
+      "entities" : [ "PREIS#4", "PRODUKT#5" ],
+      "status" : "kept",
+      "cells" : [ "4", "5", "1", "NORMAL", "1.09", "2026-01-01T00:00:00", null, "5", "P1005", "9000000010059", "Spaghetti 500 g", "Hartweizennudeln", "500 g" ]
+    }, {
+      "rowId" : "PREIS#5+PRODUKT#7",
+      "entities" : [ "PREIS#5", "PRODUKT#7" ],
+      "status" : "kept",
+      "cells" : [ "5", "7", "1", "NORMAL", "0.99", "2026-01-01T00:00:00", null, "7", "P1007", "9000000010073", "Vollmilchschokolade", "Alpenmilchschokolade", "100 g" ]
+    }, {
+      "rowId" : "PREIS#6+PRODUKT#1",
+      "entities" : [ "PREIS#6", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "6", "1", "2", "NORMAL", "1.34", "2026-01-01T00:00:00", null, "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "PREIS#7+PRODUKT#2",
+      "entities" : [ "PREIS#7", "PRODUKT#2" ],
+      "status" : "kept",
+      "cells" : [ "7", "2", "2", "NORMAL", "2.54", "2026-01-01T00:00:00", null, "2", "P1002", "9000000010028", "Butter 250 g", null, "250 g" ]
+    }, {
+      "rowId" : "PREIS#8+PRODUKT#3",
+      "entities" : [ "PREIS#8", "PRODUKT#3" ],
+      "status" : "kept",
+      "cells" : [ "8", "3", "2", "NORMAL", "1.24", "2026-01-01T00:00:00", null, "3", "P1003", "9000000010035", "Toastbrot", "Weizentoast, geschnitten", "500 g" ]
+    }, {
+      "rowId" : "PREIS#9+PRODUKT#5",
+      "entities" : [ "PREIS#9", "PRODUKT#5" ],
+      "status" : "kept",
+      "cells" : [ "9", "5", "2", "NORMAL", "1.14", "2026-01-01T00:00:00", null, "5", "P1005", "9000000010059", "Spaghetti 500 g", "Hartweizennudeln", "500 g" ]
+    }, {
+      "rowId" : "PREIS#10+PRODUKT#7",
+      "entities" : [ "PREIS#10", "PRODUKT#7" ],
+      "status" : "kept",
+      "cells" : [ "10", "7", "2", "NORMAL", "1.04", "2026-01-01T00:00:00", null, "7", "P1007", "9000000010073", "Vollmilchschokolade", "Alpenmilchschokolade", "100 g" ]
+    }, {
+      "rowId" : "PREIS#11+PRODUKT#1",
+      "entities" : [ "PREIS#11", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "11", "1", "3", "NORMAL", "1.29", "2026-01-01T00:00:00", null, "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "PREIS#12+PRODUKT#2",
+      "entities" : [ "PREIS#12", "PRODUKT#2" ],
+      "status" : "kept",
+      "cells" : [ "12", "2", "3", "NORMAL", "2.49", "2026-01-01T00:00:00", null, "2", "P1002", "9000000010028", "Butter 250 g", null, "250 g" ]
+    }, {
+      "rowId" : "PREIS#13+PRODUKT#3",
+      "entities" : [ "PREIS#13", "PRODUKT#3" ],
+      "status" : "kept",
+      "cells" : [ "13", "3", "3", "NORMAL", "1.19", "2026-01-01T00:00:00", null, "3", "P1003", "9000000010035", "Toastbrot", "Weizentoast, geschnitten", "500 g" ]
+    }, {
+      "rowId" : "PREIS#14+PRODUKT#5",
+      "entities" : [ "PREIS#14", "PRODUKT#5" ],
+      "status" : "kept",
+      "cells" : [ "14", "5", "3", "NORMAL", "1.09", "2026-01-01T00:00:00", null, "5", "P1005", "9000000010059", "Spaghetti 500 g", "Hartweizennudeln", "500 g" ]
+    }, {
+      "rowId" : "PREIS#15+PRODUKT#7",
+      "entities" : [ "PREIS#15", "PRODUKT#7" ],
+      "status" : "kept",
+      "cells" : [ "15", "7", "3", "NORMAL", "0.99", "2026-01-01T00:00:00", null, "7", "P1007", "9000000010073", "Vollmilchschokolade", "Alpenmilchschokolade", "100 g" ]
+    }, {
+      "rowId" : "PREIS#16+PRODUKT#1",
+      "entities" : [ "PREIS#16", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "16", "1", "1", "AKTION", "0.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00", "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "PREIS#17+PRODUKT#2",
+      "entities" : [ "PREIS#17", "PRODUKT#2" ],
+      "status" : "kept",
+      "cells" : [ "17", "2", "1", "AKTION", "1.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00", "2", "P1002", "9000000010028", "Butter 250 g", null, "250 g" ]
+    }, {
+      "rowId" : "PREIS#18+PRODUKT#5",
+      "entities" : [ "PREIS#18", "PRODUKT#5" ],
+      "status" : "kept",
+      "cells" : [ "18", "5", "2", "AKTION", "0.79", "2026-11-30T00:00:00", "2026-12-06T00:00:00", "5", "P1005", "9000000010059", "Spaghetti 500 g", "Hartweizennudeln", "500 g" ]
+    }, {
+      "rowId" : "PREIS#19+PRODUKT#7",
+      "entities" : [ "PREIS#19", "PRODUKT#7" ],
+      "status" : "kept",
+      "cells" : [ "19", "7", "3", "AKTION", "0.69", "2026-11-30T00:00:00", "2026-12-06T00:00:00", "7", "P1007", "9000000010073", "Vollmilchschokolade", "Alpenmilchschokolade", "100 g" ]
+    }, {
+      "rowId" : "PREIS#20+PRODUKT#3",
+      "entities" : [ "PREIS#20", "PRODUKT#3" ],
+      "status" : "kept",
+      "cells" : [ "20", "3", "1", "AKTION", "0.99", "2026-12-07T00:00:00", "2026-12-13T00:00:00", "3", "P1003", "9000000010035", "Toastbrot", "Weizentoast, geschnitten", "500 g" ]
+    }, {
+      "rowId" : "PREIS#21+PRODUKT#1",
+      "entities" : [ "PREIS#21", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "21", "1", "2", "AKTION", "0.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00", "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "-+PRODUKT#4",
+      "entities" : [ null, "PRODUKT#4" ],
+      "status" : "removed",
+      "cells" : [ null, null, null, null, null, null, null, "4", "P1004", "9000000010042", "Bio-Eier 10 Stk", null, "10 Stk" ],
+      "note" : {
+        "key" : "note.join.noPartner",
+        "params" : {
+          "table" : "PREIS"
+        }
+      }
+    }, {
+      "rowId" : "-+PRODUKT#6",
+      "entities" : [ null, "PRODUKT#6" ],
+      "status" : "removed",
+      "cells" : [ null, null, null, null, null, null, null, "6", "P1006", "9000000010066", "Mineralwasser 6x1,5 l", null, "9 l" ],
+      "note" : {
+        "key" : "note.join.noPartner",
+        "params" : {
+          "table" : "PREIS"
+        }
+      }
+    }, {
+      "rowId" : "-+PRODUKT#8",
+      "entities" : [ null, "PRODUKT#8" ],
+      "status" : "removed",
+      "cells" : [ null, null, null, null, null, null, null, "8", "P1008", "9000000010080", "Äpfel Gala 1 kg", "Österreichische Äpfel", "1 kg" ],
+      "note" : {
+        "key" : "note.join.noPartner",
+        "params" : {
+          "table" : "PREIS"
+        }
+      }
+    }, {
+      "rowId" : "-+PRODUKT#9",
+      "entities" : [ null, "PRODUKT#9" ],
+      "status" : "removed",
+      "cells" : [ null, null, null, null, null, null, null, "9", "P1009", "9000000010097", "Röstkaffee gemahlen", null, "500 g" ],
+      "note" : {
+        "key" : "note.join.noPartner",
+        "params" : {
+          "table" : "PREIS"
+        }
+      }
+    }, {
+      "rowId" : "-+PRODUKT#10",
+      "entities" : [ null, "PRODUKT#10" ],
+      "status" : "removed",
+      "cells" : [ null, null, null, null, null, null, null, "10", "P1010", "9000000010103", "Olivenöl nativ extra", "Kaltgepresst", "750 ml" ],
+      "note" : {
+        "key" : "note.join.noPartner",
+        "params" : {
+          "table" : "PREIS"
+        }
+      }
+    }, {
+      "rowId" : "-+PRODUKT#11",
+      "entities" : [ null, "PRODUKT#11" ],
+      "status" : "removed",
+      "cells" : [ null, null, null, null, null, null, null, "11", "P1011", "9000000010110", "Haferflocken zart", null, "500 g" ],
+      "note" : {
+        "key" : "note.join.noPartner",
+        "params" : {
+          "table" : "PREIS"
+        }
+      }
+    }, {
+      "rowId" : "-+PRODUKT#12",
+      "entities" : [ null, "PRODUKT#12" ],
+      "status" : "removed",
+      "cells" : [ null, null, null, null, null, null, null, "12", "P1012", "9000000010127", "Tomaten passiert", "Passierte Tomaten", "400 g" ],
+      "note" : {
+        "key" : "note.join.noPartner",
+        "params" : {
+          "table" : "PREIS"
+        }
+      }
+    } ],
+    "rowCount" : 28,
+    "rowLimitHit" : false,
+    "detail" : {
+      "join" : {
+        "type" : "INNER",
+        "syntax" : "ANSI",
+        "condition" : "p.produkt_id = pr.produkt_id",
+        "source" : {
+          "table" : "PRODUKT",
+          "alias" : "p"
+        },
+        "foreignKey" : {
+          "name" : "FK_PREIS_PRODUKT",
+          "childAlias" : "pr",
+          "childColumns" : [ "PRODUKT_ID" ],
+          "parentAlias" : "p",
+          "parentColumns" : [ "PRODUKT_ID" ]
+        }
+      }
+    }
+  }, {
+    "id" : "where",
+    "clause" : "WHERE",
+    "sqlRange" : {
+      "start" : 101,
+      "end" : 129
+    },
+    "explanation" : {
+      "key" : "step.where",
+      "params" : {
+        "condition" : "pr.preistyp = 'AKTION'",
+        "kept" : 6,
+        "removed" : 15
+      }
+    },
+    "columns" : [ {
+      "label" : "PR.PREIS_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PREIS_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.PRODUKT_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PRODUKT_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.FILIALE_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "FILIALE_ID",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.PREISTYP",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "PREISTYP",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.BETRAG",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "BETRAG",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.GUELTIG_VON",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "GUELTIG_VON",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "PR.GUELTIG_BIS",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "GUELTIG_BIS",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "P.PRODUKT_ID",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "PRODUKT_ID",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.PLU",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "PLU",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.EAN",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "EAN",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.NAME",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "NAME",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.BESCHREIBUNG",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "BESCHREIBUNG",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "P.PACKUNGSGROESSE",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "PACKUNGSGROESSE",
+      "sourceAlias" : "p"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREIS#1+PRODUKT#1",
+      "entities" : [ "PREIS#1", "PRODUKT#1" ],
+      "status" : "removed",
+      "cells" : [ "1", "1", "1", "NORMAL", "1.29", "2026-01-01T00:00:00", null, "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "PREIS#2+PRODUKT#2",
+      "entities" : [ "PREIS#2", "PRODUKT#2" ],
+      "status" : "removed",
+      "cells" : [ "2", "2", "1", "NORMAL", "2.49", "2026-01-01T00:00:00", null, "2", "P1002", "9000000010028", "Butter 250 g", null, "250 g" ]
+    }, {
+      "rowId" : "PREIS#3+PRODUKT#3",
+      "entities" : [ "PREIS#3", "PRODUKT#3" ],
+      "status" : "removed",
+      "cells" : [ "3", "3", "1", "NORMAL", "1.19", "2026-01-01T00:00:00", null, "3", "P1003", "9000000010035", "Toastbrot", "Weizentoast, geschnitten", "500 g" ]
+    }, {
+      "rowId" : "PREIS#4+PRODUKT#5",
+      "entities" : [ "PREIS#4", "PRODUKT#5" ],
+      "status" : "removed",
+      "cells" : [ "4", "5", "1", "NORMAL", "1.09", "2026-01-01T00:00:00", null, "5", "P1005", "9000000010059", "Spaghetti 500 g", "Hartweizennudeln", "500 g" ]
+    }, {
+      "rowId" : "PREIS#5+PRODUKT#7",
+      "entities" : [ "PREIS#5", "PRODUKT#7" ],
+      "status" : "removed",
+      "cells" : [ "5", "7", "1", "NORMAL", "0.99", "2026-01-01T00:00:00", null, "7", "P1007", "9000000010073", "Vollmilchschokolade", "Alpenmilchschokolade", "100 g" ]
+    }, {
+      "rowId" : "PREIS#6+PRODUKT#1",
+      "entities" : [ "PREIS#6", "PRODUKT#1" ],
+      "status" : "removed",
+      "cells" : [ "6", "1", "2", "NORMAL", "1.34", "2026-01-01T00:00:00", null, "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "PREIS#7+PRODUKT#2",
+      "entities" : [ "PREIS#7", "PRODUKT#2" ],
+      "status" : "removed",
+      "cells" : [ "7", "2", "2", "NORMAL", "2.54", "2026-01-01T00:00:00", null, "2", "P1002", "9000000010028", "Butter 250 g", null, "250 g" ]
+    }, {
+      "rowId" : "PREIS#8+PRODUKT#3",
+      "entities" : [ "PREIS#8", "PRODUKT#3" ],
+      "status" : "removed",
+      "cells" : [ "8", "3", "2", "NORMAL", "1.24", "2026-01-01T00:00:00", null, "3", "P1003", "9000000010035", "Toastbrot", "Weizentoast, geschnitten", "500 g" ]
+    }, {
+      "rowId" : "PREIS#9+PRODUKT#5",
+      "entities" : [ "PREIS#9", "PRODUKT#5" ],
+      "status" : "removed",
+      "cells" : [ "9", "5", "2", "NORMAL", "1.14", "2026-01-01T00:00:00", null, "5", "P1005", "9000000010059", "Spaghetti 500 g", "Hartweizennudeln", "500 g" ]
+    }, {
+      "rowId" : "PREIS#10+PRODUKT#7",
+      "entities" : [ "PREIS#10", "PRODUKT#7" ],
+      "status" : "removed",
+      "cells" : [ "10", "7", "2", "NORMAL", "1.04", "2026-01-01T00:00:00", null, "7", "P1007", "9000000010073", "Vollmilchschokolade", "Alpenmilchschokolade", "100 g" ]
+    }, {
+      "rowId" : "PREIS#11+PRODUKT#1",
+      "entities" : [ "PREIS#11", "PRODUKT#1" ],
+      "status" : "removed",
+      "cells" : [ "11", "1", "3", "NORMAL", "1.29", "2026-01-01T00:00:00", null, "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "PREIS#12+PRODUKT#2",
+      "entities" : [ "PREIS#12", "PRODUKT#2" ],
+      "status" : "removed",
+      "cells" : [ "12", "2", "3", "NORMAL", "2.49", "2026-01-01T00:00:00", null, "2", "P1002", "9000000010028", "Butter 250 g", null, "250 g" ]
+    }, {
+      "rowId" : "PREIS#13+PRODUKT#3",
+      "entities" : [ "PREIS#13", "PRODUKT#3" ],
+      "status" : "removed",
+      "cells" : [ "13", "3", "3", "NORMAL", "1.19", "2026-01-01T00:00:00", null, "3", "P1003", "9000000010035", "Toastbrot", "Weizentoast, geschnitten", "500 g" ]
+    }, {
+      "rowId" : "PREIS#14+PRODUKT#5",
+      "entities" : [ "PREIS#14", "PRODUKT#5" ],
+      "status" : "removed",
+      "cells" : [ "14", "5", "3", "NORMAL", "1.09", "2026-01-01T00:00:00", null, "5", "P1005", "9000000010059", "Spaghetti 500 g", "Hartweizennudeln", "500 g" ]
+    }, {
+      "rowId" : "PREIS#15+PRODUKT#7",
+      "entities" : [ "PREIS#15", "PRODUKT#7" ],
+      "status" : "removed",
+      "cells" : [ "15", "7", "3", "NORMAL", "0.99", "2026-01-01T00:00:00", null, "7", "P1007", "9000000010073", "Vollmilchschokolade", "Alpenmilchschokolade", "100 g" ]
+    }, {
+      "rowId" : "PREIS#16+PRODUKT#1",
+      "entities" : [ "PREIS#16", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "16", "1", "1", "AKTION", "0.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00", "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    }, {
+      "rowId" : "PREIS#17+PRODUKT#2",
+      "entities" : [ "PREIS#17", "PRODUKT#2" ],
+      "status" : "kept",
+      "cells" : [ "17", "2", "1", "AKTION", "1.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00", "2", "P1002", "9000000010028", "Butter 250 g", null, "250 g" ]
+    }, {
+      "rowId" : "PREIS#18+PRODUKT#5",
+      "entities" : [ "PREIS#18", "PRODUKT#5" ],
+      "status" : "kept",
+      "cells" : [ "18", "5", "2", "AKTION", "0.79", "2026-11-30T00:00:00", "2026-12-06T00:00:00", "5", "P1005", "9000000010059", "Spaghetti 500 g", "Hartweizennudeln", "500 g" ]
+    }, {
+      "rowId" : "PREIS#19+PRODUKT#7",
+      "entities" : [ "PREIS#19", "PRODUKT#7" ],
+      "status" : "kept",
+      "cells" : [ "19", "7", "3", "AKTION", "0.69", "2026-11-30T00:00:00", "2026-12-06T00:00:00", "7", "P1007", "9000000010073", "Vollmilchschokolade", "Alpenmilchschokolade", "100 g" ]
+    }, {
+      "rowId" : "PREIS#20+PRODUKT#3",
+      "entities" : [ "PREIS#20", "PRODUKT#3" ],
+      "status" : "kept",
+      "cells" : [ "20", "3", "1", "AKTION", "0.99", "2026-12-07T00:00:00", "2026-12-13T00:00:00", "3", "P1003", "9000000010035", "Toastbrot", "Weizentoast, geschnitten", "500 g" ]
+    }, {
+      "rowId" : "PREIS#21+PRODUKT#1",
+      "entities" : [ "PREIS#21", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "21", "1", "2", "AKTION", "0.99", "2026-11-23T00:00:00", "2026-11-29T00:00:00", "1", "P1001", "9000000010011", "Vollmilch 1 l", "Frischmilch 3,5 % Fett", "1 l" ]
+    } ],
+    "rowCount" : 21,
+    "rowLimitHit" : false,
+    "detail" : {
+      "condition" : "pr.preistyp = 'AKTION'"
+    }
+  }, {
+    "id" : "select",
+    "clause" : "SELECT",
+    "sqlRange" : {
+      "start" : 0,
+      "end" : 39
+    },
+    "explanation" : {
+      "key" : "step.select",
+      "params" : {
+        "columns" : "NAME, BETRAG, FILIALE_ID"
+      }
+    },
+    "columns" : [ {
+      "label" : "NAME",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "NAME",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "BETRAG",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "BETRAG",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "FILIALE_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "FILIALE_ID",
+      "sourceAlias" : "pr"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREIS#16+PRODUKT#1",
+      "entities" : [ "PREIS#16", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "Vollmilch 1 l", "0.99", "1" ]
+    }, {
+      "rowId" : "PREIS#17+PRODUKT#2",
+      "entities" : [ "PREIS#17", "PRODUKT#2" ],
+      "status" : "kept",
+      "cells" : [ "Butter 250 g", "1.99", "1" ]
+    }, {
+      "rowId" : "PREIS#18+PRODUKT#5",
+      "entities" : [ "PREIS#18", "PRODUKT#5" ],
+      "status" : "kept",
+      "cells" : [ "Spaghetti 500 g", "0.79", "2" ]
+    }, {
+      "rowId" : "PREIS#19+PRODUKT#7",
+      "entities" : [ "PREIS#19", "PRODUKT#7" ],
+      "status" : "kept",
+      "cells" : [ "Vollmilchschokolade", "0.69", "3" ]
+    }, {
+      "rowId" : "PREIS#20+PRODUKT#3",
+      "entities" : [ "PREIS#20", "PRODUKT#3" ],
+      "status" : "kept",
+      "cells" : [ "Toastbrot", "0.99", "1" ]
+    }, {
+      "rowId" : "PREIS#21+PRODUKT#1",
+      "entities" : [ "PREIS#21", "PRODUKT#1" ],
+      "status" : "kept",
+      "cells" : [ "Vollmilch 1 l", "0.99", "2" ]
+    } ],
+    "rowCount" : 6,
+    "rowLimitHit" : false
+  } ],
+  "result" : {
+    "columns" : [ {
+      "label" : "NAME",
+      "sourceTable" : "PRODUKT",
+      "sourceColumn" : "NAME",
+      "sourceAlias" : "p"
+    }, {
+      "label" : "BETRAG",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "BETRAG",
+      "sourceAlias" : "pr"
+    }, {
+      "label" : "FILIALE_ID",
+      "sourceTable" : "PREIS",
+      "sourceColumn" : "FILIALE_ID",
+      "sourceAlias" : "pr"
+    } ],
+    "rows" : [ {
+      "rowId" : "PREIS#16+PRODUKT#1",
+      "cells" : [ "Vollmilch 1 l", "0.99", "1" ]
+    }, {
+      "rowId" : "PREIS#17+PRODUKT#2",
+      "cells" : [ "Butter 250 g", "1.99", "1" ]
+    }, {
+      "rowId" : "PREIS#18+PRODUKT#5",
+      "cells" : [ "Spaghetti 500 g", "0.79", "2" ]
+    }, {
+      "rowId" : "PREIS#19+PRODUKT#7",
+      "cells" : [ "Vollmilchschokolade", "0.69", "3" ]
+    }, {
+      "rowId" : "PREIS#20+PRODUKT#3",
+      "cells" : [ "Toastbrot", "0.99", "1" ]
+    }, {
+      "rowId" : "PREIS#21+PRODUKT#1",
+      "cells" : [ "Vollmilch 1 l", "0.99", "2" ]
+    } ],
+    "rowCount" : 6,
+    "rowLimitHit" : false
+  },
+  "error" : null
+}

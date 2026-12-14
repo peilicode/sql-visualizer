@@ -44,6 +44,27 @@
         <p class="hint-small" data-i18n="backend.passwordNote"></p>
       </section>
 
+      <section id="tasks-panel" class="panel" aria-labelledby="tasks-h" hidden>
+        <h2 id="tasks-h" data-i18n="tasks.heading"></h2>
+        <label class="field-label" for="task-select" data-i18n="tasks.choose"></label>
+        <select id="task-select" class="select"></select>
+        <div id="task-card" class="task-card" hidden>
+          <p id="task-meta" class="task-meta"></p>
+          <p id="task-text" class="task-text"></p>
+          <p id="task-hint" class="hint task-hint" hidden></p>
+          <div class="inline">
+            <button id="task-check" class="btn btn-primary" type="button" data-i18n="tasks.check"></button>
+            <button id="task-hint-btn" class="btn" type="button" aria-controls="task-hint" aria-expanded="false"></button>
+            <button id="task-solution" class="btn btn-ghost" type="button" hidden></button>
+          </div>
+          <div id="task-feedback" class="task-feedback" role="status" aria-live="polite"></div>
+        </div>
+        <div class="inline task-progress">
+          <span id="task-progress"></span>
+          <button id="task-reset" class="btn btn-ghost" type="button" data-i18n="tasks.reset"></button>
+        </div>
+      </section>
+
       <section class="panel" aria-labelledby="query-h">
         <h2 id="query-h" data-i18n="query.heading"></h2>
         <label class="field-label" for="example-select" data-i18n="query.example"></label>

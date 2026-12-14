@@ -1,0 +1,203 @@
+{
+  "formatVersion" : "1.3",
+  "source" : "demo",
+  "dataset" : "schule",
+  "statement" : {
+    "sql" : "SELECT *\nFROM klasse",
+    "kind" : "SELECT",
+    "sources" : [ {
+      "table" : "KLASSE",
+      "alias" : null
+    } ]
+  },
+  "schema" : {
+    "tables" : [ {
+      "name" : "KLASSE",
+      "owner" : null,
+      "columns" : [ {
+        "name" : "ID",
+        "type" : "NUMBER",
+        "precision" : 3,
+        "scale" : 0,
+        "nullable" : false
+      }, {
+        "name" : "KLASSE",
+        "type" : "VARCHAR2",
+        "length" : 10,
+        "nullable" : false
+      } ],
+      "primaryKey" : {
+        "name" : "PK_KLASSE",
+        "columns" : [ "ID" ]
+      },
+      "uniqueKeys" : [ {
+        "name" : "UK_KLASSE_NAME",
+        "columns" : [ "KLASSE" ]
+      } ],
+      "foreignKeys" : [ ],
+      "checks" : [ ],
+      "rowCount" : 4
+    } ]
+  },
+  "entities" : {
+    "KLASSE#1" : {
+      "table" : "KLASSE",
+      "key" : {
+        "ID" : "1"
+      },
+      "values" : {
+        "ID" : "1",
+        "KLASSE" : "3AHIF"
+      }
+    },
+    "KLASSE#2" : {
+      "table" : "KLASSE",
+      "key" : {
+        "ID" : "2"
+      },
+      "values" : {
+        "ID" : "2",
+        "KLASSE" : "3BHIF"
+      }
+    },
+    "KLASSE#3" : {
+      "table" : "KLASSE",
+      "key" : {
+        "ID" : "3"
+      },
+      "values" : {
+        "ID" : "3",
+        "KLASSE" : "3CHIF"
+      }
+    },
+    "KLASSE#4" : {
+      "table" : "KLASSE",
+      "key" : {
+        "ID" : "4"
+      },
+      "values" : {
+        "ID" : "4",
+        "KLASSE" : "3DHIF"
+      }
+    }
+  },
+  "steps" : [ {
+    "id" : "from",
+    "clause" : "FROM",
+    "sqlRange" : {
+      "start" : 9,
+      "end" : 20
+    },
+    "explanation" : {
+      "key" : "step.from",
+      "params" : {
+        "table" : "KLASSE",
+        "rows" : 4
+      }
+    },
+    "columns" : [ {
+      "label" : "ID",
+      "sourceTable" : "KLASSE",
+      "sourceColumn" : "ID"
+    }, {
+      "label" : "KLASSE",
+      "sourceTable" : "KLASSE",
+      "sourceColumn" : "KLASSE"
+    } ],
+    "rows" : [ {
+      "rowId" : "KLASSE#1",
+      "entities" : [ "KLASSE#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "3AHIF" ]
+    }, {
+      "rowId" : "KLASSE#2",
+      "entities" : [ "KLASSE#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "3BHIF" ]
+    }, {
+      "rowId" : "KLASSE#3",
+      "entities" : [ "KLASSE#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "3CHIF" ]
+    }, {
+      "rowId" : "KLASSE#4",
+      "entities" : [ "KLASSE#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "3DHIF" ]
+    } ],
+    "rowCount" : 4,
+    "rowLimitHit" : false
+  }, {
+    "id" : "select",
+    "clause" : "SELECT",
+    "sqlRange" : {
+      "start" : 0,
+      "end" : 8
+    },
+    "explanation" : {
+      "key" : "step.select",
+      "params" : {
+        "columns" : "ID, KLASSE"
+      }
+    },
+    "columns" : [ {
+      "label" : "ID",
+      "sourceTable" : "KLASSE",
+      "sourceColumn" : "ID"
+    }, {
+      "label" : "KLASSE",
+      "sourceTable" : "KLASSE",
+      "sourceColumn" : "KLASSE"
+    } ],
+    "rows" : [ {
+      "rowId" : "KLASSE#1",
+      "entities" : [ "KLASSE#1" ],
+      "status" : "kept",
+      "cells" : [ "1", "3AHIF" ]
+    }, {
+      "rowId" : "KLASSE#2",
+      "entities" : [ "KLASSE#2" ],
+      "status" : "kept",
+      "cells" : [ "2", "3BHIF" ]
+    }, {
+      "rowId" : "KLASSE#3",
+      "entities" : [ "KLASSE#3" ],
+      "status" : "kept",
+      "cells" : [ "3", "3CHIF" ]
+    }, {
+      "rowId" : "KLASSE#4",
+      "entities" : [ "KLASSE#4" ],
+      "status" : "kept",
+      "cells" : [ "4", "3DHIF" ]
+    } ],
+    "rowCount" : 4,
+    "rowLimitHit" : false
+  } ],
+  "result" : {
+    "columns" : [ {
+      "label" : "ID",
+      "sourceTable" : "KLASSE",
+      "sourceColumn" : "ID"
+    }, {
+      "label" : "KLASSE",
+      "sourceTable" : "KLASSE",
+      "sourceColumn" : "KLASSE"
+    } ],
+    "rows" : [ {
+      "rowId" : "KLASSE#1",
+      "cells" : [ "1", "3AHIF" ]
+    }, {
+      "rowId" : "KLASSE#2",
+      "cells" : [ "2", "3BHIF" ]
+    }, {
+      "rowId" : "KLASSE#3",
+      "cells" : [ "3", "3CHIF" ]
+    }, {
+      "rowId" : "KLASSE#4",
+      "cells" : [ "4", "3DHIF" ]
+    } ],
+    "rowCount" : 4,
+    "rowLimitHit" : false
+  },
+  "error" : null
+}

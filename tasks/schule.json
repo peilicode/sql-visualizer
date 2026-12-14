@@ -1,0 +1,183 @@
+{
+  "formatVersion": "1.0",
+  "id": "schule",
+  "title": "Schule – Übungen",
+  "dataset": "schule",
+  "setup": "data/oracle/schule_setup.sql",
+  "tasks": [
+    {
+      "id": "s01",
+      "title": "Alle Klassen",
+      "topic": "FROM",
+      "kind": "SELECT",
+      "text": "Zeige alle Spalten und alle Zeilen der Tabelle KLASSE.",
+      "solution": "SELECT *\nFROM klasse",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      }
+    },
+    {
+      "id": "s02",
+      "title": "Gute Noten",
+      "topic": "WHERE",
+      "kind": "SELECT",
+      "text": "Zeige Name und Note aller Schüler:innen, deren Note besser als 3 ist.",
+      "solution": "SELECT name, note\nFROM schueler\nWHERE note < 3",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      },
+      "hint": "„Besser als 3“ heißt: kleiner als 3."
+    },
+    {
+      "id": "s03",
+      "title": "Noch keine Note",
+      "topic": "WHERE",
+      "kind": "SELECT",
+      "text": "Wer hat noch keine Note? Zeige die Namen.",
+      "solution": "SELECT name\nFROM schueler\nWHERE note IS NULL",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      },
+      "hint": "Mit = NULL findet Oracle nichts – dafür gibt es IS NULL."
+    },
+    {
+      "id": "s04",
+      "title": "Rangliste",
+      "topic": "ORDER BY",
+      "kind": "SELECT",
+      "text": "Zeige Name und Note aller Schüler:innen: die beste Note zuerst, bei gleicher Note alphabetisch nach Name. Wer keine Note hat, steht am Ende.",
+      "solution": "SELECT name, note\nFROM schueler\nORDER BY note, name",
+      "check": {
+        "ordered": true,
+        "columnNames": false
+      },
+      "hint": "Bei aufsteigender Sortierung stehen NULL-Werte in Oracle automatisch am Ende."
+    },
+    {
+      "id": "s05",
+      "title": "Die drei Besten",
+      "topic": "FETCH",
+      "kind": "SELECT",
+      "text": "Zeige Name und Note der drei Schüler:innen mit den besten Noten (bei gleicher Note alphabetisch). Schüler:innen ohne Note zählen nicht.",
+      "solution": "SELECT name, note\nFROM schueler\nWHERE note IS NOT NULL\nORDER BY note, name\nFETCH FIRST 3 ROWS ONLY",
+      "check": {
+        "ordered": true,
+        "columnNames": false
+      },
+      "hint": "Erst sortieren, dann mit FETCH FIRST abschneiden."
+    },
+    {
+      "id": "s06",
+      "title": "Wer ist in welcher Klasse?",
+      "topic": "JOIN",
+      "kind": "SELECT",
+      "text": "Zeige für jede Schülerin und jeden Schüler mit Klasse den Namen und die Klassenbezeichnung.",
+      "solution": "SELECT s.name, k.klasse\nFROM schueler s\nJOIN klasse k ON k.id = s.klasse_id",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      },
+      "hint": "Ein INNER JOIN zeigt nur Zeilen, die einen Partner haben."
+    },
+    {
+      "id": "s07",
+      "title": "Auch leere Klassen",
+      "topic": "LEFT JOIN",
+      "kind": "SELECT",
+      "text": "Zeige alle Klassen mit den Namen ihrer Schüler:innen (Klasse, Name) – auch Klassen, in denen niemand ist.",
+      "solution": "SELECT k.klasse, s.name\nFROM klasse k\nLEFT JOIN schueler s ON s.klasse_id = k.id",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      },
+      "hint": "Die Tabelle, von der alle Zeilen bleiben sollen, steht links vom LEFT JOIN."
+    },
+    {
+      "id": "s08",
+      "title": "Klassengröße",
+      "topic": "GROUP BY",
+      "kind": "SELECT",
+      "text": "Wie viele Schüler:innen hat jede Klasse? Zeige die Klassenbezeichnung und die Anzahl – nur Klassen mit mindestens einer Person.",
+      "solution": "SELECT k.klasse, COUNT(*) AS anzahl\nFROM schueler s\nJOIN klasse k ON k.id = s.klasse_id\nGROUP BY k.klasse",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      }
+    },
+    {
+      "id": "s09",
+      "title": "Beste und schlechteste Note",
+      "topic": "GROUP BY",
+      "kind": "SELECT",
+      "text": "Zeige für jede klasse_id die beste und die schlechteste Note (auch für Schüler:innen ohne Klasse).",
+      "solution": "SELECT klasse_id, MIN(note) AS beste, MAX(note) AS schlechteste\nFROM schueler\nGROUP BY klasse_id",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      },
+      "hint": "NULL bildet bei GROUP BY eine eigene Gruppe."
+    },
+    {
+      "id": "s10",
+      "title": "Große Klassen",
+      "topic": "HAVING",
+      "kind": "SELECT",
+      "text": "Welche klasse_id hat mindestens 3 Schüler:innen? Zeige klasse_id und die Anzahl.",
+      "solution": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nHAVING COUNT(*) >= 3",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      },
+      "hint": "Bedingungen auf Gruppen (COUNT, AVG …) gehören ins HAVING, nicht ins WHERE."
+    },
+    {
+      "id": "s11",
+      "title": "Welche Noten gibt es?",
+      "topic": "DISTINCT",
+      "kind": "SELECT",
+      "text": "Welche Noten kommen vor? Jede Note soll nur einmal erscheinen.",
+      "solution": "SELECT DISTINCT note\nFROM schueler",
+      "check": {
+        "ordered": false,
+        "columnNames": false
+      }
+    },
+    {
+      "id": "s12",
+      "title": "Ivo bekommt eine Note",
+      "topic": "UPDATE",
+      "kind": "UPDATE",
+      "text": "Ivo bekommt die Note 2. Ändere seine Zeile.",
+      "solution": "UPDATE schueler\nSET note = 2\nWHERE name = 'Ivo'",
+      "check": {
+        "table": "SCHUELER"
+      },
+      "hint": "Ohne WHERE würden alle Schüler:innen die Note 2 bekommen."
+    },
+    {
+      "id": "s13",
+      "title": "Neue Klasse",
+      "topic": "INSERT",
+      "kind": "INSERT",
+      "text": "Lege die Klasse 3EHIF mit der id 5 an.",
+      "solution": "INSERT INTO klasse (id, klasse)\nVALUES (5, '3EHIF')",
+      "check": {
+        "table": "KLASSE"
+      }
+    },
+    {
+      "id": "s14",
+      "title": "Ohne Klasse",
+      "topic": "DELETE",
+      "kind": "DELETE",
+      "text": "Lösche alle Schüler:innen, die keiner Klasse zugeordnet sind.",
+      "solution": "DELETE FROM schueler\nWHERE klasse_id IS NULL",
+      "check": {
+        "table": "SCHUELER"
+      }
+    }
+  ]
+}

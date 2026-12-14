@@ -11,6 +11,7 @@ import { computeErd, ddlVisibility, ddlStepKind } from "../../frontend/js/core/e
 import { initialPlayer, playerReducer } from "../../frontend/js/core/player.js";
 import { FIGURE_LIMIT, GEOMETRY } from "../../frontend/js/core/constants.js";
 import strings from "../../frontend/js/i18n/de-AT.js";
+import { PROGRESS_KEY, flattenTasks, parseProgress, recordAttempt, serializeProgress, isSolved, attempts, countSolved, taskKey } from "../../frontend/js/core/tasks.js";
 
 const results = [];
 async function test(name, fn) {
@@ -48,6 +49,39 @@ await test("i18n: every key used by demo files exists in de-AT", async () => {
     for (const m of msgs) if (!i.has(m.key)) missing.add(m.key);
   }
   eq([...missing], []);
+});
+
+// ---------------------------------------------------------------- tasks
+await test("tasks: progress parse, attempts, solved stays solved, broken storage", () => {
+  eq(parseProgress(null), { version: 1, tasks: {} });
+  eq(parseProgress("{nope"), { version: 1, tasks: {} });
+  eq(parseProgress('{"tasks":{"x":{"solved":true},"a/b":{"solved":"yes","attempts":-3},"c/d":{"solved":true,"attempts":2}}}').tasks,
+    { "a/b": { solved: false, attempts: 0 }, "c/d": { solved: true, attempts: 2 } });
+  let p = parseProgress(null);
+  p = recordAttempt(p, "schule/s01", false);
+  p = recordAttempt(p, "schule/s01", true);
+  p = recordAttempt(p, "schule/s01", false);
+  ok(isSolved(p, "schule/s01") && attempts(p, "schule/s01") === 3, "solved after 3 attempts");
+  eq(parseProgress(serializeProgress(p)), p);
+  eq(PROGRESS_KEY, "sqlbuehne.progress.v1");
+  eq(taskKey("esl", "e01"), "esl/e01");
+});
+await test("tasks: demo index lists every task with a recorded, animatable solution", async () => {
+  const index = await fetchJson(DEMO + "tasks/index.json");
+  const list = flattenTasks(index);
+  ok(list.length >= 20, `tasks: ${list.length}`);
+  eq(countSolved(recordAttempt(parseProgress(null), list[0].key, true), list), { solved: 1, total: list.length });
+  const i = createTranslator(strings);
+  const problems = [];
+  for (const { key, set, task } of list) {
+    ok(!("solution" in task), `${key}: solution SQL in the demo index`);
+    const doc = await fetchJson(DEMO + task.file);
+    const mapping = await fetchJson(`${DEMO}mappings/${set.dataset}.json`).catch(() => null);
+    const model = buildModel(doc, mapping);
+    if (model.warnings.length) problems.push(`${key}: ${model.warnings.join("; ")}`);
+    for (const s of doc.steps) for (const m of [s.explanation, ...(s.hints || [])]) if (!i.has(m.key)) problems.push(`${key}: ${m.key}`);
+  }
+  eq(problems, []);
 });
 
 // ---------------------------------------------------------------- format

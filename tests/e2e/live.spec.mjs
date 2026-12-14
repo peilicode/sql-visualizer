@@ -149,6 +149,47 @@ test("live: DDL runs only after the dialog and builds the schema view", async ({
   expect(errors).toEqual([]);
 });
 
+test("live: tasks are checked on Oracle with a diagnosis, the solution unlocks after the first check", async ({ page }) => {
+  const errors = await connected(page);
+  await page.selectOption("#task-select", "schule/s04");
+  await expect(page.locator("#task-solution")).toBeDisabled();
+  // wrong order
+  await page.fill("#sql-input", "SELECT name, note FROM schueler ORDER BY name");
+  await page.click("#task-check");
+  await expect(page.locator("#task-feedback")).toHaveClass(/is-warn/);
+  await expect(page.locator("#task-feedback")).toContainText("Reihenfolge");
+  await expect(page.locator("#step-counter")).toHaveText(/Schritt 1 von \d+/); // own statement on the stage
+  await expect(page.locator("#task-solution")).toBeEnabled();
+  // rows missing: example table
+  await page.fill("#sql-input", "SELECT name, note FROM schueler WHERE note < 4 ORDER BY note, name");
+  await page.click("#task-check");
+  await expect(page.locator("#task-feedback table.result")).toBeVisible();
+  await expect(page.locator("#task-feedback")).toContainText("fehlen");
+  // correct
+  await page.fill("#sql-input", "SELECT name, note\nFROM schueler\nORDER BY note, name");
+  await page.click("#task-check");
+  await expect(page.locator("#task-feedback")).toHaveClass(/is-ok/);
+  await expect(page.locator("#task-progress")).toContainText("1 von");
+  await expect(page.locator("#task-select option[value='schule/s04']")).toContainText("✓");
+  // DML task: dry run, nothing saved
+  await page.selectOption("#task-select", "schule/s12");
+  await page.fill("#sql-input", "UPDATE schueler SET note = 2");
+  await page.click("#task-check");
+  await expect(page.locator("#task-feedback")).toContainText("danach");
+  await page.click("#task-solution");
+  await expect(page.locator("#sql-input")).toHaveValue(/WHERE name = 'Ivo'/);
+  await expect(page.locator("#task-feedback")).toContainText("Musterlösung");
+  await page.screenshot({ path: "test-results/live-task.png", fullPage: true });
+  // a DDL statement is never run by a check
+  await page.selectOption("#task-select", "schule/s01");
+  await page.fill("#sql-input", "DROP TABLE schueler");
+  await page.click("#task-check");
+  await expect(page.locator("#task-feedback")).toContainText("SELECT");
+  await run(page, "SELECT COUNT(*) AS n FROM schueler WHERE note = 2");
+  await expect(page.locator("table.result")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("live: a reload without token explains how to get back in", async ({ page }) => {
   await page.goto(new globalThis.URL(URL).origin + "/");
   await expect(page.locator("#query-status")).toContainText("#token=");

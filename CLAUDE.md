@@ -40,7 +40,7 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 | SQL scope v1 | SELECT/WHERE/ORDER BY, all JOINs incl. `(+)` and comma joins, GROUP BY/HAVING/aggregates, DISTINCT, FETCH FIRST, aliases, expressions (CASE, NVL, functions), DML, DDL (keys, constraints, indexes). |
 | DML | Dry run, rolled back by default; optional "wirklich speichern". The UI warns that triggers/sequences are not undone. |
 | DDL | Runs for real after a German confirmation dialog that shows the target schema and object names (Oracle commits DDL implicitly). |
-| Tasks / auto-check | Later milestone. |
+| Tasks / auto-check | M7 (2026-12-14): backend checks SELECT and DML tasks against the solution on the student's own data; demo lists tasks and plays recorded solutions; practice set in `tasks/`, teachers' own in gitignored `tasks-local/`; progress in localStorage only. Details in plan.md. |
 | Devices | Chrome/Edge, Safari (macOS/iPad), phones. |
 | Tooling | `tools/validate_json.py` (project-local `.venv`), core/UI tests in headless Chrome (`tools/run_browser_tests.sh`), Playwright smoke tests in Chromium + WebKit, desktop and phone (`tools/run_e2e.sh`; Node via Homebrew, approved 2026-12-11; npm cache and browsers stay in `tests/e2e/`); backend: JDK 21 via Homebrew `openjdk@21` (keg-only, not on PATH), Gradle wrapper, Podman VM 4 GiB with `gvenzl/oracle-free`, Testcontainers for backend tests. **Students never need dev tooling.** |
 
@@ -78,6 +78,7 @@ Accessibility: 44 px touch targets, real buttons, `aria-live` explanations, `pre
 
 - Demo locally: `cd frontend && python3 -m http.server 8000`, then open http://localhost:8000
 - Regenerate demo step files from `data/oracle/*.sql`: `python3 tools/gen_demo.py` (never hand-edit `frontend/demo/schule|esl/*.json`)
+- Record the demo solution animations of `tasks/*.json` with Oracle: `tools/record_tasks.sh` (writes `frontend/demo/tasks/`; never hand-edit those files; rerun after changing a task or the steppers)
 - Validate JSON: `.venv/bin/python tools/validate_json.py` (setup: `python3 -m venv .venv && .venv/bin/pip install jsonschema`)
 - Browser tests (core unit tests + UI smoke test, headless Chrome, no Node): `tools/run_browser_tests.sh`
 - Phone/tablet preview: serve the repo root, open `/tests/browser/viewport.html#<example>@<step>`
@@ -87,4 +88,4 @@ Accessibility: 44 px touch targets, real buttons, `aria-live` explanations, `pre
 - Dev database (Oracle Free in Podman, 127.0.0.1:1521/FREEPDB1, password in gitignored `.local/dev-db.env`): `tools/dev_db.sh start|stop|status|load`
 - Backend tests (unit + every demo SELECT/DML/DDL file compared with real Oracle, DML/DDL in a throwaway user; backend step docs validated): `tools/run_backend_tests.sh`
 - Live browser check (backend + dev DB): `tools/run_live_check.sh`
-- Run all checks (generate, validate, browser tests, e2e, backend tests, live check) before every commit.
+- Run all checks (generate, record tasks, validate, browser tests, e2e, backend tests, live check) before every commit.

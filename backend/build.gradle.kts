@@ -27,7 +27,7 @@ dependencies {
 }
 
 tasks.test {
-    useJUnitPlatform { excludeTags("oracle") }
+    useJUnitPlatform { excludeTags("oracle", "record") }
     systemProperty("sqlbuehne.repoRoot", rootDir.parentFile.absolutePath)
 }
 
@@ -45,6 +45,18 @@ val oracleTest by tasks.registering(Test::class) {
     systemProperty("sqlbuehne.dumpDir", dump.absolutePath)
     doFirst { dump.deleteRecursively() } // step documents written by the tests, checked by validate_json.py
     testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+}
+
+// Records the solution animations of tasks/*.json for demo mode: ./gradlew recordTasks (tools/record_tasks.sh)
+val recordTasks by tasks.registering(Test::class) {
+    description = "Writes frontend/demo/tasks/ from tasks/*.json using Oracle."
+    group = "application"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("record") }
+    outputs.upToDateWhen { false }
+    systemProperty("sqlbuehne.repoRoot", rootDir.parentFile.absolutePath)
+    testLogging { events("passed", "failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
 
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {

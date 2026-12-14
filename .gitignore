@@ -54,3 +54,6 @@ tests/e2e/playwright-report/
 
 # Local dev database password (tools/dev_db.sh)
 .local/
+
+# Teachers' own task sets (graded tasks, never public)
+tasks-local/

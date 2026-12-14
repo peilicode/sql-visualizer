@@ -18,6 +18,8 @@ import { ddlStepKind } from "../core/erd.js";
 import { createBackend, servedByBackend, takeToken } from "./backend.js";
 import { createConnectionView } from "./connection-view.js";
 import { createConfirmView } from "./confirm-view.js";
+import { createTasksView } from "./tasks-view.js";
+import { PROGRESS_KEY, flattenTasks, parseProgress, recordAttempt, serializeProgress } from "../core/tasks.js";
 
 const DEMO_BASE = "demo/";
 const i18n = createTranslator(strings);
@@ -35,6 +37,10 @@ const app = {
   file: null,         // demo file shown, or null for a statement run on Oracle
   backend: null,      // API client when started from the local backend
   connected: false,
+  tasks: [],          // flat task list (demo index or backend list)
+  task: null,         // chosen task entry
+  progress: parseProgress(null),
+  checked: new Set(), // tasks checked since this page was opened (backend unlocks the solution then)
 };
 
 const stage = createStageView($("stage"), $("legend"), i18n);
@@ -49,6 +55,7 @@ const editor = createEditorView($("sql-input"), $("sql-highlight"), {
 const controls = createControlsView(i18n, { onAction: dispatch });
 const connection = createConnectionView(i18n, { onConnect: connect, onDisconnect: disconnect });
 const confirmDialog = createConfirmView($("confirm-dialog"));
+const tasks = createTasksView(i18n, { onSelect: selectTask, onCheck: checkTask, onSolution: showSolution, onReset: resetProgress });
 
 applyStaticI18n(document, i18n);
 document.title = i18n.t("app.title");
@@ -102,6 +109,13 @@ async function init() {
   }
   // Deep link: #<file>[@<step number>], e.g. #schule/01-where-order-by.json@3
   const [hashFile, hashStep] = decodeURIComponent(location.hash.slice(1)).split("@");
+  app.progress = parseProgress(readStorage(PROGRESS_KEY));
+  await loadTasks();
+  if (/^tasks\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.json$/.test(hashFile || "")) {
+    $("example-select").value = "";
+    await loadExample(hashFile); // a recorded task solution
+    return;
+  }
   const first = app.examples.find((e) => e.file === hashFile) || app.examples[0];
   if (first) {
     select.value = first.file;
@@ -353,6 +367,135 @@ function commitDialog(c) {
     ],
     okText: i18n.t("confirm.commit.ok"),
   };
+}
+
+// ------------------------------------------------------------------ tasks
+
+/** Task list: from the backend (repo set + teachers' local sets) or the demo index (recorded solutions). */
+async function loadTasks() {
+  let index = null;
+  try {
+    index = app.backend ? await app.backend.tasks() : await fetchJson(`${DEMO_BASE}tasks/index.json`);
+  } catch (err) {
+    console.warn("tasks not loaded", err);
+  }
+  app.tasks = flattenTasks(index);
+  tasks.setTasks(app.tasks, app.progress);
+}
+
+function selectTask(key) {
+  app.task = app.tasks.find((t) => t.key === key) || null;
+  tasks.show(app.task);
+  updateSolutionButton();
+}
+
+function updateSolutionButton() {
+  const t = app.task?.task;
+  if (!t || t.showSolution === false) tasks.setSolution(null, false);
+  else if (app.backend) tasks.setSolution("show", app.checked.has(app.task.key));
+  else tasks.setSolution("watch", Boolean(t.file));
+}
+
+async function checkTask() {
+  const entry = app.task;
+  if (!entry) return;
+  if (!app.backend) {
+    tasks.showMessage(i18n.t("tasks.needBackend"), "is-warn");
+    return;
+  }
+  if (!app.connected) {
+    tasks.showMessage(i18n.t("tasks.connectFirst"), "is-warn");
+    return;
+  }
+  const token = ++app.loadToken;
+  stopTimer();
+  tasks.setBusy(true);
+  tasks.showMessage(i18n.t("tasks.checking"));
+  try {
+    const res = await app.backend.checkTask(entry.set.id, entry.task.id, editor.value());
+    if (token !== app.loadToken) return;
+    app.checked.add(entry.key);
+    app.progress = recordAttempt(app.progress, entry.key, res.correct === true);
+    writeStorage(PROGRESS_KEY, serializeProgress(app.progress));
+    tasks.refresh(app.progress);
+    updateSolutionButton();
+    if (res.doc) {
+      $("example-select").value = "";
+      setQueryStatus("", "");
+      showDoc(res.doc, await loadMapping(res.doc.dataset), null);
+      if (!stepless()) dispatch({ type: "play" });
+    }
+    tasks.showResult(res, entry.task.kind !== "SELECT");
+  } catch (err) {
+    tasks.showMessage(apiErrorText(err), "is-warn");
+    if (err.key === "api.notConnected" || err.key === "api.connectionLost") setConnected(null);
+  } finally {
+    tasks.setBusy(false);
+  }
+}
+
+/** Demo: plays the recorded solution. Backend: runs the solution as a dry run on the student's data. */
+async function showSolution() {
+  const entry = app.task;
+  if (!entry) return;
+  if (!app.backend) {
+    $("example-select").value = "";
+    await loadExample(entry.task.file);
+    if (app.model && !stepless()) dispatch({ type: "play" });
+    tasks.showMessage(i18n.t("tasks.solutionDemo"));
+    return;
+  }
+  const token = ++app.loadToken;
+  stopTimer();
+  try {
+    const res = await app.backend.taskSolution(entry.set.id, entry.task.id);
+    if (token !== app.loadToken) return;
+    $("example-select").value = "";
+    setQueryStatus("", "");
+    showDoc(res.doc, await loadMapping(res.doc.dataset), null);
+    if (!stepless()) dispatch({ type: "play" });
+    tasks.showMessage(i18n.t("tasks.solutionLive"));
+  } catch (err) {
+    tasks.showMessage(apiErrorText(err), "is-warn");
+    if (err.key === "api.notConnected" || err.key === "api.connectionLost") setConnected(null);
+  }
+}
+
+async function resetProgress() {
+  const yes = await confirmDialog.ask({
+    heading: i18n.t("tasks.resetTitle"),
+    lines: [{ text: i18n.t("tasks.resetBody"), warn: true }],
+    okText: i18n.t("tasks.resetOk"),
+  });
+  if (!yes) return;
+  app.progress = parseProgress(null);
+  removeStorage(PROGRESS_KEY);
+  tasks.refresh(app.progress);
+}
+
+// localStorage can be unavailable (private mode, blocked storage): progress then lasts for this page only.
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* not stored */
+  }
+}
+
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* nothing stored */
+  }
 }
 
 async function startBackendMode() {
