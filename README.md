@@ -2,8 +2,9 @@
 
 Ein Lernwerkzeug für **Oracle SQL**: Du gibst eine Abfrage ein und siehst zu, wie jede Klausel die Zeilen bewegt. Jede Zeile ist eine kleine Figur. Sie steht im Regal (FROM), fällt durchs Sieb (WHERE), bekommt ein neues Namensschild (SELECT) und stellt sich in die richtige Reihenfolge (ORDER BY).
 
-> **Stand:** Meilenstein 1 – Demo-Modus mit vorbereiteten Beispielen (SELECT, WHERE, ORDER BY, FETCH FIRST, Ausdrücke).
-> Eigene Abfragen gegen deine Oracle-Datenbank kommen mit dem Java-Backend in einem späteren Meilenstein.
+> **Stand:** Meilenstein 5 – Demo-Modus mit vorbereiteten Beispielen (SELECT, JOIN, GROUP BY, DML, DDL) und
+> lokales Backend: **eigene SELECT-Abfragen** laufen Schritt für Schritt gegen deine eigene Oracle-Datenbank.
+> INSERT, UPDATE, DELETE und DDL gegen die echte Datenbank kommen im nächsten Meilenstein.
 
 ## Demo starten
 
@@ -18,6 +19,30 @@ python3 -m http.server 8000
 Dann im Browser öffnen: <http://localhost:8000>
 
 Mehr Details: [docs/demo-starten.md](docs/demo-starten.md)
+
+## Mit deiner eigenen Oracle-Datenbank (lokales Backend)
+
+Du brauchst **Java 21** (JDK, z. B. Eclipse Temurin 21) und eine Oracle-Datenbank, auf die du zugreifen darfst
+(z. B. Oracle Free auf deinem Rechner oder die Schuldatenbank).
+
+```bash
+./start.sh        # macOS / Linux
+start.cmd         # Windows
+```
+
+Beim ersten Start lädt Gradle die nötigen Bibliotheken (dauert etwas). Dann öffnet sich der Browser mit einem
+Link wie `http://127.0.0.1:8421/#token=…`. Trag oben deine Verbindung ein (Host, Port, Service-Name, Benutzer,
+Passwort) und klick auf „Verbinden“. Ab jetzt läuft „Ausführen“ gegen deine Datenbank.
+
+Sicherheit:
+- Das Backend ist nur auf deinem eigenen Rechner erreichbar (127.0.0.1) und nur mit dem Link aus dem Startfenster.
+- Es führt nur **eine SELECT-Abfrage** aus, in einer **nur lesenden** Transaktion, mit Zeitlimit (10 s) und
+  höchstens 500 Zeilen pro Schritt. Es wird nichts geändert.
+- Das Passwort bleibt nur im Arbeitsspeicher. Es wird nicht gespeichert und nicht protokolliert.
+- Was die Bühne noch nicht Schritt für Schritt zeigen kann (z. B. UNION, WITH, analytische Funktionen), läuft
+  trotzdem: Du siehst dann das Ergebnis und einen Hinweis.
+
+Mehr Details: [docs/backend-starten.md](docs/backend-starten.md)
 
 ## Was kann die Demo?
 
@@ -54,6 +79,7 @@ Die Skripte in [`data/oracle/`](data/oracle/) legen die Beispieltabellen in dein
 | Ordner | Inhalt |
 |---|---|
 | `frontend/` | Die Web-App (ohne Build-Schritt). Wird so wie sie ist veröffentlicht. |
+| `backend/` | Lokales Java-Backend (Spring Boot, Gradle) für eigene Abfragen gegen Oracle |
 | `frontend/demo/` | Vorbereitete Beispiele (Schritt-Dateien) und Figuren-Zuordnungen |
 | `schema/` | JSON-Schemas für Schritt-Dateien und Zuordnungsdateien |
 | `data/oracle/` | Oracle-Skripte für die Beispieldaten |
@@ -65,6 +91,7 @@ Dokumentation:
 [Schritt-Format](docs/schritt-format.md) ·
 [Zuordnungsdatei für Figuren](docs/zuordnungsdatei.md) ·
 [Demo starten](docs/demo-starten.md) ·
+[Backend starten](docs/backend-starten.md) ·
 [Entwicklungsplan](docs/dev/plan.md)
 
 ## Für Entwickler:innen
@@ -82,6 +109,15 @@ tools/run_browser_tests.sh
 # Smoke-Tests in Chromium und WebKit (Safari), Desktop und Handy (braucht Node;
 # beim ersten Mal mit --install, lädt ca. 1 GB Browser nach tests/e2e/.browsers)
 tools/run_e2e.sh
+
+# Entwicklungs-Datenbank: Oracle Free in Podman, nur auf 127.0.0.1 (Passwort in .local/, nicht im Repo)
+tools/dev_db.sh start
+
+# Backend-Tests: Unit-Tests + Vergleich aller Demo-SELECTs mit einer echten Oracle (braucht Podman)
+tools/run_backend_tests.sh
+
+# Live-Test im Browser: Backend + Entwicklungs-Datenbank
+tools/run_live_check.sh
 ```
 
 Alle Namen, Adressen und Personen in den Beispieldaten sind frei erfunden.

@@ -124,3 +124,11 @@ table.result tr.is-removed td.cell { text-decoration: line-through; text-decorat
 .tag-status.is-unmatched { color: var(--text-2); font-style: italic; }
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* --- Connection form (backend mode) */
+.conn-grid { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 0.75rem; align-items: center; }
+.conn-grid .field-label { margin: 0; }
+.input-wide { max-width: none; width: 100%; }
+.connection-form .inline { margin-top: 0.75rem; }
+.hint-small { font-size: 0.85rem; color: var(--text-2); margin: 0.4rem 0 0; }
+.stage-message { padding: 1.25rem; color: var(--text-2); margin: 0; }

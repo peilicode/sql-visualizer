@@ -80,7 +80,7 @@
   "result": null,
   "error": {
     "code": "ORA-00979",
-    "message": "ORA-00979: not a GROUP BY expression",
+    "message": "ORA-00979: \"S\".\"NAME\": must appear in the GROUP BY clause or be used in an aggregate function",
     "friendly": {
       "key": "error.notGroupBy",
       "params": {

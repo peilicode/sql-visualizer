@@ -594,7 +594,7 @@
       },
       "columns": [
         {
-          "label": "K.KLASSE",
+          "label": "KLASSE",
           "sourceTable": "KLASSE",
           "sourceColumn": "KLASSE",
           "sourceAlias": "k"

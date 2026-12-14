@@ -51,3 +51,6 @@ tests/e2e/.browsers/
 tests/e2e/.npm-cache/
 tests/e2e/test-results/
 tests/e2e/playwright-report/
+
+# Local dev database password (tools/dev_db.sh)
+.local/

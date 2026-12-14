@@ -20,6 +20,30 @@
 
   <main class="app">
     <div class="col col-left">
+      <section id="connection-panel" class="panel" aria-labelledby="conn-h" hidden>
+        <h2 id="conn-h" data-i18n="backend.heading"></h2>
+        <form id="connection-form" class="connection-form" autocomplete="off" novalidate>
+          <div class="conn-grid">
+            <label class="field-label" for="conn-host" data-i18n="backend.host"></label>
+            <input id="conn-host" class="input input-wide" value="127.0.0.1" spellcheck="false" autocapitalize="off">
+            <label class="field-label" for="conn-port" data-i18n="backend.port"></label>
+            <input id="conn-port" class="input" type="number" min="1" max="65535" value="1521" inputmode="numeric">
+            <label class="field-label" for="conn-service" data-i18n="backend.service"></label>
+            <input id="conn-service" class="input input-wide" value="FREEPDB1" spellcheck="false" autocapitalize="off">
+            <label class="field-label" for="conn-user" data-i18n="backend.user"></label>
+            <input id="conn-user" class="input input-wide" spellcheck="false" autocapitalize="off" autocomplete="off">
+            <label class="field-label" for="conn-password" data-i18n="backend.password"></label>
+            <input id="conn-password" class="input input-wide" type="password" autocomplete="off">
+          </div>
+          <div class="inline">
+            <button id="btn-connect" class="btn btn-primary" type="submit" data-i18n="backend.connect"></button>
+            <button id="btn-disconnect" class="btn" type="button" hidden data-i18n="backend.disconnect"></button>
+          </div>
+        </form>
+        <p id="connection-status" class="status" role="status" aria-live="polite"></p>
+        <p class="hint-small" data-i18n="backend.passwordNote"></p>
+      </section>
+
       <section class="panel" aria-labelledby="query-h">
         <h2 id="query-h" data-i18n="query.heading"></h2>
         <label class="field-label" for="example-select" data-i18n="query.example"></label>

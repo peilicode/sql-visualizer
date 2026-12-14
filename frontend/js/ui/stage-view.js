@@ -328,13 +328,22 @@ export function createStageView(stageRoot, legendRoot, i18n) {
     chipEls = new Map();
   }
 
+  /** Empty stage with a short text (e.g. a result the stage cannot animate yet). */
+  function showMessage(text) {
+    showError();
+    const p = document.createElement("p");
+    p.className = "stage-message";
+    p.textContent = text;
+    stageRoot.append(p);
+  }
+
   /** Scale transition times with playback speed. */
   function setSpeed(speed, moveMs, fadeMs) {
     stageRoot.style.setProperty("--move-ms", `${Math.round(moveMs / speed)}ms`);
     stageRoot.style.setProperty("--fade-ms", `${Math.round(fadeMs / speed)}ms`);
   }
 
-  return { reset, render, showError, setSpeed };
+  return { reset, render, showError, showMessage, setSpeed };
 }
 
 function transformOf(f) {

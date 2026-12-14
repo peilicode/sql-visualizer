@@ -13,7 +13,7 @@ Usage:  python3 tools/gen_demo.py   (then: .venv/bin/python tools/validate_json.
 """
 import json
 import re
-from decimal import Decimal, localcontext
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from functools import cmp_to_key
 from pathlib import Path
 
@@ -515,12 +515,24 @@ def build(spec):
 
 
 def fmt_num(d):
-    """Oracle-like NUMBER text: no exponent, no trailing zeros, at most 38 significant digits."""
+    """Oracle-like NUMBER text: no exponent, no trailing zeros, at most 40 significant digits."""
     with localcontext() as ctx:
-        ctx.prec = 38
+        ctx.prec = 40
         d = +d
     t = format(d.normalize(), "f")
     return "0" if t in ("-0", "") else t
+
+
+def oracle_number(d):
+    """Round like Oracle NUMBER: 20 base-100 digits, i.e. 40 significant decimal digits when the leading
+    base-100 digit has two decimal digits, else 39 (checked against Oracle 23.26: AVG = 61.66…67 with 38 decimals)."""
+    if d == 0:
+        return d
+    adj = d.adjusted()
+    sig = 40 if adj % 2 else 39
+    with localcontext() as ctx:
+        ctx.prec = 80
+        return d.quantize(Decimal(1).scaleb(adj - sig + 1), rounding=ROUND_HALF_UP)
 
 
 def aggregate(a, rows):
@@ -547,8 +559,8 @@ def aggregate(a, rows):
     if f == "SUM":
         return fmt_num(total)
     with localcontext() as ctx:
-        ctx.prec = 38
-        return fmt_num(total / len(vals))
+        ctx.prec = 60
+        return fmt_num(oracle_number(total / len(vals)))
 
 
 AGG_RE = re.compile(r"^\s*(COUNT|SUM|AVG|MIN|MAX|ROUND)\s*\(\s*(?:\w+\.)?(\w+|\*)", re.I)
@@ -944,7 +956,7 @@ GROUP_SPECS = [
                    "condition": "s.klasse_id = k.id", "on": lambda t, s: s["KLASSE_ID"] == t["k"]["ID"],
                    "fk": ("s", "FK_SCHUELER_KLASSE", "k"), "hints": ["hint.join.outerNull"]}],
         "group": {"text": "GROUP BY k.klasse", "expressions": ["k.klasse"],
-                  "keys": [("K.KLASSE", lambda t: t["k"]["KLASSE"], ("k", "KLASSE"))],
+                  "keys": [("KLASSE", lambda t: t["k"]["KLASSE"], ("k", "KLASSE"))],
                   "aggregates": [agg("COUNT(s.id)", "COUNT", "s.id", lambda t: t["s"]["ID"] if t["s"] else None)],
                   "hints": ["hint.group.countZeroJoin"]},
         "select": {"text": "SELECT k.klasse, COUNT(s.id) AS anzahl", "columns": [
@@ -955,7 +967,7 @@ GROUP_SPECS = [
     {
         "file": "esl/06-status-gruppen.json", "dataset": "esl", "title": "Preisschilder pro Status mit Ø Akku",
         "sql": ("SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\n"
-                "FROM esl\nGROUP BY status\nORDER BY anzahl DESC"),
+                "FROM esl\nGROUP BY status\nORDER BY anzahl DESC, status"),
         "table": "ESL", "fromText": "FROM esl",
         "group": {"text": "GROUP BY status", "expressions": ["status"], "keys": [("STATUS", get("STATUS"), "STATUS")],
                   "aggregates": [COUNT_STAR, agg("AVG(batterie_prozent)", "AVG", "batterie_prozent",
@@ -965,8 +977,9 @@ GROUP_SPECS = [
             ("STATUS", gkey(), "STATUS", None), ("ANZAHL", gagg("COUNT(*)"), None, "COUNT(*)"),
             ("AKKU", lambda g: oracle_round(g["agg"]["AVG(batterie_prozent)"], 1), None,
              "ROUND(AVG(batterie_prozent), 1)")]},
-        "order": {"text": "ORDER BY anzahl DESC", "keysText": "anzahl DESC",
-                  "keys": [{"label": "anzahl", "fn": gagg("COUNT(*)"), "dir": "DESC", "nulls": "FIRST"}]},
+        "order": {"text": "ORDER BY anzahl DESC, status", "keysText": "anzahl DESC, status",
+                  "keys": [{"label": "anzahl", "fn": gagg("COUNT(*)"), "dir": "DESC", "nulls": "FIRST"},
+                           {"label": "status", "fn": gkey(), "dir": "ASC", "nulls": "LAST"}]},
     },
     {
         "file": "esl/07-preistyp.json", "dataset": "esl", "title": "Billigster und teuerster Preis pro Preistyp",
@@ -1001,8 +1014,7 @@ GROUP_SPECS = [
 
 
 def group_error_example():
-    """ORA-00979: a column in SELECT that is neither grouped nor aggregated. Classic message text as
-    documented for older releases; newer releases word it differently. Re-record against Oracle Free in M5."""
+    """ORA-00979: a column in SELECT that is neither grouped nor aggregated (text recorded from Oracle 23.26)."""
     sql = "SELECT s.name, COUNT(*)\nFROM schueler s\nGROUP BY s.klasse_id"
     meta = TABLES["SCHUELER"]
     return {
@@ -1010,15 +1022,14 @@ def group_error_example():
         "statement": {"sql": sql, "kind": "SELECT", "sources": [{"table": "SCHUELER", "alias": "s"}]},
         "schema": {"tables": [dict(name="SCHUELER", owner=None, **meta, rowCount=len(DATA["schule"]["SCHUELER"]))]},
         "entities": {}, "steps": [], "result": None,
-        "error": {"code": "ORA-00979", "message": "ORA-00979: not a GROUP BY expression",
+        "error": {"code": "ORA-00979", "message": 'ORA-00979: "S"."NAME": must appear in the GROUP BY clause or be used in an aggregate function',
                   "friendly": msg("error.notGroupBy", column="s.name", groupBy="s.klasse_id"),
                   "sqlRange": rng(sql, "s.name")},
     }
 
 
 def error_example():
-    """ORA-00923 because of a missing comma. Message text from Oracle docs as known to us;
-    to be re-recorded against Oracle Free in milestone 5."""
+    """ORA-00923 because of a missing comma (text recorded from Oracle 23.26)."""
     sql = "SELECT name note klasse_id\nFROM schueler"
     meta = TABLES["SCHUELER"]
     return {
@@ -1033,8 +1044,9 @@ def error_example():
 
 
 # ---------------------------------------------------------------- M4: DML (dry run) and DDL
-# ORA message texts below are the documented classic wording; the schema owner is shown as DEMO.
-# Not verified against a real Oracle yet: re-record them against Oracle Free in milestone 5.
+# ORA message texts recorded over JDBC from Oracle AI Database 26ai Free 23.26.4 (2026-12-12); the
+# schema owner is shown as DEMO. The "Help: https://docs.oracle.com/…" line is left out (the backend does
+# the same). For multi-column keys the separator in ORA-03301 is not verified (no demo uses one).
 OWNER = "DEMO"
 
 # CHECK constraints as Python predicates: True / False / None (UNKNOWN passes a CHECK, like in Oracle).
@@ -1044,13 +1056,28 @@ CHECK_PREDICATES = {
 }
 
 ORA = {
-    "PK": ("ORA-00001", "ORA-00001: unique constraint ({owner}.{name}) violated"),
-    "UK": ("ORA-00001", "ORA-00001: unique constraint ({owner}.{name}) violated"),
+    "PK": ("ORA-00001", "ORA-00001: unique constraint ({owner}.{name}) violated on table {owner}.{table} columns ({cols})\n"
+                        "ORA-03301: (ORA-00001 details) row with column values ({vals}) already exists"),
+    "UK": ("ORA-00001", "ORA-00001: unique constraint ({owner}.{name}) violated on table {owner}.{table} columns ({cols})\n"
+                        "ORA-03301: (ORA-00001 details) row with column values ({vals}) already exists"),
     "FK": ("ORA-02291", "ORA-02291: integrity constraint ({owner}.{name}) violated - parent key not found"),
     "FK_CHILD": ("ORA-02292", "ORA-02292: integrity constraint ({owner}.{name}) violated - child record found"),
     "CHECK": ("ORA-02290", "ORA-02290: check constraint ({owner}.{name}) violated"),
     "NOT_NULL": ("ORA-01400", 'ORA-01400: cannot insert NULL into ("{owner}"."{table}"."{column}")'),
 }
+
+
+def public_violation(v):
+    """The violation fact for the step JSON (without the helper fields for the ORA text)."""
+    return {k: v[k] for k in ("constraint", "kind", "column") if k in v}
+
+
+def key_text(table, violation):
+    """cols / vals for the ORA-00001 + ORA-03301 text, e.g. (ID) and (ID:1) or (KLASSE:'3AHIF')."""
+    cols = violation.get("keyColumns") or []
+    types = {c["name"]: c["type"] for c in TABLES[table]["columns"]}
+    vals = [f"{c}:{v}" if types[c] == "NUMBER" else f"{c}:'{v}'" for c, v in zip(cols, violation.get("keyValues") or [])]
+    return {"cols": ", ".join(cols), "vals": ", ".join(vals)}
 
 
 KIND_KEY = {"PK": "pk", "UK": "uk", "FK": "fk", "FK_CHILD": "fkChild", "CHECK": "check", "NOT_NULL": "notNull"}
@@ -1075,7 +1102,8 @@ def find_violation(dataset, table, row, others, kind_of_change, old=None):
             if any(v is None for v in vals):
                 continue
             if any([o[c] for c in key["columns"]] == vals for o in others):
-                return {"constraint": key["name"], "kind": kind, "column": None}
+                return {"constraint": key["name"], "kind": kind, "column": None,
+                        "keyColumns": key["columns"], "keyValues": vals}
         for f in meta["foreignKeys"]:
             vals = [row[c] for c in f["columns"]]
             if any(v is None for v in vals) or f["refTable"] not in data:
@@ -1148,7 +1176,7 @@ def build_dml(spec):
         action_rows = [mk(r, "kept") for r in rows]
         if violation:
             offender = new
-            action_rows.append(mk(new, "violation", violation=violation))
+            action_rows.append(mk(new, "violation", violation=public_violation(violation)))
         else:
             action_rows.append(mk(new, "inserted"))
             after_rows = rows + [new]
@@ -1170,7 +1198,7 @@ def build_dml(spec):
                 v = find_violation(spec["dataset"], table, r, [], "DELETE")
                 if v:
                     violation, offender, stopped = v, r, True
-                    action_rows.append(mk(r, "violation", violation=v))
+                    action_rows.append(mk(r, "violation", violation=public_violation(v)))
                     result_rows.append(r)
                 else:
                     action_rows.append(mk(r, "deleted"))
@@ -1186,7 +1214,7 @@ def build_dml(spec):
                 ids[id(new)] = ids[id(r)]
                 if v:
                     violation, offender, stopped = v, r, True
-                    action_rows.append(mk(new, "violation", changes=changes, violation=v))
+                    action_rows.append(mk(new, "violation", changes=changes, violation=public_violation(v)))
                     result_rows.append(r)
                 else:
                     action_rows.append(mk(new, "updated", changes=changes))
@@ -1221,7 +1249,7 @@ def build_dml(spec):
         code, text = ORA[violation["kind"]]
         error = {"code": code,
                  "message": text.format(owner=OWNER, name=violation["constraint"], table=table,
-                                        column=violation.get("column")),
+                                        column=violation.get("column"), **key_text(table, violation)),
                  "friendly": msg(f"error.violation.{KIND_KEY[violation['kind']]}", constraint=violation["constraint"],
                                  table=table, column=violation.get("column") or ""),
                  "sqlRange": rng(sql, spec["errorText"])}
@@ -1438,7 +1466,7 @@ def ddl_index_example():
 
 
 def ddl_error_example():
-    """ORA-00955 (documented wording; re-record in M5)."""
+    """ORA-00955 (text recorded from Oracle 23.26)."""
     sql = "CREATE TABLE klasse (\n  id NUMBER(3)\n)"
     return {
         "formatVersion": FORMAT_VERSION, "source": "demo", "dataset": "schule",

@@ -22,7 +22,7 @@ Das genaue Schema steht in [`schema/step.schema.json`](../schema/step.schema.jso
 | Feld | Inhalt |
 |---|---|
 | `formatVersion` | `"1.3"` (1.1 = JOINs, 1.2 = GROUP BY/HAVING/DISTINCT, 1.3 = DML/DDL; ältere Dateien bleiben gültig) |
-| `source` | `demo` oder `oracle` |
+| `source` | `demo` (vorbereitete Datei) oder `oracle` (vom lokalen Backend live erzeugt; `dataset` ist dann `oracle`) |
 | `dataset` | Name des Datensatzes (wählt die Zuordnungsdatei), z. B. `schule` |
 | `statement` | SQL-Text, Art (`SELECT`, …), Quelltabellen mit Alias |
 | `schema.tables` | Tabellen wie im Oracle-Data-Dictionary: Spalten, Typen, PK, UK, FK, CHECK |
@@ -31,6 +31,7 @@ Das genaue Schema steht in [`schema/step.schema.json`](../schema/step.schema.jso
 | `result` | Endergebnis (bei DML: die Tabelle danach) – oder `null` bei einem Fehler und bei DDL |
 | `dml` | nur bei INSERT/UPDATE/DELETE: `rowsAffected` (wie viele Zeilen betroffen sind) |
 | `error` | Oracle-Fehler (`code`, Originalmeldung, verständliche Erklärung, Stelle im SQL) – oder `null` |
+| `notices` | optional: allgemeine Hinweise. Kann die Bühne eine Abfrage nicht zeigen, sind `steps` leer, `result` ist gefüllt und ein Hinweis sagt, warum. |
 
 ## Ein Schritt
 

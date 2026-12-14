@@ -15,6 +15,8 @@ import { createControlsView } from "./controls-view.js";
 import { createPredictionView } from "./prediction-view.js";
 import { createErdView } from "./erd-view.js";
 import { ddlStepKind } from "../core/erd.js";
+import { createBackend, servedByBackend, takeToken } from "./backend.js";
+import { createConnectionView } from "./connection-view.js";
 
 const DEMO_BASE = "demo/";
 const i18n = createTranslator(strings);
@@ -29,6 +31,9 @@ const app = {
   mappings: new Map(), // dataset -> mapping|null
   loadToken: 0,
   view: "stage",      // stage | schema (chosen tab)
+  file: null,         // demo file shown, or null for a statement run on Oracle
+  backend: null,      // API client when started from the local backend
+  connected: false,
 };
 
 const stage = createStageView($("stage"), $("legend"), i18n);
@@ -41,6 +46,7 @@ const editor = createEditorView($("sql-input"), $("sql-highlight"), {
   onInput: (modified) => setQueryStatus(modified ? i18n.t("query.modified") : "", ""),
 });
 const controls = createControlsView(i18n, { onAction: dispatch });
+const connection = createConnectionView(i18n, { onConnect: connect, onDisconnect: disconnect });
 
 applyStaticI18n(document, i18n);
 document.title = i18n.t("app.title");
@@ -67,9 +73,15 @@ for (const [id, view] of [["tab-stage", "stage"], ["tab-schema", "schema"]]) {
   });
 }
 
+// Backend mode: the token must leave the address bar before anything else reads the fragment.
+const sessionToken = takeToken(location, history);
+if (sessionToken) app.backend = createBackend(sessionToken);
+
 init();
 
 async function init() {
+  if (app.backend) startBackendMode();
+  const tokenMissing = app.backend ? Promise.resolve(false) : servedByBackend();
   try {
     app.index = await fetchJson(`${DEMO_BASE}index.json`);
   } catch (err) {
@@ -99,6 +111,7 @@ async function init() {
       render({ instant: true });
     }
   }
+  if (await tokenMissing) setQueryStatus(i18n.t("backend.tokenMissing"), "is-warn");
 }
 
 async function loadExample(file) {
@@ -116,9 +129,15 @@ async function loadExample(file) {
     return;
   }
   if (token !== app.loadToken) return; // a newer load started meanwhile
-
-  history.replaceState(null, "", `#${file}`);
   setQueryStatus("", "");
+  showDoc(doc, mapping, file);
+}
+
+/** Shows a step document: a demo file, or (file = null) the answer of the backend. */
+function showDoc(doc, mapping, file) {
+  app.file = file;
+  if (file) history.replaceState(null, "", `#${file}`);
+  else history.replaceState(null, "", location.pathname + location.search);
   app.model = buildModel(doc, mapping);
   app.model.warnings.forEach((w) => console.warn(w));
   app.player = initialPlayer(doc.steps.length);
@@ -130,6 +149,18 @@ async function loadExample(file) {
   $("tab-stage").hidden = isDdl;
   selectView(isDdl ? "schema" : app.view === "schema" ? "schema" : "stage", { remember: false });
 
+  if (stepless() && !doc.error) {
+    // Runs on Oracle, but the stage cannot animate it yet: result table plus a note.
+    stage.showMessage(i18n.t("stage.resultOnly"));
+    table.renderResult(doc.result);
+    explain.showNotices(doc.notices || []);
+    controls.setup([]);
+    controls.update(app.player, false);
+    editor.highlight(null, "step");
+    prediction.setEnabled(false);
+    erd.render(app.model, -1);
+    return;
+  }
   if (stepless()) {
     stage.showError();
     table.clear();
@@ -152,6 +183,7 @@ async function loadExample(file) {
 }
 
 async function loadMapping(dataset) {
+  if (dataset === "oracle") return null; // live data: heuristics only
   if (app.mappings.has(dataset)) return app.mappings.get(dataset);
   let mapping = null;
   try {
@@ -175,8 +207,7 @@ function dispatch(action) {
 function render({ instant = false } = {}) {
   const { model, player } = app;
   const step = model.steps[player.index];
-  const file = $("example-select").value;
-  history.replaceState(null, "", `#${file}${player.index > 0 ? `@${player.index + 1}` : ""}`);
+  if (app.file) history.replaceState(null, "", `#${app.file}${player.index > 0 ? `@${player.index + 1}` : ""}`);
   stage.render(model, player.index, { instant });
   table.render(model, player.index);
   // A statement that ran but failed (constraint violation) shows its ORA error with the last step.
@@ -202,9 +233,9 @@ function selectView(view, { remember = true } = {}) {
   else if (!schema && app.model && !stepless() && remember) render({ instant: true });
 }
 
-/** Error documents without steps (parse/semantic errors): nothing to play. */
+/** Documents without steps (an error, or a result the stage cannot animate yet): nothing to play. */
 function stepless() {
-  return Boolean(app.model?.doc.error) && app.model.doc.steps.length === 0;
+  return Boolean(app.model) && app.model.doc.steps.length === 0;
 }
 
 function schedule() {
@@ -219,8 +250,12 @@ function stopTimer() {
   app.timer = null;
 }
 
-/** "Ausführen": replay the loaded example, or find a demo example with the same SQL. */
+/** "Ausführen": with a backend connection the SQL runs on Oracle; otherwise replay / find a demo example. */
 async function run() {
+  if (app.backend && app.connected) {
+    await runOnOracle(editor.value());
+    return;
+  }
   if (!editor.isModified()) {
     if (app.model && !stepless()) {
       dispatch({ type: "restart" });
@@ -231,13 +266,78 @@ async function run() {
   const wanted = normalizeSql(editor.value());
   const match = app.examples.find((e) => normalizeSql(e.sql) === wanted);
   if (!match) {
-    setQueryStatus(i18n.t("query.backendNeeded"), "is-warn");
+    setQueryStatus(i18n.t(app.backend ? "query.connectFirst" : "query.backendNeeded"), "is-warn");
     return;
   }
   $("example-select").value = match.file;
   await loadExample(match.file);
   setQueryStatus(i18n.t("query.matchedExample", { title: match.title }), "is-ok");
   dispatch({ type: "play" });
+}
+
+async function runOnOracle(sql) {
+  const token = ++app.loadToken;
+  stopTimer();
+  setQueryStatus(i18n.t("backend.running"), "");
+  $("run-btn").disabled = true;
+  try {
+    const doc = await app.backend.run(sql);
+    if (token !== app.loadToken) return;
+    setQueryStatus("", "");
+    $("example-select").value = "";
+    showDoc(doc, null, null);
+    if (!stepless()) dispatch({ type: "play" });
+  } catch (err) {
+    setQueryStatus(apiErrorText(err), "is-warn");
+    if (err.key === "api.notConnected" || err.key === "api.connectionLost") setConnected(null);
+  } finally {
+    $("run-btn").disabled = false;
+  }
+}
+
+async function startBackendMode() {
+  document.querySelector(".badge-demo").textContent = i18n.t("app.liveBadge");
+  document.querySelector(".app-footer p").textContent = i18n.t("app.liveNote");
+  connection.show();
+  try {
+    const st = await app.backend.status();
+    setConnected(st.connection);
+  } catch (err) {
+    connection.setStatus(apiErrorText(err), "is-warn");
+  }
+}
+
+async function connect(form) {
+  connection.setBusy(true);
+  connection.setStatus(i18n.t("backend.connecting"), "");
+  try {
+    const st = await app.backend.connect(form);
+    setConnected(st.connection);
+  } catch (err) {
+    connection.setStatus(apiErrorText(err), "is-warn");
+  } finally {
+    connection.setBusy(false);
+  }
+}
+
+async function disconnect() {
+  try {
+    await app.backend.disconnect();
+  } catch (err) {
+    connection.setStatus(apiErrorText(err), "is-warn");
+    return;
+  }
+  setConnected(null);
+}
+
+function setConnected(info) {
+  app.connected = !!info;
+  connection.setState(info);
+}
+
+function apiErrorText(err) {
+  const key = err?.key && i18n.has(err.key) ? err.key : "api.internal";
+  return i18n.t(key, { code: err?.code || "" });
 }
 
 function setQueryStatus(text, cls) {

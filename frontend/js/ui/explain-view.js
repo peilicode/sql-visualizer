@@ -31,5 +31,13 @@ export function createExplainView(root, i18n) {
       ]);
   }
 
-  return { render, showError };
+  /** Notes without a step (e.g. "only the result is shown"). */
+  function showNotices(notices) {
+    root.replaceChildren(...notices.map((n) => el("p", { class: "hint" }, [
+      el("strong", { text: `${i18n.t("explain.note")}: ` }),
+      renderParts(i18n.parts(n.key, n.params)),
+    ])));
+  }
+
+  return { render, showError, showNotices };
 }

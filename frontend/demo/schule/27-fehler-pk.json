@@ -658,7 +658,7 @@
   "result": null,
   "error": {
     "code": "ORA-00001",
-    "message": "ORA-00001: unique constraint (DEMO.PK_SCHUELER) violated",
+    "message": "ORA-00001: unique constraint (DEMO.PK_SCHUELER) violated on table DEMO.SCHUELER columns (ID)\nORA-03301: (ORA-00001 details) row with column values (ID:1) already exists",
     "friendly": {
       "key": "error.violation.pk",
       "params": {

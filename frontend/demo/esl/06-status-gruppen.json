@@ -3,7 +3,7 @@
   "source": "demo",
   "dataset": "esl",
   "statement": {
-    "sql": "SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\nFROM esl\nGROUP BY status\nORDER BY anzahl DESC",
+    "sql": "SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\nFROM esl\nGROUP BY status\nORDER BY anzahl DESC, status",
     "kind": "SELECT",
     "sources": [
       {
@@ -704,7 +704,7 @@
           "cells": [
             "OK",
             "12",
-            "61.666666666666666666666666666666666667"
+            "61.66666666666666666666666666666666666667"
           ]
         }
       ],
@@ -831,12 +831,12 @@
       "clause": "ORDER_BY",
       "sqlRange": {
         "start": 107,
-        "end": 127
+        "end": 135
       },
       "explanation": {
         "key": "step.orderBy",
         "params": {
-          "keys": "anzahl DESC"
+          "keys": "anzahl DESC, status"
         }
       },
       "columns": [
@@ -920,6 +920,11 @@
             "label": "anzahl",
             "direction": "DESC",
             "nulls": "FIRST"
+          },
+          {
+            "label": "status",
+            "direction": "ASC",
+            "nulls": "LAST"
           }
         ]
       }

@@ -42,7 +42,7 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 | DDL | Runs for real after a German confirmation dialog that shows the target schema and object names (Oracle commits DDL implicitly). |
 | Tasks / auto-check | Later milestone. |
 | Devices | Chrome/Edge, Safari (macOS/iPad), phones. |
-| Tooling | `tools/validate_json.py` (project-local `.venv`), core/UI tests in headless Chrome (`tools/run_browser_tests.sh`), Playwright smoke tests in Chromium + WebKit, desktop and phone (`tools/run_e2e.sh`; Node via Homebrew, approved 2026-12-11; npm cache and browsers stay in `tests/e2e/`). **Students never need dev tooling.** |
+| Tooling | `tools/validate_json.py` (project-local `.venv`), core/UI tests in headless Chrome (`tools/run_browser_tests.sh`), Playwright smoke tests in Chromium + WebKit, desktop and phone (`tools/run_e2e.sh`; Node via Homebrew, approved 2026-12-11; npm cache and browsers stay in `tests/e2e/`); backend: JDK 21 via Homebrew `openjdk@21` (keg-only, not on PATH), Gradle wrapper, Podman VM 4 GiB with `gvenzl/oracle-free`, Testcontainers for backend tests. **Students never need dev tooling.** |
 
 ## Figures and mapping
 
@@ -83,4 +83,8 @@ Accessibility: 44 px touch targets, real buttons, `aria-live` explanations, `pre
 - Phone/tablet preview: serve the repo root, open `/tests/browser/viewport.html#<example>@<step>`
 - Deep link to a step: `index.html#schule/01-where-order-by.json@2`
 - Playwright smoke tests (Chromium, WebKit/Safari, iPhone, iPad, Android): `tools/run_e2e.sh` (first time: `tools/run_e2e.sh --install`)
-- Run all four checks (generate, validate, browser tests, e2e) before every commit.
+- Backend (needs JDK 21; Homebrew `openjdk@21`, scripts set JAVA_HOME): `./start.sh` (opens the browser with the token link)
+- Dev database (Oracle Free in Podman, 127.0.0.1:1521/FREEPDB1, password in gitignored `.local/dev-db.env`): `tools/dev_db.sh start|stop|status|load`
+- Backend tests (unit + all demo SELECTs compared with real Oracle): `tools/run_backend_tests.sh`
+- Live browser check (backend + dev DB): `tools/run_live_check.sh`
+- Run all checks (generate, validate, browser tests, e2e, backend tests, live check) before every commit.

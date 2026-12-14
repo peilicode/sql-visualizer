@@ -153,5 +153,18 @@ export function createTableView(root, i18n) {
     root.replaceChildren();
   }
 
-  return { render, clear };
+  /** Final result only (no steps), e.g. a statement the stage cannot animate yet. */
+  function renderResult(result) {
+    const types = result.columns.map((c) => c.type || null);
+    const table = el("table", { class: "result" }, [
+      el("caption", { text: i18n.t("table.resultCaption", { rows: result.rowCount }) }),
+      el("thead", {}, [el("tr", {}, result.columns.map((c) => el("th", { scope: "col", text: c.label })))]),
+      el("tbody", {}, result.rows.map((r) => el("tr", {}, r.cells.map((v, i) =>
+        el("td", { class: `cell${v === null ? " is-null" : ""}`, text: formatValue(v, types[i]).text }))))),
+    ]);
+    root.replaceChildren(table);
+    if (result.rowLimitHit) root.append(el("p", { class: "status is-warn", text: i18n.t("table.rowLimit") }));
+  }
+
+  return { render, clear, renderResult };
 }

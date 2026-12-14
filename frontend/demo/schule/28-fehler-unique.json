@@ -365,7 +365,7 @@
   "result": null,
   "error": {
     "code": "ORA-00001",
-    "message": "ORA-00001: unique constraint (DEMO.UK_KLASSE_NAME) violated",
+    "message": "ORA-00001: unique constraint (DEMO.UK_KLASSE_NAME) violated on table DEMO.KLASSE columns (KLASSE)\nORA-03301: (ORA-00001 details) row with column values (KLASSE:'3AHIF') already exists",
     "friendly": {
       "key": "error.violation.uk",
       "params": {

@@ -46,4 +46,4 @@ export const GEOMETRY = {
 };
 
 /** Locale parameters rendered as code (monospace) in explanations. */
-export const CODE_PARAMS = ["condition", "keys", "columns", "table", "token", "column"];
+export const CODE_PARAMS = ["condition", "keys", "columns", "table", "token", "column", "name"];

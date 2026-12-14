@@ -224,7 +224,7 @@
         {
           "file": "esl/06-status-gruppen.json",
           "title": "Preisschilder pro Status mit Ø Akku",
-          "sql": "SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\nFROM esl\nGROUP BY status\nORDER BY anzahl DESC"
+          "sql": "SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\nFROM esl\nGROUP BY status\nORDER BY anzahl DESC, status"
         },
         {
           "file": "esl/07-preistyp.json",

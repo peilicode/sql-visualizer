@@ -1,0 +1,2 @@
+start.cmd text eol=crlf
+backend/gradlew.bat text eol=crlf
