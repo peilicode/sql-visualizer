@@ -38,6 +38,7 @@ class DemoCompareIT {
                 }
                 String sql = expected.path("statement").path("sql").asString();
                 Map<String, Object> doc = SelectStepper.run(c, OracleDb.schema(), sql, 500, 10);
+                io.github.peilicode.sqlbuehne.Dump.write("select-" + f.getFileName(), doc);
                 JsonNode actual = JSON.valueToTree(doc);
                 List<String> diffs = new ArrayList<>();
                 compare(expected, actual, diffs);

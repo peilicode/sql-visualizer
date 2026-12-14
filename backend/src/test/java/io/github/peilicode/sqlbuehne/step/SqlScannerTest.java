@@ -1,6 +1,7 @@
 package io.github.peilicode.sqlbuehne.step;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
@@ -69,14 +70,39 @@ class SqlScannerTest {
     }
 
     @Test
-    void gateAllowsOneSelectOnly() {
-        assertNull(SelectStepper.gate("select * from dual;"));
-        assertNull(SelectStepper.gate("WITH x AS (SELECT 1 FROM dual) SELECT * FROM x"));
-        assertEquals("api.onlySelect", SelectStepper.gate("DELETE FROM schueler"));
-        assertEquals("api.onlySelect", SelectStepper.gate("BEGIN NULL; END;"));
-        assertEquals("api.oneStatement", SelectStepper.gate("SELECT 1 FROM dual; DROP TABLE x"));
-        assertNull(SelectStepper.gate("SELECT ';' FROM dual"));
-        assertEquals("api.empty", SelectStepper.gate("  -- nur Kommentar\n"));
+    void gateRoutesOneStatement() {
+        assertEquals(Statements.Kind.SELECT, Statements.classify("select * from dual;").kind());
+        assertEquals(Statements.Kind.SELECT, Statements.classify("WITH x AS (SELECT 1 FROM dual) SELECT * FROM x").kind());
+        assertEquals(Statements.Kind.DML, Statements.classify("DELETE FROM schueler").kind());
+        assertEquals(Statements.Kind.DML, Statements.classify("merge into t using s on (1=1) when matched then update set a=1").kind());
+        assertEquals(Statements.Kind.DDL, Statements.classify("drop table x").kind());
+        assertEquals("api.notSupported", Statements.classify("TRUNCATE TABLE schueler").refusal());
+        assertEquals("api.notSupported", Statements.classify("GRANT SELECT ON t TO x").refusal());
+        assertEquals("api.oneStatement", Statements.classify("BEGIN NULL; END;").refusal());
+        assertEquals("api.notSupported", Statements.classify("COMMIT").refusal());
+        assertEquals("api.oneStatement", Statements.classify("SELECT 1 FROM dual; DROP TABLE x").refusal());
+        assertEquals(Statements.Kind.SELECT, Statements.classify("SELECT ';' FROM dual").kind());
+        assertEquals("api.empty", Statements.classify("  -- nur Kommentar\n").refusal());
+    }
+
+    @Test
+    void ddlElementsFindConstraintClauses() {
+        String sql = "CREATE TABLE t (\n  id NUMBER CONSTRAINT pk_t PRIMARY KEY,\n  n VARCHAR2(9) NOT NULL UNIQUE,\n"
+                + "  k NUMBER REFERENCES p (id) ON DELETE CASCADE,\n  CONSTRAINT ck_t CHECK (id > 0 AND n <> 'x')\n)";
+        DdlStepper.Plan p = DdlStepper.analyse(sql, "ME");
+        assertEquals("CREATE_TABLE", p.action());
+        assertEquals("T", p.name());
+        List<DdlStepper.Element> els = DdlStepper.elements(sql, p.body());
+        assertEquals(4, els.size());
+        assertEquals("CONSTRAINT pk_t PRIMARY KEY", els.get(0).clauses().get(0).range().text(sql));
+        assertEquals("UNIQUE", els.get(1).clauses().get(0).range().text(sql));
+        assertEquals("REFERENCES p (id) ON DELETE CASCADE", els.get(2).clauses().get(0).range().text(sql));
+        assertEquals("P", els.get(2).clauses().get(0).refTable());
+        assertEquals("id > 0 AND n <> 'x'", els.get(3).clauses().get(0).check());
+        DdlStepper.Plan d = DdlStepper.analyse("DROP TABLE me.\"Alt\" CASCADE CONSTRAINTS PURGE", "X");
+        assertEquals("ME", d.owner());
+        assertEquals("Alt", d.name());
+        assertTrue(d.cascade());
     }
 
     @Test

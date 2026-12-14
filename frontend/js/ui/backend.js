@@ -60,6 +60,7 @@ export function createBackend(token) {
     status: () => call("GET", "/api/status"),
     connect: (form) => call("POST", "/api/connect", form),
     disconnect: () => call("POST", "/api/disconnect", {}),
-    run: (sql) => call("POST", "/api/run", { sql }),
+    /** opts.commit: "wirklich speichern" ticked; opts.confirm: id from the confirmation (second call). */
+    run: (sql, opts = {}) => call("POST", "/api/run", { sql, ...opts }),
   };
 }

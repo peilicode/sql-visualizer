@@ -85,6 +85,6 @@ Accessibility: 44 px touch targets, real buttons, `aria-live` explanations, `pre
 - Playwright smoke tests (Chromium, WebKit/Safari, iPhone, iPad, Android): `tools/run_e2e.sh` (first time: `tools/run_e2e.sh --install`)
 - Backend (needs JDK 21; Homebrew `openjdk@21`, scripts set JAVA_HOME): `./start.sh` (opens the browser with the token link)
 - Dev database (Oracle Free in Podman, 127.0.0.1:1521/FREEPDB1, password in gitignored `.local/dev-db.env`): `tools/dev_db.sh start|stop|status|load`
-- Backend tests (unit + all demo SELECTs compared with real Oracle): `tools/run_backend_tests.sh`
+- Backend tests (unit + every demo SELECT/DML/DDL file compared with real Oracle, DML/DDL in a throwaway user; backend step docs validated): `tools/run_backend_tests.sh`
 - Live browser check (backend + dev DB): `tools/run_live_check.sh`
 - Run all checks (generate, validate, browser tests, e2e, backend tests, live check) before every commit.

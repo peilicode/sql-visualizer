@@ -21,4 +21,8 @@ fi
 for f in build/test-results/test/*.xml build/test-results/oracleTest/*.xml; do
   grep -o 'testsuite name="[^"]*" tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$f"
 done
-grep -ho "[0-9]* SELECT demo files checked, [0-9]* differences" build/test-results/oracleTest/*.xml || true
+grep -ho "[0-9]* [A-Z/]* demo files checked, [0-9]* differences" build/test-results/oracleTest/*.xml || true
+# The step documents the backend produced in these tests must match the step format, like the demo files.
+if [ -x "$ROOT/.venv/bin/python" ] && [ -d build/step-docs ]; then
+  "$ROOT/.venv/bin/python" "$ROOT/tools/validate_json.py" build/step-docs/*.json | tail -1
+fi

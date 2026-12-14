@@ -2,9 +2,9 @@
 
 Ein Lernwerkzeug für **Oracle SQL**: Du gibst eine Abfrage ein und siehst zu, wie jede Klausel die Zeilen bewegt. Jede Zeile ist eine kleine Figur. Sie steht im Regal (FROM), fällt durchs Sieb (WHERE), bekommt ein neues Namensschild (SELECT) und stellt sich in die richtige Reihenfolge (ORDER BY).
 
-> **Stand:** Meilenstein 5 – Demo-Modus mit vorbereiteten Beispielen (SELECT, JOIN, GROUP BY, DML, DDL) und
-> lokales Backend: **eigene SELECT-Abfragen** laufen Schritt für Schritt gegen deine eigene Oracle-Datenbank.
-> INSERT, UPDATE, DELETE und DDL gegen die echte Datenbank kommen im nächsten Meilenstein.
+> **Stand:** Meilenstein 6 – Demo-Modus mit vorbereiteten Beispielen (SELECT, JOIN, GROUP BY, DML, DDL) und
+> lokales Backend: **eigene Anweisungen** laufen Schritt für Schritt gegen deine eigene Oracle-Datenbank –
+> SELECT, INSERT/UPDATE/DELETE als Probelauf (auf Wunsch mit COMMIT) und CREATE/ALTER/DROP nach Rückfrage.
 
 ## Demo starten
 
@@ -36,8 +36,13 @@ Passwort) und klick auf „Verbinden“. Ab jetzt läuft „Ausführen“ gegen 
 
 Sicherheit:
 - Das Backend ist nur auf deinem eigenen Rechner erreichbar (127.0.0.1) und nur mit dem Link aus dem Startfenster.
-- Es führt nur **eine SELECT-Abfrage** aus, in einer **nur lesenden** Transaktion, mit Zeitlimit (10 s) und
-  höchstens 500 Zeilen pro Schritt. Es wird nichts geändert.
+- Es führt immer nur **eine Anweisung** aus, mit Zeitlimit (10 s) und höchstens 500 Zeilen pro Schritt.
+  SELECT läuft in einer **nur lesenden** Transaktion.
+- **INSERT, UPDATE, DELETE** sind ein **Probelauf**: Oracle führt sie wirklich aus, danach kommt `ROLLBACK`.
+  Nur wenn du „Wirklich speichern (COMMIT)“ ankreuzt und im Dialog bestätigst, wird gespeichert.
+  Achtung: Trigger und Sequenzen werden beim Probelauf nicht zurückgesetzt.
+- **CREATE TABLE, ALTER TABLE, CREATE INDEX, DROP TABLE, DROP INDEX** wirken sofort und dauerhaft (Oracle macht
+  dabei automatisch ein COMMIT). Vorher zeigt ein Dialog Schema und Objektnamen; erst mit „Ja, ausführen“ läuft es.
 - Das Passwort bleibt nur im Arbeitsspeicher. Es wird nicht gespeichert und nicht protokolliert.
 - Was die Bühne noch nicht Schritt für Schritt zeigen kann (z. B. UNION, WITH, analytische Funktionen), läuft
   trotzdem: Du siehst dann das Ergebnis und einen Hinweis.

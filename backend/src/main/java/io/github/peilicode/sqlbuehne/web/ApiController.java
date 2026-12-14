@@ -2,9 +2,18 @@ package io.github.peilicode.sqlbuehne.web;
 
 import io.github.peilicode.sqlbuehne.AppProperties;
 import io.github.peilicode.sqlbuehne.db.OracleSession;
+import io.github.peilicode.sqlbuehne.step.DdlStepper;
+import io.github.peilicode.sqlbuehne.step.DmlStepper;
 import io.github.peilicode.sqlbuehne.step.SelectStepper;
+import io.github.peilicode.sqlbuehne.step.Statements;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -27,6 +36,8 @@ public class ApiController {
     private static final Pattern HOST = Pattern.compile("[A-Za-z0-9.-]{1,253}|\\[[0-9A-Fa-f:]{2,45}]");
     private static final Pattern SERVICE = Pattern.compile("[A-Za-z0-9_.$#-]{1,128}");
     private static final int MAX_SQL = 20_000;
+    private static final long CONFIRM_MS = 120_000;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final OracleSession session;
     private final AppProperties props;
@@ -39,8 +50,15 @@ public class ApiController {
     public record ConnectRequest(String host, Integer port, String service, String user, char[] password) {
     }
 
-    public record RunRequest(String sql) {
+    /** commit: the student ticked "wirklich speichern"; confirm: the id from the dialog (second call). */
+    public record RunRequest(String sql, Boolean commit, String confirm) {
     }
+
+    /** A statement waiting for the confirmation dialog: bound to the exact SQL text, used once, expires. */
+    private record Pending(String id, String kind, String sqlHash, long expires, int rows) {
+    }
+
+    private Pending pending;
 
     @GetMapping("/api/status")
     public Map<String, Object> status() {
@@ -90,13 +108,24 @@ public class ApiController {
         if (sql.length() > MAX_SQL) {
             return problem("api.tooLong", null);
         }
-        String gate = SelectStepper.gate(sql);
-        if (gate != null) {
-            return problem(gate, null);
+        Statements.Gate gate = Statements.classify(sql);
+        if (gate.refusal() != null) {
+            return problem(gate.refusal(), null);
+        }
+        Pending confirmed = req.confirm() == null ? null : takePending(req.confirm(), sql);
+        if (req.confirm() != null && confirmed == null) {
+            return problem("api.confirmExpired", null);
         }
         try {
-            return ResponseEntity.ok(session.with((c, info) ->
-                    SelectStepper.run(c, info.schema(), sql, props.maxRows(), props.timeoutSeconds())));
+            return ResponseEntity.ok(session.with((c, info) -> switch (gate.kind()) {
+                case SELECT -> SelectStepper.run(c, info.schema(), sql, props.maxRows(), props.timeoutSeconds());
+                case DML -> dml(c, info, sql, Boolean.TRUE.equals(req.commit()), confirmed);
+                case DDL -> ddl(c, info, sql, confirmed);
+            }));
+        } catch (DdlStepper.Refused e) {
+            return problem(e.key(), null);
+        } catch (DmlStepper.CommitChanged e) {
+            return problem("api.commitChanged", null);
         } catch (OracleSession.NotConnectedException e) {
             return problem("api.notConnected", null);
         } catch (SQLException e) {
@@ -106,6 +135,66 @@ public class ApiController {
         } catch (RuntimeException e) {
             LOG.warn("Step building failed: {}", e.getClass().getSimpleName());
             return problem("api.internal", null);
+        }
+    }
+
+    private Map<String, Object> dml(java.sql.Connection c, OracleSession.Info info, String sql, boolean commit, Pending confirmed)
+            throws SQLException {
+        if (confirmed != null && "commit".equals(confirmed.kind())) {
+            return DmlStepper.run(c, info.schema(), sql, props.maxRows(), props.timeoutSeconds(), true, confirmed.rows()).doc();
+        }
+        DmlStepper.Outcome out = DmlStepper.run(c, info.schema(), sql, props.maxRows(), props.timeoutSeconds(), false, 0);
+        Map<String, Object> doc = out.doc();
+        if (commit && out.ok() && out.rowsAffected() > 0) {
+            Map<String, Object> confirm = new LinkedHashMap<>();
+            confirm.put("id", newPending("commit", sql, out.rowsAffected()));
+            confirm.put("kind", "commit");
+            confirm.put("schema", out.owner());
+            confirm.put("table", out.table());
+            confirm.put("rows", out.rowsAffected());
+            doc.put("confirm", confirm);
+        }
+        return doc;
+    }
+
+    private Map<String, Object> ddl(java.sql.Connection c, OracleSession.Info info, String sql, Pending confirmed)
+            throws SQLException {
+        DdlStepper.Plan plan = DdlStepper.analyse(sql, info.schema());
+        if (confirmed != null && "ddl".equals(confirmed.kind())) {
+            return DdlStepper.run(c, info.schema(), sql, props.maxRows(), props.timeoutSeconds());
+        }
+        Map<String, Object> confirm = new LinkedHashMap<>();
+        confirm.put("id", newPending("ddl", sql, 0));
+        confirm.put("kind", "ddl");
+        confirm.putAll(DdlStepper.confirmFacts(c, plan, props.timeoutSeconds()));
+        return Map.of("confirm", confirm);
+    }
+
+    private synchronized String newPending(String kind, String sql, int rows) {
+        byte[] b = new byte[18];
+        RANDOM.nextBytes(b);
+        String id = Base64.getUrlEncoder().withoutPadding().encodeToString(b);
+        pending = new Pending(id, kind, hash(sql), System.currentTimeMillis() + CONFIRM_MS, rows);
+        return id;
+    }
+
+    /** The pending statement if id and SQL text match and it has not expired; it can be used only once. */
+    private synchronized Pending takePending(String id, String sql) {
+        Pending p = pending;
+        pending = null;
+        if (p == null || System.currentTimeMillis() > p.expires()
+                || !MessageDigest.isEqual(p.id().getBytes(StandardCharsets.US_ASCII), id.getBytes(StandardCharsets.US_ASCII))
+                || !p.sqlHash().equals(hash(sql))) {
+            return null;
+        }
+        return p;
+    }
+
+    private static String hash(String sql) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(sql.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 

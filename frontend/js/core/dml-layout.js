@@ -3,7 +3,9 @@
 // Zones: shelf = the target table · sieve (WHERE) · action zone ("betroffen") · pit ("gelöscht").
 // WHERE moves the affected rows into the action zone; rows that are not affected keep their slot on
 // the shelf (the gaps show who left). The action step changes, inserts or deletes; a violating row is
-// stopped at a guard. ROLLBACK brings every row back to its slot with its old values.
+// stopped at a guard. ROLLBACK brings every row back to its slot with its old values. COMMIT (only
+// after "wirklich speichern") keeps the changes: changed rows go back to their slot with the new values,
+// new rows get the next free slots on the shelf, deleted rows stay in the pit.
 import { FIGURE_LIMIT, GEOMETRY as G } from "./constants.js";
 
 export const DML_KINDS = new Set(["INSERT", "UPDATE", "DELETE"]);
@@ -33,6 +35,7 @@ export function dmlVisible(doc) {
 function zoneOf(doc, k, row, affected) {
   const clause = doc.steps[k].clause;
   if (clause === "FROM" || clause === "ROLLBACK") return "shelf";
+  if (clause === "COMMIT") return row.status === "deleted" ? "pit" : "shelf";
   if (clause === "WHERE") return row.status === "removed" ? "shelf" : "action";
   if (row.status === "deleted") return "pit";
   if (["inserted", "updated", "violation"].includes(row.status)) return "action";
@@ -60,12 +63,15 @@ export function computeDmlLayout(model, index, { availableWidth = Infinity } = {
     for (const r of s.rows) if (visible.has(r.rowId)) c[zoneOf(doc, k, r, affected)] += 1;
     for (const z of Object.keys(c)) zoneCount[z] = Math.max(zoneCount[z], c[z]);
   });
-  // Shelf slots: table order (new rows have no slot on the shelf)
+  // Shelf slots: table order; new rows get slots only after a COMMIT, behind the old rows
   const slot = new Map(tableRows.map((r, i) => [r.rowId, i]));
+  const commit = steps.find((s) => s.clause === "COMMIT");
+  const newRows = commit ? commit.rows.filter((r) => visible.has(r.rowId) && !slot.has(r.rowId)) : [];
+  newRows.forEach((r, j) => slot.set(r.rowId, tableRows.length + j));
 
   const props = [];
   let y = G.pad;
-  const shelfH = G.labelH + gridH(tableRows.length + (hidden > 0 ? 1 : 0)) + 8;
+  const shelfH = G.labelH + gridH(tableRows.length + newRows.length + (hidden > 0 ? 1 : 0)) + 8;
   props.push({ key: "shelf", type: "shelf", x: G.pad, y, w: innerW, h: shelfH, state: state(0), stepIndex: 0 });
   const shelfTop = y + G.labelH;
   y += shelfH + G.zoneGap / 2;
@@ -135,7 +141,7 @@ export function computeDmlLayout(model, index, { availableWidth = Infinity } = {
   }
   const chips = [];
   if (hidden > 0) {
-    const i = tableRows.length;
+    const i = tableRows.length + newRows.length;
     chips.push({ zone: "shelf", x: G.pad + 8 + (i % cols) * cell, y: shelfTop + Math.floor(i / cols) * (G.figH + G.gap) + G.figH / 3, count: hidden });
   }
   return { width, height, props, figures, chips };

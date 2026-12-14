@@ -45,7 +45,7 @@ test("live: connect, animate a LEFT JOIN + GROUP BY from Oracle, step through", 
   expect(errors).toEqual([]);
 });
 
-test("live: result only for UNION, ORA error with position, DML refused", async ({ page }) => {
+test("live: result only for UNION, ORA error with position, other statements refused", async ({ page }) => {
   const errors = await connected(page);
   await run(page, "SELECT name FROM schueler UNION SELECT klasse FROM klasse");
   await expect(page.locator(".stage-message")).toBeVisible();
@@ -57,8 +57,95 @@ test("live: result only for UNION, ORA error with position, DML refused", async 
   await expect(page.locator(".error-box")).toContainText("ORA-00904");
   await expect(page.locator("mark.hl-error")).toHaveText("nme");
 
-  await run(page, "DELETE FROM schueler");
-  await expect(page.locator("#query-status")).toContainText("nur SELECT");
+  await run(page, "TRUNCATE TABLE schueler");
+  await expect(page.locator("#query-status")).toContainText("nicht aus");
+  expect(errors).toEqual([]);
+});
+
+async function stepCount(page) {
+  await expect(page.locator("#step-counter")).toHaveText(/Schritt 1 von \d+/);
+  return Number((await page.locator("#step-counter").textContent()).match(/von (\d+)/)[1]);
+}
+
+/** Steps forward to the last step (autoplay may be running meanwhile). */
+async function lastStep(page) {
+  const n = await stepCount(page);
+  const target = `Schritt ${n} von ${n}`;
+  for (let i = 0; i < 4 * n && (await page.locator("#step-counter").textContent()) !== target; i++) {
+    if (await page.locator("#btn-forward").isEnabled()) await page.click("#btn-forward");
+    else await page.waitForTimeout(150);
+  }
+  await expect(page.locator("#step-counter")).toHaveText(target);
+}
+
+test("live: DML dry run with ROLLBACK, constraint violation, commit only after the dialog", async ({ page }) => {
+  const errors = await connected(page);
+  await expect(page.locator("#commit-row")).toBeVisible();
+  await run(page, "UPDATE schueler\nSET note = note - 1\nWHERE klasse_id = 2");
+  await expect(page.locator("#step-counter")).toHaveText("Schritt 1 von 4");
+  await lastStep(page);
+  await expect(page.locator("#explanation")).toContainText("ROLLBACK");
+
+  await run(page, "UPDATE schueler\nSET note = note + 1");
+  await lastStep(page);
+  await expect(page.locator(".error-box")).toContainText("ORA-02290");
+  await expect(page.locator("mark.hl-error")).toHaveText("note + 1");
+
+  // ticked, but cancelled in the dialog: stays a dry run
+  await page.check("#commit-check");
+  await run(page, "INSERT INTO klasse (id, klasse)\nVALUES (50, '9ZZZ')");
+  await expect(page.locator("#confirm-dialog")).toBeVisible();
+  await expect(page.locator("#confirm-body")).toContainText("KLASSE");
+  await page.click("#confirm-cancel");
+  await expect(page.locator("#query-status")).toContainText("Probelauf");
+  await expect(page.locator("#commit-check")).not.toBeChecked(); // applies to one run only
+  await run(page, "SELECT COUNT(*) AS n FROM klasse WHERE id = 50");
+  await expect(page.locator("table.result tbody")).toContainText("0");
+
+  // confirmed: last step is COMMIT; then clean up the same way
+  for (const [sql, word] of [["INSERT INTO klasse (id, klasse)\nVALUES (50, '9ZZZ')", "COMMIT"],
+    ["DELETE FROM klasse WHERE id = 50", "COMMIT"]]) {
+    await page.check("#commit-check");
+    await run(page, sql);
+    await page.click("#confirm-ok");
+    await expect(page.locator("#query-status")).toContainText("Gespeichert");
+    await lastStep(page);
+    await expect(page.locator("#explanation")).toContainText(word);
+  }
+  await page.waitForTimeout(1500); // let the figures arrive
+  await page.screenshot({ path: "test-results/live-commit.png", fullPage: true });
+  expect(errors).toEqual([]);
+});
+
+test("live: DDL runs only after the dialog and builds the schema view", async ({ page }) => {
+  const errors = await connected(page);
+  // leftover from an aborted run? (an ORA-00942 here is fine)
+  await run(page, "DROP TABLE e2e_raum PURGE");
+  await page.click("#confirm-ok");
+  await expect(page.locator("#run-btn")).toBeEnabled();
+  const create = "CREATE TABLE e2e_raum (\n  id NUMBER(3) CONSTRAINT pk_e2e_raum PRIMARY KEY,\n"
+    + "  name VARCHAR2(20) NOT NULL,\n  klasse_id NUMBER(3) CONSTRAINT fk_e2e_raum_klasse REFERENCES klasse (id)\n)";
+  await run(page, create);
+  await expect(page.locator("#confirm-dialog")).toBeVisible();
+  await expect(page.locator("#confirm-body")).toContainText("E2E_RAUM");
+  await page.click("#confirm-cancel");
+  await expect(page.locator("#query-status")).toContainText("nichts ausgeführt");
+
+  await run(page, create);
+  await page.click("#confirm-ok");
+  await expect(page.locator("#step-counter")).toHaveText("Schritt 1 von 3");
+  await expect(page.locator("#tab-schema")).toHaveAttribute("aria-selected", "true");
+  await lastStep(page);
+  await expect(page.locator('.erd-box[data-table="E2E_RAUM"]')).toBeVisible();
+  await expect(page.locator('.erd-box[data-table="KLASSE"]')).toBeVisible(); // FK neighbour
+  await expect(page.locator(".erd-line")).not.toHaveCount(0);
+  await page.screenshot({ path: "test-results/live-ddl.png", fullPage: true });
+
+  await run(page, "DROP TABLE e2e_raum PURGE");
+  await expect(page.locator("#confirm-body")).toContainText("gelöscht");
+  await page.click("#confirm-ok");
+  await expect(page.locator('.erd-box.is-removed[data-table="E2E_RAUM"]')).toBeVisible();
+  await expect(page.locator(".erd-removed-tag")).toContainText("wird gelöscht");
   expect(errors).toEqual([]);
 });
 

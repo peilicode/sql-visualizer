@@ -1,7 +1,8 @@
 // Schema view (ERD): table boxes with column flags, FK lines, index card boxes. Pure, no DOM.
 //
 // For DDL examples the objects appear step by step: an object listed in a step's detail.ddl.adds is
-// hidden before that step; everything else (pre-existing tables) is always shown.
+// hidden before that step; everything else (pre-existing tables) is always shown. An object listed in
+// detail.ddl.removes (DROP …) is shown as "being removed" in that step and hidden afterwards.
 import { nameTagText } from "./mapping.js";
 
 export const ERD = {
@@ -21,19 +22,27 @@ export const ERD = {
  */
 export function ddlVisibility(model, k) {
   const addedAt = new Map(); // "kind:table:name" -> step
+  const removedAt = new Map();
+  const keyOf = (a) => (a.kind === "table" ? `table:${a.table}` : `${a.kind === "column" ? "column" : "object"}:${a.table}:${a.name}`);
   model.steps.forEach((s, i) => {
-    for (const a of s.detail?.ddl?.adds || []) {
-      const key = a.kind === "table" ? `table:${a.table}` : `${a.kind === "column" ? "column" : "object"}:${a.table}:${a.name}`;
-      if (!addedAt.has(key)) addedAt.set(key, i);
-    }
+    for (const a of s.detail?.ddl?.adds || []) if (!addedAt.has(keyOf(a))) addedAt.set(keyOf(a), i);
+    for (const a of s.detail?.ddl?.removes || []) if (!removedAt.has(keyOf(a))) removedAt.set(keyOf(a), i);
   });
   return (table, name = null, kind = null) => {
     const n = name && typeof name === "object" ? name.name : name;
     const key = kind === "table" || n === null ? `table:${table}`
       : kind === "column" ? `column:${table}:${n}` : `object:${table}:${n}`;
     const at = addedAt.get(key);
-    return at === undefined || at <= k;
+    const gone = removedAt.get(key) ?? (kind === "table" || n === null ? undefined : removedAt.get(`table:${table}`));
+    return (at === undefined || at <= k) && (gone === undefined || gone >= k);
   };
+}
+
+/** Objects removed exactly at step k ("table:T:", "constraint:T:N", "index:T:N"). */
+export function removedAt(model, k) {
+  const out = new Set();
+  for (const a of model.steps[k]?.detail?.ddl?.removes || []) out.add(`${a.kind}:${a.table}:${a.name ?? ""}`);
+  return out;
 }
 
 /**
@@ -41,6 +50,11 @@ export function ddlVisibility(model, k) {
  * "table" | "column" | "pk" | "uk" | "fk" | "check" | "index" (null if not a DDL step).
  */
 export function ddlStepKind(model, step) {
+  const removes = step.detail?.ddl?.removes || [];
+  if (removes.length) {
+    const r = removes.find((x) => x.kind === "table") || removes[0];
+    return r.kind === "table" ? "dropTable" : r.kind === "index" ? "dropIndex" : "dropConstraint";
+  }
   const adds = step.detail?.ddl?.adds || [];
   const a = adds.find((x) => x.kind === "table") || adds[0];
   if (!a) return null;
@@ -85,6 +99,8 @@ function orderTables(tables) {
 export function computeErd(model, index, { availableWidth = 900 } = {}) {
   const visible = ddlVisibility(model, index);
   const fresh = addedAt(model, index);
+  const gone = removedAt(model, index);
+  const tableGone = (t) => gone.has(`table:${t}:`);
   const used = new Set((model.doc.statement.sources || []).map((s) => s.table));
   const tables = orderTables(model.doc.schema.tables).filter((t) => visible(t.name, null, "table"));
   const perRow = Math.max(1, Math.min(3, Math.floor((availableWidth - 2 * ERD.pad + ERD.gapX) / (ERD.boxW + ERD.gapX))));
@@ -116,10 +132,14 @@ export function computeErd(model, index, { availableWidth = 900 } = {}) {
         newRule: [t.primaryKey, ...t.uniqueKeys, ...t.foreignKeys, ...(t.checks || []), ...(t.indexes || [])]
           .some((o) => o && fresh.has(`${(t.indexes || []).includes(o) ? "index" : "constraint"}:${t.name}:${o.name}`)
             && ((o.columns || []).includes(c.name) || new RegExp(`\\b${c.name}\\b`, "i").test(o.condition || ""))),
+        removedRule: [t.primaryKey, ...t.uniqueKeys, ...t.foreignKeys, ...(t.checks || []), ...(t.indexes || [])]
+          .some((o) => o && gone.has(`${(t.indexes || []).includes(o) ? "index" : "constraint"}:${t.name}:${o.name}`)
+            && ((o.columns || []).includes(c.name) || new RegExp(`\\b${c.name}\\b`, "i").test(o.condition || ""))),
       },
     }));
     const h = ERD.headerH + Math.max(1, cols.length) * ERD.rowH + 6;
-    boxes.push({ table: t.name, x, y: rowTop, w: ERD.boxW, h, isNew: fresh.has(`table:${t.name}:`), used: used.has(t.name), columns });
+    boxes.push({ table: t.name, x, y: rowTop, w: ERD.boxW, h, isNew: fresh.has(`table:${t.name}:`), isRemoved: tableGone(t.name),
+      used: used.has(t.name), columns });
     let extra = 0;
     for (const ix of t.indexes || []) {
       if (!on(ix)) continue;
@@ -131,7 +151,8 @@ export function computeErd(model, index, { availableWidth = 900 } = {}) {
       indexes.push({
         key: `${t.name}:${ix.name}`, name: ix.name, table: t.name, columns: ix.columns,
         x: x + 14, y: rowTop + h + 14 + extra, w: ERD.boxW - 28, h: ih,
-        isNew: fresh.has(`index:${t.name}:${ix.name}`), cards, more: sorted.length - cards.length,
+        isNew: fresh.has(`index:${t.name}:${ix.name}`), isRemoved: tableGone(t.name) || gone.has(`index:${t.name}:${ix.name}`),
+        cards, more: sorted.length - cards.length,
       });
       extra += ih + 14;
     }
@@ -170,6 +191,7 @@ export function computeErd(model, index, { availableWidth = 900 } = {}) {
         labelX = out;
       }
       lines.push({ key: `${t.name}:${f.name}`, name: f.name, path, isNew: fresh.has(`constraint:${t.name}:${f.name}`),
+        isRemoved: gone.has(`constraint:${t.name}:${f.name}`) || tableGone(t.name) || tableGone(f.refTable),
         labelX, labelY: (cy + py) / 2 });
     }
   }

@@ -138,6 +138,20 @@ Python. Versions checked on Maven Central / gradle.org on 2026-12-11: Spring Boo
 
 **M6: Backend for DML/DDL.**
 
+Decisions (2026-12-14): DML runs for real inside the transaction: snapshot the target table (ROWID +
+columns), run the statement, snapshot again, diff by ROWID, then ROLLBACK. On a constraint error the
+statement is replayed row by row (`WHERE ROWID = …`, savepoints) to find the first failing row. Triggers
+fire (the UI warns). Animated: INSERT … VALUES, INSERT … SELECT, UPDATE, DELETE; MERGE and multi-table
+INSERT are result only. "Wirklich speichern": checkbox next to "Ausführen" (off, resets after each run)
+plus a German confirmation dialog with table and row count; the last step is then COMMIT. Big tables:
+only affected rows (max 500, else result only) plus a sample up to the figure limit. DDL: CREATE TABLE,
+ALTER TABLE ADD column/constraint, CREATE INDEX, DROP TABLE, DROP INDEX, ALTER TABLE DROP CONSTRAINT;
+everything else is refused with a note. Confirmation is server-side two-phase: the backend parses the DDL
+and returns schema + object names + a one-time confirm id bound to the exact SQL text; only the second
+call executes. Live ERD: the target table plus its direct FK neighbours. Tests: a throwaway Oracle user
+per run (Testcontainers or dev DB) runs every DML/DDL demo through the backend and compares with the demo
+JSON, then the user is dropped.
+
 **Later:** tasks with auto-check, the figure limit as a setting, a shared hosted instance, other database systems.
 
 ## 6. Design guesses (no mockup screenshots received yet)
@@ -303,3 +317,56 @@ Known gaps / not verified:
 - A SELECT may call a function with an autonomous transaction; READ ONLY cannot prevent that.
 - ORA-03301's separator for multi-column keys is not verified (no example uses one).
 - Synonyms, views, set operations, WITH, analytic functions, ROWNUM/CONNECT BY, OFFSET: result only.
+
+## M6 result (2026-12-14)
+
+Built:
+- `Statements.classify`: one statement, routed to SELECT / DML / DDL; everything else (PL/SQL, TRUNCATE,
+  GRANT, COMMIT, …) is refused with a German reason.
+- `DmlStepper`: snapshot (ROWID + columns), WHERE as CASE flag (same three-valued logic as SELECT), run the
+  statement, snapshot again, diff by ROWID, consistency check (else result only), ROLLBACK. Constraint errors
+  (ORA-00001/02291/02292/02290/01400/01407): replay row by row (`WHERE ROWID = …`, savepoints) to find the
+  first failing row; rows before it are shown as changed, rows after it as "not reached"; the offender's new
+  values come from `SELECT CAST(expr AS column type)`. Error position: the value (INSERT) or SET expression
+  (UPDATE) of the first column of the broken rule. Tables over 500 rows: affected rows + a sample (INSERT
+  … VALUES finds the new ROWID via generated keys). MERGE, INSERT ALL, RETURNING, LOG ERRORS, views and
+  synonyms as target: result only (rows affected) + notice. Triggers on the table: notice.
+- COMMIT: `POST /api/run` with `commit: true` returns the dry run plus a one-time confirm id (bound to the
+  SHA-256 of the SQL text, 2 minutes); the second call with the id runs again and commits only if the same
+  number of rows is affected (otherwise rollback + `api.commitChanged`). Last step `COMMIT`.
+- `DdlStepper`: head parsed from tokens (CREATE TABLE [IF NOT EXISTS], CREATE [UNIQUE|BITMAP] INDEX, ALTER
+  TABLE ADD … / DROP CONSTRAINT, DROP TABLE [CASCADE CONSTRAINTS] [PURGE], DROP INDEX). First call returns only
+  the dialog facts (schema, object, for DROP TABLE rows and child tables); the second call with the id
+  executes. Steps from the catalog after the statement: table + columns, then one step per constraint in text
+  order; each constraint is matched to its clause by name, else by kind + columns / CHECK text. DROP steps use
+  the new `detail.ddl.removes` (ERD: "wird gelöscht", hidden afterwards). Schema view: target table + direct
+  FK neighbours. DDL errors with friendly texts (00955, 00942, 01418, 02443, 02264, 02260, 02449, 02299,
+  02293, 02298, 01031).
+- Step format stays 1.3, with optional additions: statement kind `MERGE`, clause `COMMIT`, DDL actions
+  `DROP_TABLE` / `DROP_INDEX`, `detail.ddl.removes`, `dml.committed`. Validator: COMMIT needs a transaction,
+  removes must exist, DML "result only" needs a notice.
+- Frontend: checkbox "Wirklich speichern (COMMIT)" with the dry-run/trigger warning (backend mode only, reset
+  after each run), native `<dialog>` for both confirmations (focus on "Abbrechen", Escape cancels), COMMIT
+  layout (new rows get shelf slots, deleted rows stay in the pit), removed objects in the ERD and the structure
+  table, the ORA error position is highlighted at the last step of a failed DML (demo too).
+- Demo changes: the FK error in schule/29 points at the value `9` (was `9)`), the UNIQUE step in schule/33
+  at `CONSTRAINT uk_fach_name UNIQUE` (was with `NOT NULL`); `step.rollback.demo` and `error.nameUsed` are
+  worded for demo and live alike.
+- Checks: `DmlDdlCompareIT` runs all 16 DML/DDL demo files in a throwaway Oracle user: 0 differences.
+  `DmlDdlCasesIT` (11 cases: dry run leaves data unchanged, INSERT … SELECT, alias/subquery, MERGE result only,
+  ORA-00904 position, commit only with the confirmed row count, big table sample, ADD column, CREATE/DROP INDEX,
+  DROP CONSTRAINT, ORA-02449, DROP TABLE, dialog facts, refused DDL). Every step document the backend produced
+  in these tests (65) passes `validate_json.py`. 5 live browser tests (dry run, violation highlight, commit
+  cancelled/confirmed, DDL cancelled/confirmed, DROP shown as removed).
+
+Known gaps / not verified:
+- Row order: the replay uses table (ROWID) order; Oracle's own order for a failing set-based UPDATE is not
+  defined, so "which row hits the rule first" can differ from what Oracle did internally (the result is the
+  same). A statement that fails only as a whole (no single row fails alone) is shown as result only + error.
+- INSERT … SELECT with a violation: no offender figure (notice); `SET (a, b) = (SELECT …)` with a violation:
+  result only.
+- Values of columns left out of a failing INSERT come from the column DEFAULT; defaults with NEXTVAL are shown
+  as NULL (not evaluated, to avoid using up a sequence value).
+- Dialog facts for DROP TABLE count rows with `COUNT(*)` (10 s timeout on very big tables).
+- `getGeneratedKeys` returning the ROWID was verified with ojdbc11 23.26.4 only.
+- DDL on another user's schema works if the user has the privileges; the dialog shows that schema.

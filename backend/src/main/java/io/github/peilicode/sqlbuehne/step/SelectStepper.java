@@ -72,25 +72,7 @@ public final class SelectStepper {
         this.timeout = timeout;
     }
 
-    /** null if the text is one SELECT; otherwise the locale key of the reason. */
-    public static String gate(String sql) {
-        List<Token> toks = SqlScanner.tokens(sql);
-        if (toks.isEmpty()) {
-            return "api.empty";
-        }
-        String first = toks.get(0).upper();
-        if (!"SELECT".equals(first) && !"WITH".equals(first)) {
-            return "api.onlySelect";
-        }
-        for (Token t : toks) {
-            if (t.kind() == ';') {
-                return "api.oneStatement";
-            }
-        }
-        return null;
-    }
-
-    /** Runs the statement and builds the step document. The caller has checked {@link #gate}. */
+    /** Runs the statement and builds the step document. The caller has checked it with {@link Statements#classify}. */
     public static Map<String, Object> run(Connection c, String currentSchema, String sql, int maxRows, int timeout)
             throws SQLException {
         SelectStepper s = new SelectStepper(c, sql, currentSchema, maxRows, timeout);

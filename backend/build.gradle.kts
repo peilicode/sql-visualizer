@@ -41,6 +41,9 @@ val oracleTest by tasks.registering(Test::class) {
     outputs.upToDateWhen { false } // the database is not a Gradle input: always run
     systemProperty("sqlbuehne.repoRoot", rootDir.parentFile.absolutePath)
     systemProperty("sqlbuehne.debugSteps", "true")
+    val dump = layout.buildDirectory.dir("step-docs").get().asFile
+    systemProperty("sqlbuehne.dumpDir", dump.absolutePath)
+    doFirst { dump.deleteRecursively() } // step documents written by the tests, checked by validate_json.py
     testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
 

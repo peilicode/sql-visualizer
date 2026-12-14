@@ -127,7 +127,7 @@ Bei DISTINCT gehen Duplikate zur ersten gleichen Zeile und verschwinden dort (�
 ## INSERT, UPDATE, DELETE
 
 Die Bühne zeigt die **Zieltabelle**. Die Schritte: FROM (die Tabelle, wie sie vorher ist) → WHERE (falls
-vorhanden) → die Aktion (`INSERT`, `UPDATE` oder `DELETE`) → `ROLLBACK`.
+vorhanden) → die Aktion (`INSERT`, `UPDATE` oder `DELETE`) → `ROLLBACK` (bzw. `COMMIT`).
 
 - Neue Zeilen haben die Kennung `TABELLE#new1` und im Eintrag unter `entities` `"isNew": true`.
 - Status im Aktionsschritt: `inserted`, `updated` (mit `changes`: `[{ "column", "old", "new" }]`),
@@ -135,13 +135,21 @@ vorhanden) → die Aktion (`INSERT`, `UPDATE` oder `DELETE`) → `ROLLBACK`.
   `CHECK` / `NOT_NULL`, optional `column`). Nicht betroffene Zeilen sind `kept`.
 - Der letzte Schritt hat `"clause": "ROLLBACK"` und `detail.transaction.kind`: `ROLLBACK` (Probelauf, die
   Demo speichert nie) oder `STATEMENT_ROLLBACK` (eine Regel wurde verletzt, Oracle nimmt die ganze
-  Anweisung zurück). `COMMIT` ist für „wirklich speichern“ vorgesehen.
+  Anweisung zurück). Nach „Wirklich speichern“ (nur Backend) ist der letzte Schritt `"clause": "COMMIT"` mit
+  `detail.transaction.kind` = `COMMIT`: geänderte Zeilen stehen mit den neuen Werten im Regal, neue Zeilen
+  (`inserted`) dahinter, gelöschte (`deleted`) bleiben in der Grube; `dml.committed` ist dann `true`.
+- `dml.rowsAffected`: so viele Zeilen meldet Oracle. Kann die Bühne eine Anweisung nicht zeigen (Backend,
+  z. B. `MERGE`, `"kind": "MERGE"`), sind `steps` leer, `result` und `error` sind `null`, und ein Hinweis
+  in `notices` sagt, warum.
 - Bei einer Regelverletzung gibt es Schritte **und** `error` (der ORA-Text erscheint beim letzten Schritt).
 
-## CREATE TABLE, ALTER TABLE, CREATE INDEX
+## CREATE TABLE, ALTER TABLE, CREATE INDEX, DROP
 
 DDL-Schritte haben `"clause": "DDL"` und `detail.ddl`: `action` (`CREATE_TABLE`, `ALTER_TABLE`,
-`CREATE_INDEX`) und `adds` – die Objekte, die in diesem Schritt dazukommen
+`CREATE_INDEX`, `DROP_TABLE`, `DROP_INDEX`; `ALTER TABLE … DROP CONSTRAINT` ist `ALTER_TABLE`), `adds` – die
+Objekte, die in diesem Schritt dazukommen – und optional `removes` – die Objekte, die gelöscht werden (in
+diesem Schritt als „wird gelöscht“ markiert, danach ausgeblendet; `schema.tables` zeigt dann den Zustand
+**davor**)
 (`kind` = `table` / `column` / `constraint` / `index`, `table`, `name`). `schema.tables` beschreibt den
 Zustand **danach**; die Ansicht „Schema“ blendet jedes Objekt erst ab seinem Schritt ein. DDL-Schritte
 haben keine Zeilen; `result` ist `null`. Indizes stehen in `schema.tables[].indexes`

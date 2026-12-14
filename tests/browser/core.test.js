@@ -7,7 +7,7 @@ import { resolveLook, nameTagText, columnsMentioned, checkMapping } from "../../
 import { buildModel, figureLook, basketLook } from "../../frontend/js/core/step-model.js";
 import { sceneAt, droppedRightOnly } from "../../frontend/js/core/scene.js";
 import { computeLayout } from "../../frontend/js/core/layout.js";
-import { computeErd, ddlVisibility } from "../../frontend/js/core/erd.js";
+import { computeErd, ddlVisibility, ddlStepKind } from "../../frontend/js/core/erd.js";
 import { initialPlayer, playerReducer } from "../../frontend/js/core/player.js";
 import { FIGURE_LIMIT, GEOMETRY } from "../../frontend/js/core/constants.js";
 import strings from "../../frontend/js/i18n/de-AT.js";
@@ -333,6 +333,52 @@ await test("create index: card box with sorted values", async () => {
   eq(vals, [...vals].sort());
   ok(erd.indexes[0].isNew, "index new at its step");
   eq(computeErd(m, -1, { availableWidth: 900 }).indexes.length, 0);
+});
+await test("commit (backend): new rows get shelf slots, deleted rows stay in the pit", async () => {
+  for (const file of ["schule/24-insert.json", "schule/26-delete.json"]) {
+    const doc = await fetchJson(DEMO + file);
+    const action = doc.steps.find((s) => ["INSERT", "DELETE"].includes(s.clause));
+    const last = doc.steps.length - 1;
+    doc.steps[last] = { ...doc.steps[last], id: "commit", clause: "COMMIT", detail: { transaction: { kind: "COMMIT" } },
+      rows: action.rows.map((r) => ({ ...r, status: r.status === "deleted" ? "deleted" : r.status === "inserted" ? "inserted" : "kept" })) };
+    doc.dml.committed = true;
+    const m = buildModel(doc, mappings.schule || null);
+    const L = computeLayout(m, last, { availableWidth: 820 });
+    const spots = new Set(L.figures.map((f) => `${Math.round(f.x)}:${Math.round(f.y)}`));
+    eq(spots.size, L.figures.length, `${file}: no two figures on one spot`);
+    if (file.includes("insert")) {
+      const fresh = L.figures.find((f) => f.status === "inserted");
+      ok(fresh && fresh.zone === "shelf", "new row on the shelf");
+      const shelf = L.props.find((p) => p.type === "shelf");
+      ok(fresh.y + GEOMETRY.figH <= shelf.y + shelf.h + 1, "new row inside the shelf");
+    } else {
+      ok(L.figures.some((f) => f.zone === "pit" && f.status === "deleted"), "deleted row stays in the pit");
+      ok(L.figures.filter((f) => f.status === "kept").every((f) => f.zone === "shelf"), "others back on the shelf");
+    }
+  }
+});
+await test("drop (backend): removed table shown as being removed, hidden afterwards", async () => {
+  const doc = await fetchJson(DEMO + "schule/33-create-table.json");
+  doc.steps = [{ ...doc.steps[0], id: "ddl1", detail: { ddl: { action: "DROP_TABLE", adds: [],
+    removes: [{ kind: "table", table: "FACH", name: null }] } } }];
+  const m = buildModel(doc, mappings.schule || null);
+  eq(ddlStepKind(m, m.steps[0]), "dropTable");
+  ok(ddlVisibility(m, 0)("FACH", null, "table"), "still visible in its step");
+  ok(!ddlVisibility(m, 1)("FACH", null, "table"), "gone after its step");
+  ok(!ddlVisibility(m, 1)("FACH", "ID", "column"), "its columns are gone too");
+  const erd = computeErd(m, 0, { availableWidth: 900 });
+  ok(erd.boxes.find((b) => b.table === "FACH").isRemoved, "box flagged");
+  ok(!erd.boxes.find((b) => b.table === "SCHUELER").isRemoved, "other tables untouched");
+});
+await test("i18n: texts for backend DML/DDL exist", () => {
+  const i = createTranslator(strings);
+  const keys = ["query.commit", "query.dryRunNote", "confirm.cancel", "confirm.cancelled", "confirm.committed",
+    "confirm.notCommitted", "confirm.ddl.title", "confirm.ddl.intro", "confirm.ddl.schema", "confirm.ddl.ok",
+    "confirm.ddl.cascade", "confirm.ddl.children", "confirm.commit.title", "confirm.commit.rows", "confirm.commit.final",
+    "confirm.commit.ok", "stage.dmlResultOnly", "stage.dmlCommitted", "erd.removed", "table.structureDropped",
+    "clause.COMMIT", "clause.ddl.dropTable", "clause.ddl.dropIndex", "clause.ddl.dropConstraint",
+    ...["CREATE_TABLE", "CREATE_INDEX", "ALTER_TABLE", "DROP_CONSTRAINT", "DROP_TABLE", "DROP_INDEX"].map((a) => `confirm.ddl.${a}`)];
+  eq(keys.filter((k) => !i.has(k)), []);
 });
 
 for (const ds of index.datasets) for (const ex of ds.examples) {

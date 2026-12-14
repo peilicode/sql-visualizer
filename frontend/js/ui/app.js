@@ -17,6 +17,7 @@ import { createErdView } from "./erd-view.js";
 import { ddlStepKind } from "../core/erd.js";
 import { createBackend, servedByBackend, takeToken } from "./backend.js";
 import { createConnectionView } from "./connection-view.js";
+import { createConfirmView } from "./confirm-view.js";
 
 const DEMO_BASE = "demo/";
 const i18n = createTranslator(strings);
@@ -47,6 +48,7 @@ const editor = createEditorView($("sql-input"), $("sql-highlight"), {
 });
 const controls = createControlsView(i18n, { onAction: dispatch });
 const connection = createConnectionView(i18n, { onConnect: connect, onDisconnect: disconnect });
+const confirmDialog = createConfirmView($("confirm-dialog"));
 
 applyStaticI18n(document, i18n);
 document.title = i18n.t("app.title");
@@ -150,9 +152,14 @@ function showDoc(doc, mapping, file) {
   selectView(isDdl ? "schema" : app.view === "schema" ? "schema" : "stage", { remember: false });
 
   if (stepless() && !doc.error) {
-    // Runs on Oracle, but the stage cannot animate it yet: result table plus a note.
-    stage.showMessage(i18n.t("stage.resultOnly"));
-    table.renderResult(doc.result);
+    // Runs on Oracle, but the stage cannot animate it yet: result table (or rows affected) plus a note.
+    if (doc.dml) {
+      stage.showMessage(i18n.t(doc.dml.committed ? "stage.dmlCommitted" : "stage.dmlResultOnly", { rows: doc.dml.rowsAffected }));
+      table.clear();
+    } else {
+      stage.showMessage(i18n.t("stage.resultOnly"));
+      table.renderResult(doc.result);
+    }
     explain.showNotices(doc.notices || []);
     controls.setup([]);
     controls.update(app.player, false);
@@ -212,7 +219,10 @@ function render({ instant = false } = {}) {
   table.render(model, player.index);
   // A statement that ran but failed (constraint violation) shows its ORA error with the last step.
   explain.render(step, player.index === 0 ? model.doc.notices || [] : [], isAtEnd(player) ? model.doc.error || null : null);
-  editor.highlight(step.sqlRange || null, "step");
+  // Last step of a failed DML (ROLLBACK): point at the part of the SQL the ORA error is about.
+  const failedAtEnd = isAtEnd(player) && model.doc.error?.sqlRange;
+  if (failedAtEnd) editor.highlight(model.doc.error.sqlRange, "error");
+  else editor.highlight(step.sqlRange || null, "step");
   controls.update(player, true);
   if (!$("view-schema").hidden) erd.render(model, player.index);
   const actual = model.doc.dml ? model.doc.dml.rowsAffected : model.doc.result ? model.doc.result.rowCount : null;
@@ -280,10 +290,34 @@ async function runOnOracle(sql) {
   stopTimer();
   setQueryStatus(i18n.t("backend.running"), "");
   $("run-btn").disabled = true;
+  const commit = $("commit-check").checked;
+  $("commit-check").checked = false; // "wirklich speichern" applies to one run only
   try {
-    const doc = await app.backend.run(sql);
+    let res = await app.backend.run(sql, commit ? { commit: true } : {});
     if (token !== app.loadToken) return;
-    setQueryStatus("", "");
+    if (res.confirm && !res.statement) {
+      // DDL: runs for real only after the dialog (the backend binds the id to exactly this SQL text)
+      if (!(await confirmDialog.ask(ddlDialog(res.confirm)))) {
+        setQueryStatus(i18n.t("confirm.cancelled"), "is-warn");
+        return;
+      }
+      setQueryStatus(i18n.t("backend.running"), "");
+      res = await app.backend.run(sql, { confirm: res.confirm.id });
+      if (token !== app.loadToken) return;
+    }
+    let { confirm, ...doc } = res;
+    let status = ["", ""];
+    if (confirm?.kind === "commit") {
+      if (await confirmDialog.ask(commitDialog(confirm))) {
+        setQueryStatus(i18n.t("backend.running"), "");
+        ({ confirm, ...doc } = await app.backend.run(sql, { confirm: confirm.id }));
+        if (token !== app.loadToken) return;
+        status = [i18n.t("confirm.committed", { rows: doc.dml?.rowsAffected ?? 0 }), "is-ok"];
+      } else {
+        status = [i18n.t("confirm.notCommitted"), "is-warn"];
+      }
+    }
+    setQueryStatus(...status);
     $("example-select").value = "";
     showDoc(doc, null, null);
     if (!stepless()) dispatch({ type: "play" });
@@ -293,6 +327,32 @@ async function runOnOracle(sql) {
   } finally {
     $("run-btn").disabled = false;
   }
+}
+
+/** Dialog lines before DDL: schema, object and what happens to it. */
+function ddlDialog(c) {
+  const lines = [
+    { text: i18n.t("confirm.ddl.intro") },
+    { text: i18n.t("confirm.ddl.schema", { schema: c.schema }) },
+    { text: i18n.t(`confirm.ddl.${c.action}`, { name: c.name, table: c.table ?? "?", rows: c.rows ?? 0 }),
+      warn: c.action.startsWith("DROP") },
+  ];
+  if (c.action === "DROP_TABLE" && c.children?.length) {
+    lines.push({ text: i18n.t(c.cascade ? "confirm.ddl.cascade" : "confirm.ddl.children", { tables: c.children.join(", ") }),
+      warn: true });
+  }
+  return { heading: i18n.t("confirm.ddl.title"), lines, okText: i18n.t("confirm.ddl.ok") };
+}
+
+function commitDialog(c) {
+  return {
+    heading: i18n.t("confirm.commit.title"),
+    lines: [
+      { text: i18n.t("confirm.commit.rows", { rows: c.rows, schema: c.schema, table: c.table }) },
+      { text: i18n.t("confirm.commit.final"), warn: true },
+    ],
+    okText: i18n.t("confirm.commit.ok"),
+  };
 }
 
 async function startBackendMode() {
@@ -333,6 +393,7 @@ async function disconnect() {
 function setConnected(info) {
   app.connected = !!info;
   connection.setState(info);
+  $("commit-row").hidden = !info;
 }
 
 function apiErrorText(err) {

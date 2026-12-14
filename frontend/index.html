@@ -56,6 +56,10 @@
                     autocomplete="off" autocorrect="off" rows="7"></textarea>
         </div>
         <button id="run-btn" class="btn btn-primary" type="button" data-i18n="query.run"></button>
+        <div id="commit-row" class="commit-row" hidden>
+          <label class="check-label"><input id="commit-check" type="checkbox"> <span data-i18n="query.commit"></span></label>
+          <p class="hint-small" data-i18n="query.dryRunNote"></p>
+        </div>
         <p id="query-status" class="status" role="status"></p>
       </section>
 
@@ -130,5 +134,14 @@
   </main>
 
   <footer class="app-footer"><p data-i18n="app.demoNote"></p></footer>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <h2 id="confirm-title"></h2>
+    <div id="confirm-body"></div>
+    <div class="dialog-buttons">
+      <button id="confirm-cancel" class="btn" type="button" data-i18n="confirm.cancel"></button>
+      <button id="confirm-ok" class="btn btn-danger" type="button"></button>
+    </div>
+  </dialog>
 </body>
 </html>

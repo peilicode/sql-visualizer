@@ -97,12 +97,14 @@ export function createTableView(root, i18n) {
 
   /** DDL: the structure of each table touched in this step (like DESCRIBE plus constraints). */
   function renderStructure(model, index) {
-    const adds = model.steps[index].detail.ddl.adds;
-    const tableNames = [...new Set(adds.map((a) => a.table))];
+    const { adds, removes = [] } = model.steps[index].detail.ddl;
+    const tableNames = [...new Set([...adds, ...removes].map((a) => a.table))];
+    const droppedTables = new Set(removes.filter((r) => r.kind === "table").map((r) => r.table));
     const visibleNow = ddlVisibility(model, index);
     const blocks = [];
     for (const name of tableNames) {
       const t = model.tableByName.get(name);
+      if (!t) continue;
       const rules = (col) => {
         const out = [];
         const on = (c) => visibleNow(name, c.name);
@@ -115,7 +117,7 @@ export function createTableView(root, i18n) {
       };
       const cols = t.columns.filter((c) => visibleNow(name, c.name, "column"));
       blocks.push(el("table", { class: "result structure" }, [
-        el("caption", { text: i18n.t("table.structure", { table: name }) }),
+        el("caption", { text: i18n.t(droppedTables.has(name) ? "table.structureDropped" : "table.structure", { table: name }) }),
         el("thead", {}, [el("tr", {}, ["table.colName", "table.colType", "table.colNull", "table.colRules"]
           .map((k) => el("th", { scope: "col", text: i18n.t(k) })))]),
         el("tbody", {}, cols.map((c) => el("tr", {}, [

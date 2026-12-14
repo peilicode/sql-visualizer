@@ -8,7 +8,7 @@ import { basketMembers, buildLineage, chooseVisible, entityOf, isHouseJoin } fro
 import { dmlVisible, isDml } from "./dml-layout.js";
 
 const SOURCE_CLAUSES = new Set(["FROM", "JOIN", "WHERE"]);
-const DML_CLAUSES = new Set(["INSERT", "UPDATE", "DELETE", "ROLLBACK"]);
+const DML_CLAUSES = new Set(["INSERT", "UPDATE", "DELETE", "ROLLBACK", "COMMIT"]);
 const TAG_MAX = 12;
 const BADGE_MAX = 7;
 

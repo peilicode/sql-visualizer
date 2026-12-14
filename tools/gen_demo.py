@@ -176,8 +176,9 @@ def oracle_sort(items, keys):
     return sorted(items, key=cmp_to_key(cmp))
 
 
-def rng(sql, part):
-    i = sql.index(part)
+def rng(sql, part, after=None):
+    """Range of the first occurrence of part (after the first occurrence of `after`, if given)."""
+    i = sql.index(part, sql.index(after) + len(after) if after else 0)
     return {"start": i, "end": i + len(part)}
 
 
@@ -1252,7 +1253,7 @@ def build_dml(spec):
                                         column=violation.get("column"), **key_text(table, violation)),
                  "friendly": msg(f"error.violation.{KIND_KEY[violation['kind']]}", constraint=violation["constraint"],
                                  table=table, column=violation.get("column") or ""),
-                 "sqlRange": rng(sql, spec["errorText"])}
+                 "sqlRange": rng(sql, spec["errorText"], spec.get("errorAfter"))}
     return {
         "formatVersion": FORMAT_VERSION, "source": "demo", "dataset": spec["dataset"],
         "statement": {"sql": sql, "kind": kind, "sources": [{"table": table, "alias": None}]},
@@ -1308,7 +1309,7 @@ DML_SPECS = [
     {"file": "schule/29-fehler-fk.json", "dataset": "schule", "title": "Fehler: Klasse gibt es nicht",
      "sql": f"{SCHUELER_INSERT}\nVALUES (9, 'Jana', 2, 9)", "kind": "INSERT", "table": "SCHUELER",
      "tableText": "INSERT INTO schueler", "values": {"ID": "9", "NAME": "Jana", "NOTE": "2", "KLASSE_ID": "9"},
-     "action": {"text": "VALUES (9, 'Jana', 2, 9)"}, "errorText": "9)"},
+     "action": {"text": "VALUES (9, 'Jana', 2, 9)"}, "errorText": "9", "errorAfter": "2, "},
     {"file": "schule/30-fehler-fk-delete.json", "dataset": "schule", "title": "Fehler: Klasse hat noch Schüler:innen",
      "sql": "DELETE FROM klasse\nWHERE id = 1", "kind": "DELETE", "table": "KLASSE", "tableText": "DELETE FROM klasse",
      "where": {"text": "WHERE id = 1", "condition": "id = 1", "nullColumn": "ID", "pred": lambda r: r["ID"] == "1"},
@@ -1413,7 +1414,7 @@ DDL_SPECS = [
          {"text": "CONSTRAINT pk_fach PRIMARY KEY", "key": "step.ddl.primaryKey",
           "params": {"constraint": "PK_FACH", "columns": "ID"}, "hints": ["hint.ddl.pkMeans"],
           "adds": [add("constraint", "FACH", "PK_FACH")]},
-         {"text": "NOT NULL CONSTRAINT uk_fach_name UNIQUE", "key": "step.ddl.unique",
+         {"text": "CONSTRAINT uk_fach_name UNIQUE", "key": "step.ddl.unique",
           "params": {"constraint": "UK_FACH_NAME", "columns": "NAME"}, "hints": ["hint.ddl.uniqueNull"],
           "adds": [add("constraint", "FACH", "UK_FACH_NAME")]},
      ]},

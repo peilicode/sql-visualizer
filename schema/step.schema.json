@@ -18,7 +18,7 @@
   ],
   "properties": {
     "formatVersion": {
-      "description": "1.1 adds join facts (stepDetail.join, stepColumn.sourceAlias, status 'unmatched'). 1.2 adds groups (stepRow.members, status 'grouped', stepDetail.groupBy) and DISTINCT (status 'merged', stepRow.mergedInto). Older files stay valid. 1.3 adds DML (statuses inserted/updated/deleted/violation, stepRow.changes/violation, entity.isNew, clause ROLLBACK, top-level dml) and DDL (stepDetail.ddl, table.indexes).",
+      "description": "1.1 adds join facts (stepDetail.join, stepColumn.sourceAlias, status 'unmatched'). 1.2 adds groups (stepRow.members, status 'grouped', stepDetail.groupBy) and DISTINCT (status 'merged', stepRow.mergedInto). Older files stay valid. 1.3 adds DML (statuses inserted/updated/deleted/violation, stepRow.changes/violation, entity.isNew, clause ROLLBACK, top-level dml) and DDL (stepDetail.ddl, table.indexes). Additions for the backend (M6, still 1.3, all optional): statement kind MERGE (result only), clause COMMIT, DDL actions DROP_TABLE/DROP_INDEX and stepDetail.ddl.removes, dml.committed.",
       "enum": [
         "1.0",
         "1.1",
@@ -114,6 +114,10 @@
           "description": "Rows Oracle reports as affected (0 when the statement failed).",
           "type": "integer",
           "minimum": 0
+        },
+        "committed": {
+          "description": "Backend only: the change was saved with COMMIT after the confirmation (the last step is COMMIT).",
+          "type": "boolean"
         }
       }
     }
@@ -198,6 +202,7 @@
             "INSERT",
             "UPDATE",
             "DELETE",
+            "MERGE",
             "DDL"
           ]
         },
@@ -675,7 +680,8 @@
             "UPDATE",
             "DELETE",
             "DDL",
-            "ROLLBACK"
+            "ROLLBACK",
+            "COMMIT"
           ]
         },
         "sqlRange": {
@@ -939,7 +945,7 @@
           }
         },
         "transaction": {
-          "description": "ROLLBACK step: ROLLBACK = demo dry run undoes the statement; STATEMENT_ROLLBACK = Oracle undoes the failed statement.",
+          "description": "ROLLBACK/COMMIT step: ROLLBACK = dry run undoes the statement; STATEMENT_ROLLBACK = Oracle undoes the failed statement; COMMIT = the change was saved (backend, after the confirmation).",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -956,7 +962,7 @@
           }
         },
         "ddl": {
-          "description": "DDL step: which schema objects appear in this step. The ERD hides them before.",
+          "description": "DDL step: which schema objects appear in this step (adds; the ERD hides them before) and which are removed (removes, DROP …; shown as 'being removed' in this step, hidden afterwards).",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -968,7 +974,9 @@
               "enum": [
                 "CREATE_TABLE",
                 "ALTER_TABLE",
-                "CREATE_INDEX"
+                "CREATE_INDEX",
+                "DROP_TABLE",
+                "DROP_INDEX"
               ]
             },
             "adds": {
@@ -985,6 +993,35 @@
                     "enum": [
                       "table",
                       "column",
+                      "constraint",
+                      "index"
+                    ]
+                  },
+                  "table": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "removes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "table"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "table",
                       "constraint",
                       "index"
                     ]

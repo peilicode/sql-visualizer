@@ -134,6 +134,157 @@ public final class Catalog {
         return out;
     }
 
+    /** Indexes of a table that do not belong to a PK/UK constraint, as {name, columns, unique}. */
+    public static List<Map<String, Object>> indexes(Connection c, String owner, String table, int timeout) throws SQLException {
+        String sql = """
+                SELECT i.index_name, i.uniqueness FROM all_indexes i
+                WHERE i.table_owner = ? AND i.table_name = ?
+                  AND NOT EXISTS (SELECT 1 FROM all_constraints k WHERE k.owner = i.table_owner AND k.table_name = i.table_name
+                                  AND k.index_name = i.index_name AND k.constraint_type IN ('P','U'))
+                ORDER BY i.index_name""";
+        List<Map<String, Object>> out = new ArrayList<>();
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setQueryTimeout(timeout);
+            ps.setString(1, owner);
+            ps.setString(2, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> ix = new LinkedHashMap<>();
+                    ix.put("name", rs.getString(1));
+                    ix.put("columns", indexColumns(c, owner, rs.getString(1), timeout));
+                    ix.put("unique", "UNIQUE".equals(rs.getString(2)));
+                    out.add(ix);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static List<String> indexColumns(Connection c, String owner, String index, int timeout) throws SQLException {
+        List<String> out = new ArrayList<>();
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT column_name FROM all_ind_columns WHERE index_owner = ? AND index_name = ? ORDER BY column_position")) {
+            ps.setQueryTimeout(timeout);
+            ps.setString(1, owner);
+            ps.setString(2, index);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(rs.getString(1));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Owner and name of the table an index belongs to, or null. */
+    public static String[] indexTable(Connection c, String owner, String index, int timeout) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT table_owner, table_name FROM all_indexes WHERE owner = ? AND index_name = ?")) {
+            ps.setQueryTimeout(timeout);
+            ps.setString(1, owner);
+            ps.setString(2, index);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? new String[]{rs.getString(1), rs.getString(2)} : null;
+            }
+        }
+    }
+
+    /** Tables (owner, name) with a foreign key that references the given table, in name order. */
+    public static List<String[]> children(Connection c, String owner, String table, int timeout) throws SQLException {
+        String sql = """
+                SELECT DISTINCT f.owner, f.table_name FROM all_constraints f
+                JOIN all_constraints p ON p.owner = f.r_owner AND p.constraint_name = f.r_constraint_name
+                WHERE f.constraint_type = 'R' AND p.owner = ? AND p.table_name = ? AND NOT (f.owner = ? AND f.table_name = ?)
+                ORDER BY 1, 2""";
+        List<String[]> out = new ArrayList<>();
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setQueryTimeout(timeout);
+            ps.setString(1, owner);
+            ps.setString(2, table);
+            ps.setString(3, owner);
+            ps.setString(4, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new String[]{rs.getString(1), rs.getString(2)});
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Tables (owner, name) the given table references with a foreign key, in name order. */
+    public static List<String[]> parents(Connection c, String owner, String table, int timeout) throws SQLException {
+        String sql = """
+                SELECT DISTINCT p.owner, p.table_name FROM all_constraints f
+                JOIN all_constraints p ON p.owner = f.r_owner AND p.constraint_name = f.r_constraint_name
+                WHERE f.constraint_type = 'R' AND f.owner = ? AND f.table_name = ? AND NOT (p.owner = ? AND p.table_name = ?)
+                ORDER BY 1, 2""";
+        List<String[]> out = new ArrayList<>();
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setQueryTimeout(timeout);
+            ps.setString(1, owner);
+            ps.setString(2, table);
+            ps.setString(3, owner);
+            ps.setString(4, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new String[]{rs.getString(1), rs.getString(2)});
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Owner of the table a foreign key points to (null if unknown). */
+    public static String refOwner(Connection c, String owner, String constraint, int timeout) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT r_owner FROM all_constraints WHERE owner = ? AND constraint_name = ?")) {
+            ps.setQueryTimeout(timeout);
+            ps.setString(1, owner);
+            ps.setString(2, constraint);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
+    /** True if enabled triggers fire on the table. */
+    public static boolean hasTriggers(Connection c, String owner, String table, int timeout) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT 1 FROM all_triggers WHERE table_owner = ? AND table_name = ? AND status = 'ENABLED' FETCH FIRST 1 ROWS ONLY")) {
+            ps.setQueryTimeout(timeout);
+            ps.setString(1, owner);
+            ps.setString(2, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** Kind of a constraint: P, U, R, C (null if not found). */
+    public static String constraintType(Connection c, String owner, String constraint, int timeout) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT constraint_type FROM all_constraints WHERE owner = ? AND constraint_name = ?")) {
+            ps.setQueryTimeout(timeout);
+            ps.setString(1, owner);
+            ps.setString(2, constraint);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
+    /** Column types as Oracle type text for CAST, e.g. NUMBER(5,2), VARCHAR2(40 CHAR), DATE; null = no cast. */
+    @SuppressWarnings("unchecked")
+    public static String castType(Map<String, Object> column) {
+        String type = (String) column.get("type");
+        return switch (type) {
+            case "NUMBER" -> column.containsKey("precision")
+                    ? "NUMBER(" + column.get("precision") + "," + column.get("scale") + ")" : "NUMBER";
+            case "VARCHAR2", "NVARCHAR2" -> type + "(" + column.get("length") + (type.startsWith("N") ? ")" : " CHAR)");
+            case "CHAR", "NCHAR" -> type + "(" + column.get("length") + (type.startsWith("N") ? ")" : " CHAR)");
+            case "DATE", "BINARY_FLOAT", "BINARY_DOUBLE", "FLOAT" -> type;
+            default -> type.startsWith("TIMESTAMP") ? type : null;
+        };
+    }
+
     private static Map<String, Object> named(String name, List<String> cols) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", name);

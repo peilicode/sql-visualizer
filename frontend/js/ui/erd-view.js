@@ -25,7 +25,7 @@ export function createErdView(root, i18n) {
     for (const l of erd.lines) {
       const path = document.createElementNS(SVG_NS, "path");
       path.setAttribute("d", l.path);
-      path.setAttribute("class", `erd-line${l.isNew ? " is-new" : ""}`);
+      path.setAttribute("class", `erd-line${l.isNew ? " is-new" : ""}${l.isRemoved ? " is-removed" : ""}`);
       path.dataset.key = l.key;
       svg.append(path);
     }
@@ -33,10 +33,13 @@ export function createErdView(root, i18n) {
 
     for (const b of erd.boxes) {
       const box = el("div", {
-        class: `erd-box${b.isNew ? " is-new" : ""}${b.used ? " is-used" : ""}`,
+        class: `erd-box${b.isNew ? " is-new" : ""}${b.isRemoved ? " is-removed" : ""}${b.used ? " is-used" : ""}`,
         dataset: { table: b.table },
       }, [
-        el("div", { class: "erd-head", text: b.table }),
+        el("div", { class: "erd-head" }, [
+          el("span", { text: b.table }),
+          b.isRemoved ? el("span", { class: "erd-removed-tag", text: i18n.t("erd.removed") }) : null,
+        ]),
         el("ul", { class: "erd-cols" }, b.columns.map((c) => columnItem(c))),
       ]);
       place(box, b);
@@ -45,12 +48,15 @@ export function createErdView(root, i18n) {
 
     for (const ix of erd.indexes) {
       const box = el("div", {
-        class: `erd-index${ix.isNew ? " is-new" : ""}`,
+        class: `erd-index${ix.isNew ? " is-new" : ""}${ix.isRemoved ? " is-removed" : ""}`,
         dataset: { index: ix.name },
         "aria-label": i18n.t("erd.indexCards", { name: ix.name, columns: ix.columns.join(", ") }),
         role: "group",
       }, [
-        el("div", { class: "erd-index-head", text: `${ix.name} (${ix.columns.join(", ")})` }),
+        el("div", { class: "erd-index-head" }, [
+          el("span", { text: `${ix.name} (${ix.columns.join(", ")})` }),
+          ix.isRemoved ? el("span", { class: "erd-removed-tag", text: i18n.t("erd.removed") }) : null,
+        ]),
         el("ol", { class: "erd-cards" }, ix.cards.map((c) => el("li", { class: "erd-card" }, [
           el("span", { class: "erd-card-value", text: c.text }),
           el("span", { class: "erd-card-ref", text: `→ ${c.ref}` }),
@@ -73,7 +79,8 @@ export function createErdView(root, i18n) {
     if (f.notNull && !f.pk) add("NN", "is-nn", i18n.t("erd.notNull"));
     for (const cond of f.check) add("CK", "is-ck", i18n.t("erd.check", { condition: cond }));
     for (const name of f.index) add("IX", "is-ix", i18n.t("erd.index", { name }));
-    return el("li", { class: `erd-col${c.isNew ? " is-new" : ""}${f.newRule ? " has-new-rule" : ""}`, dataset: { column: c.name } }, [
+    return el("li", { class: `erd-col${c.isNew ? " is-new" : ""}${f.newRule ? " has-new-rule" : ""}${f.removedRule ? " has-removed-rule" : ""}`,
+      dataset: { column: c.name } }, [
       el("span", { class: "erd-col-name", text: c.name }),
       el("span", { class: "erd-col-type", text: c.type }),
       el("span", { class: "erd-flags" }, badges),

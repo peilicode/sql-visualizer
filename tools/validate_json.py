@@ -114,14 +114,16 @@ def consistency_errors(doc):
                 errs.append(f"{where}/{row['rowId']}: 'violation' status and field go together")
             if "changes" in row and row["status"] not in ("updated", "violation"):
                 errs.append(f"{where}/{row['rowId']}: 'changes' only for updated rows")
-        if step["clause"] == "ROLLBACK" and not (step.get("detail") or {}).get("transaction"):
-            errs.append(f"{where}: ROLLBACK step without detail.transaction")
+        if step["clause"] in ("ROLLBACK", "COMMIT") and not (step.get("detail") or {}).get("transaction"):
+            errs.append(f"{where}: {step['clause']} step without detail.transaction")
+        if step["clause"] == "COMMIT" and step["detail"]["transaction"]["kind"] != "COMMIT":
+            errs.append(f"{where}: COMMIT step needs transaction kind COMMIT")
         if step["clause"] == "DDL":
             ddl = (step.get("detail") or {}).get("ddl")
             if not ddl:
                 errs.append(f"{where}: DDL step without detail.ddl")
             else:
-                for a in ddl["adds"]:
+                for a in ddl["adds"] + ddl.get("removes", []):
                     t = tables.get(a["table"])
                     names = set()
                     if t:
@@ -130,7 +132,7 @@ def consistency_errors(doc):
                                  {x.get("name") for x in [t["primaryKey"] or {}] + t["uniqueKeys"]
                                   + t["foreignKeys"] + t.get("checks", [])})
                     if not t or (a["kind"] != "table" and a["name"] not in names):
-                        errs.append(f"{where}: adds unknown {a['kind']} {a['table']}.{a.get('name')}")
+                        errs.append(f"{where}: adds/removes unknown {a['kind']} {a['table']}.{a.get('name')}")
         kept_ids = {r["rowId"] for r in step["rows"] if r["status"] != "merged"}
         for row in step["rows"]:
             if (row["status"] == "merged") != ("mergedInto" in row):
@@ -166,6 +168,9 @@ def consistency_errors(doc):
     if kind == "DDL":
         if res is not None:
             errs.append("DDL: result must be null")
+    elif "dml" in doc and not doc["steps"] and res is None and doc["error"] is None:
+        if not doc.get("notices"):
+            errs.append("DML without steps, result and error needs a notice")  # backend "result only": rows affected
     elif (res is None) == (doc["error"] is None):
         errs.append("exactly one of result / error must be set")
     if kind in ("INSERT", "UPDATE", "DELETE") and "dml" not in doc:
