@@ -6,7 +6,10 @@ import io.github.peilicode.sqlbuehne.step.DmlStepper;
 import io.github.peilicode.sqlbuehne.step.SelectStepper;
 import io.github.peilicode.sqlbuehne.task.TaskChecker;
 import io.github.peilicode.sqlbuehne.task.TaskStore;
+import io.github.peilicode.sqlbuehne.db.Catalog;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -17,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -49,6 +53,38 @@ public class TaskController {
     @GetMapping("/api/tasks")
     public Map<String, Object> list() {
         return Map.of("formatVersion", "1.0", "sets", store.publicList());
+    }
+
+    /** Structure of the set's tables in the student's own schema; tables that do not exist are listed as missing. */
+    @GetMapping("/api/tasks/schema")
+    public ResponseEntity<Map<String, Object>> schema(@RequestParam("set") String setId) {
+        TaskStore.TaskSet set = store.set(setId);
+        if (set == null) {
+            return problem("task.unknown", null);
+        }
+        try {
+            return ResponseEntity.ok(session.with((c, info) -> {
+                List<Map<String, Object>> tables = new ArrayList<>();
+                List<String> missing = new ArrayList<>();
+                for (String name : set.tables()) {
+                    Map<String, Object> t = Catalog.table(c, info.schema(), name, props.timeoutSeconds());
+                    if (t == null) {
+                        missing.add(name);
+                    } else {
+                        tables.add(t);
+                    }
+                }
+                Map<String, Object> out = new LinkedHashMap<>();
+                out.put("tables", tables);
+                out.put("missing", missing);
+                return out;
+            }));
+        } catch (OracleSession.NotConnectedException e) {
+            return problem("api.notConnected", null);
+        } catch (SQLException e) {
+            LOG.warn("Task schema failed: ORA-{}", e.getErrorCode());
+            return problem("api.internal", e.getErrorCode() > 0 ? String.format("ORA-%05d", e.getErrorCode()) : null);
+        }
     }
 
     @PostMapping("/api/tasks/check")

@@ -5,6 +5,11 @@ Er liegt in [`tasks/`](../tasks/).
 
 ## Für Schüler:innen
 
+Oben rechts neben dem SQL-Feld auf den Reiter **„Aufgaben“** wechseln und eine Aufgabe wählen. Darunter stehen die
+Aufgabe, die Tabellen mit ihren Spalten (PK, Fremdschlüssel →) und die Knöpfe für Tipp, **„Schema ansehen“**
+(Diagramm aller Tabellen im Reiter „Schema“) und Lösung. Die eigene Lösung kommt ins Feld
+**„Deine Lösung (SQL)“**, dann **„Prüfen“** (direkt daneben: „Ausführen“ führt nur aus, ohne zu prüfen).
+
 - **Demo (ohne Backend):** Du siehst alle Aufgaben, kannst den Tipp aufklappen und dir die Musterlösung als
   Animation ansehen („Lösung ansehen“). Prüfen geht hier nicht.
 - **Mit dem lokalen Backend:** Schreib deine Lösung ins SQL-Feld und klick auf **„Prüfen“**. SQL-Bühne führt
@@ -36,6 +41,7 @@ Aufbau einer Datei (Schema: [`schema/tasks.schema.json`](../schema/tasks.schema.
   "title": "3AHIF – Wiederholung",
   "dataset": "schule",
   "setup": "data/oracle/schule_setup.sql",
+  "tables": ["KLASSE", "SCHUELER"],
   "tasks": [
     {
       "id": "w01",
@@ -65,6 +71,7 @@ Aufbau einer Datei (Schema: [`schema/tasks.schema.json`](../schema/tasks.schema.
 |---|---|
 | `id` | Kennung des Satzes (Buchstaben, Ziffern, `-`, `_`); muss über alle Dateien eindeutig sein |
 | `dataset` | `schule`, `esl` oder ein eigener Name (steuert die Figuren-Zuordnung, sonst Heuristik) |
+| `tables` | Tabellen, die Schüler:innen als Schema sehen (Großbuchstaben, in dieser Reihenfolge). Am besten **alle** Tabellen der Beispielwelt, nicht nur die der Lösung – sonst verrät die Liste den Lösungsweg. Mit dem Backend werden die Spalten live aus dem Schema der Schüler:innen gelesen; fehlt eine Tabelle, steht das dabei. |
 | `setup` | optional: Skript, das die nötigen Tabellen anlegt (nur zur Information) |
 | `topic` | Thema, das geübt wird (z. B. `WHERE`, `JOIN`, `GROUP BY`); wird über dem Aufgabentext angezeigt |
 | `kind` | `SELECT`, `INSERT`, `UPDATE` oder `DELETE` – die Lösung der Schüler:innen muss dieselbe Art sein |

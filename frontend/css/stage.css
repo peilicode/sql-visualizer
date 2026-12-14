@@ -261,10 +261,32 @@
   -webkit-overflow-scrolling: touch;
 }
 .erd-empty { padding: 1rem; color: var(--text-2); }
-.erd-canvas { position: relative; }
+.erd-canvas { position: relative; transform-origin: 0 0; }
+.erd-sizer { position: relative; overflow: hidden; }
+.erd-scroll { touch-action: pan-x pan-y; cursor: grab; }
+.erd-scroll.is-dragging { cursor: grabbing; user-select: none; }
+.erd-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; margin-bottom: 0.5rem; }
+.erd-toolbar .btn { margin-top: 0; }
+.erd-zoom-value { min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--text-2); }
 .erd-lines { position: absolute; left: 0; top: 0; overflow: visible; }
-.erd-line { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-dasharray: none; }
-.erd-line.is-new { stroke: var(--amber); stroke-width: 3; animation: erd-draw 0.9s ease-out; }
+/* FK lines: one colour per line, a dot at the FK column, an arrow head at the referenced key.
+   Colour is not the only cue: the FK column also names its table ("→ PRODUKT"). */
+.erd-link { color: var(--text-2); transition: opacity 0.2s; }
+.erd-c0 { color: #0E7C86; } .erd-c1 { color: #C2412D; } .erd-c2 { color: #4B3FA8; } .erd-c3 { color: #B7791F; }
+.erd-c4 { color: #2F7D32; } .erd-c5 { color: #B83280; } .erd-c6 { color: #2B6CB0; } .erd-c7 { color: #6B5B45; }
+.erd-line { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-dasharray: none; }
+.erd-dot, .erd-arrow { fill: currentColor; stroke: #fff; stroke-width: 1.2; }
+.erd-hit { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: pointer; }
+.erd-lines { pointer-events: none; }
+.erd-link .erd-hit { pointer-events: stroke; }
+.erd-canvas.has-focus .erd-link:not(.is-hl) { opacity: 0.12; }
+.erd-canvas.has-focus .erd-box:not(.is-hl) { opacity: 0.45; }
+.erd-link.is-hl .erd-line { stroke-width: 3.5; }
+.erd-box { transition: opacity 0.2s, box-shadow 0.2s; cursor: pointer; }
+.erd-canvas.has-focus .erd-box.is-hl { box-shadow: 0 0 0 3px var(--teal-tint); }
+.erd-col-ref { color: var(--teal-text); font-weight: 700; }
+.erd-link.is-new { color: var(--amber); }
+.erd-line.is-new { stroke-width: 3; animation: erd-draw 0.9s ease-out; }
 .erd-box, .erd-index {
   position: absolute; background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
   box-shadow: 0 1px 2px rgba(27, 36, 48, 0.06);
@@ -306,11 +328,13 @@
 @keyframes erd-draw { from { opacity: 0; } to { opacity: 1; } }
 .erd-box.is-removed, .erd-index.is-removed { border: 2px dashed var(--red); opacity: 0.75; }
 .erd-box.is-removed .erd-head > span:first-child { text-decoration: line-through; }
-.erd-line.is-removed { stroke: var(--red); stroke-dasharray: 6 4; }
+.erd-link.is-removed { color: var(--red); }
+.erd-line.is-removed { stroke-dasharray: 6 4; }
 .erd-col.has-removed-rule { background: var(--red-tint); }
 .erd-removed-tag { margin-left: 8px; font-size: 0.75rem; font-weight: 700; color: var(--red-text); text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .erd-box.is-new, .erd-index.is-new, .erd-col.is-new, .erd-col.has-new-rule, .erd-line.is-new { animation: none; }
+  .erd-link, .erd-box { transition: none; }
 }
 
 /* --- DDL structure table */

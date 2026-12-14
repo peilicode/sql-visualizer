@@ -1,18 +1,21 @@
-// Tasks panel: choose a task, read it, show the hint, check ("Prüfen"), show the solution, progress.
-// The app decides what the buttons do (demo vs. backend); this view only renders.
+// Task mode of the Abfrage panel: choose a task, read it with its tables, hint, check ("Prüfen"),
+// solution, progress. The app decides what the buttons do (demo vs. backend); this view only renders.
 import { el, renderParts } from "./dom.js";
-import { countSolved, isSolved } from "../core/tasks.js";
+import { countSolved, isSolved, schemaSummary } from "../core/tasks.js";
 
-export function createTasksView(i18n, { onSelect, onCheck, onSolution, onReset }) {
+const OPEN_TABLES_MAX = 4; // more tables: the list starts collapsed
+
+export function createTasksView(i18n, { onSelect, onCheck, onSolution, onSchema, onReset }) {
   const $ = (id) => document.getElementById(id);
-  const panel = $("tasks-panel");
   const select = $("task-select");
   const card = $("task-card");
   const meta = $("task-meta");
   const text = $("task-text");
+  const schema = $("task-schema");
   const hint = $("task-hint");
   const btnHint = $("task-hint-btn");
   const btnCheck = $("task-check");
+  const btnSchema = $("task-schema-btn");
   const btnSolution = $("task-solution");
   const feedback = $("task-feedback");
   const progressText = $("task-progress");
@@ -21,6 +24,7 @@ export function createTasksView(i18n, { onSelect, onCheck, onSolution, onReset }
   select.addEventListener("change", () => onSelect(select.value || null));
   btnCheck.addEventListener("click", () => onCheck());
   btnSolution.addEventListener("click", () => onSolution());
+  btnSchema.addEventListener("click", () => onSchema());
   $("task-reset").addEventListener("click", () => onReset());
   btnHint.addEventListener("click", () => {
     hint.hidden = !hint.hidden;
@@ -42,7 +46,6 @@ export function createTasksView(i18n, { onSelect, onCheck, onSolution, onReset }
       groups.get(e.set.id).append(el("option", { value: e.key }));
     }
     select.value = entries.some((e) => e.key === keep) ? keep : "";
-    panel.hidden = entries.length === 0;
     refresh(progress);
   }
 
@@ -53,14 +56,14 @@ export function createTasksView(i18n, { onSelect, onCheck, onSolution, onReset }
       const solved = isSolved(progress, e.key);
       opt.textContent = `${solved ? "✓ " : ""}${e.task.title}${solved ? ` (${i18n.t("tasks.solved")})` : ""}`;
     }
-    const c = countSolved(progress, list);
-    progressText.textContent = i18n.t("tasks.progress", c);
+    progressText.textContent = i18n.t("tasks.progress", countSolved(progress, list));
   }
 
   /** Show one task (entry) or none. */
   function show(entry) {
     select.value = entry ? entry.key : "";
     card.hidden = !entry;
+    btnCheck.disabled = !entry;
     clearFeedback();
     if (!entry) return;
     const { task } = entry;
@@ -74,6 +77,34 @@ export function createTasksView(i18n, { onSelect, onCheck, onSolution, onReset }
     btnHint.hidden = !task.hint;
     btnHint.setAttribute("aria-expanded", "false");
     btnHint.textContent = i18n.t("tasks.showHint");
+    btnSchema.hidden = !(entry.set.tables || []).length;
+  }
+
+  /**
+   * Tables of the task set. tables: structure (schema.tables format) or null if only the names are known;
+   * names: table names of the set; missing: names not found in the student's schema; note: extra text.
+   */
+  function showSchema({ tables = null, names = [], missing = [], note = null }) {
+    if (!names.length) {
+      schema.replaceChildren();
+      return;
+    }
+    const items = tables
+      ? schemaSummary(tables).map((t) => el("li", {}, [
+        el("code", { text: t.name }), " ",
+        t.columns.map((c) => {
+          const flags = [c.pk ? i18n.t("tasks.schemaPk") : null, c.ref ? `→ ${c.ref}` : null].filter(Boolean);
+          return `${c.name}${flags.length ? ` (${flags.join(", ")})` : ""}`;
+        }).join(", "),
+      ]))
+      : names.map((n) => el("li", {}, [el("code", { text: n })]));
+    const details = el("details", { open: names.length <= OPEN_TABLES_MAX }, [
+      el("summary", { text: i18n.t("tasks.schemaTables", { count: names.length }) }),
+      el("ul", { class: "task-tables" }, items),
+      missing.length ? el("p", { class: "task-missing", text: i18n.t("tasks.schemaMissing", { tables: missing.join(", ") }) }) : null,
+      note ? el("p", { class: "hint-small", text: note }) : null,
+    ]);
+    schema.replaceChildren(details);
   }
 
   /** mode: "watch" (demo, recorded), "show" (backend), or null (hidden); enabled: false until the first check. */
@@ -123,5 +154,5 @@ export function createTasksView(i18n, { onSelect, onCheck, onSolution, onReset }
     ]);
   }
 
-  return { setTasks, refresh, show, setSolution, setBusy, showMessage, showResult, clearFeedback };
+  return { setTasks, refresh, show, showSchema, setSolution, setBusy, showMessage, showResult, clearFeedback };
 }

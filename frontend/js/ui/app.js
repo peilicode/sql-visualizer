@@ -12,14 +12,14 @@ import { createTableView } from "./table-view.js";
 import { createExplainView } from "./explain-view.js";
 import { createEditorView } from "./editor-view.js";
 import { createControlsView } from "./controls-view.js";
-import { createPredictionView } from "./prediction-view.js";
 import { createErdView } from "./erd-view.js";
 import { ddlStepKind } from "../core/erd.js";
 import { createBackend, servedByBackend, takeToken } from "./backend.js";
 import { createConnectionView } from "./connection-view.js";
 import { createConfirmView } from "./confirm-view.js";
 import { createTasksView } from "./tasks-view.js";
-import { PROGRESS_KEY, flattenTasks, parseProgress, recordAttempt, serializeProgress } from "../core/tasks.js";
+import { createLayoutView } from "./layout-view.js";
+import { PROGRESS_KEY, flattenTasks, parseProgress, recordAttempt, schemaOnlyDoc, serializeProgress } from "../core/tasks.js";
 
 const DEMO_BASE = "demo/";
 const i18n = createTranslator(strings);
@@ -41,26 +41,42 @@ const app = {
   task: null,         // chosen task entry
   progress: parseProgress(null),
   checked: new Set(), // tasks checked since this page was opened (backend unlocks the solution then)
+  mode: "examples",   // examples | tasks (tabs of the Abfrage panel)
+  schemas: new Map(), // backend: set id -> {tables, missing} from the student's schema
+  schemaModel: null,  // model shown in the Schema tab instead of the current statement ("Schema ansehen")
 };
 
 const stage = createStageView($("stage"), $("legend"), i18n);
 const table = createTableView($("table-wrap"), i18n);
 const erd = createErdView($("erd"), i18n);
 const explain = createExplainView($("explanation"), i18n);
-const prediction = createPredictionView(i18n);
 const queryStatus = $("query-status");
 const editor = createEditorView($("sql-input"), $("sql-highlight"), {
-  onInput: (modified) => setQueryStatus(modified ? i18n.t("query.modified") : "", ""),
+  onInput: (modified) => {
+    setQueryStatus(modified && app.mode === "examples" ? i18n.t("query.modified") : "", "");
+    if (modified) $("example-select").value = "";
+  },
 });
 const controls = createControlsView(i18n, { onAction: dispatch });
 const connection = createConnectionView(i18n, { onConnect: connect, onDisconnect: disconnect });
 const confirmDialog = createConfirmView($("confirm-dialog"));
-const tasks = createTasksView(i18n, { onSelect: selectTask, onCheck: checkTask, onSolution: showSolution, onReset: resetProgress });
+const tasks = createTasksView(i18n, {
+  onSelect: selectTask, onCheck: checkTask, onSolution: showSolution, onSchema: showTaskSchema, onReset: resetProgress,
+});
 
 applyStaticI18n(document, i18n);
+// Collapsed panels and the stage width change the space for the stage: lay it out again.
+createLayoutView(i18n, { read: readStorage, write: writeStorage }, {
+  onChange: () => {
+    if (app.model && !stepless()) render({ instant: true });
+    if (!$("view-schema").hidden) renderErd();
+  },
+});
 document.title = i18n.t("app.title");
 
-$("example-select").addEventListener("change", (e) => loadExample(e.target.value));
+$("example-select").addEventListener("change", (e) => {
+  if (e.target.value) loadExample(e.target.value);
+});
 let resizeTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
@@ -82,6 +98,17 @@ for (const [id, view] of [["tab-stage", "stage"], ["tab-schema", "schema"]]) {
   });
 }
 
+for (const [id, mode] of [["mode-examples", "examples"], ["mode-tasks", "tasks"]]) {
+  $(id).addEventListener("click", () => selectMode(mode));
+  $(id).addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const other = mode === "examples" ? "tasks" : "examples";
+    selectMode(other);
+    $(`mode-${other}`).focus();
+  });
+}
+
 // Backend mode: the token must leave the address bar before anything else reads the fragment.
 const sessionToken = takeToken(location, history);
 if (sessionToken) app.backend = createBackend(sessionToken);
@@ -99,6 +126,7 @@ async function init() {
     return;
   }
   const select = $("example-select");
+  select.append(el("option", { value: "", text: i18n.t("query.ownQuery") }));
   for (const ds of app.index.datasets) {
     const group = el("optgroup", { label: ds.title });
     for (const ex of ds.examples) {
@@ -113,7 +141,17 @@ async function init() {
   await loadTasks();
   if (/^tasks\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.json$/.test(hashFile || "")) {
     $("example-select").value = "";
+    const entry = app.tasks.find((t) => t.task.file === hashFile);
+    if (entry) {
+      selectMode("tasks");
+      selectTask(entry.key);
+    }
     await loadExample(hashFile); // a recorded task solution
+    const n = Number.parseInt(hashStep, 10);
+    if (n > 1 && app.model && !stepless()) {
+      app.player = playerReducer(app.player, { type: "goto", index: n - 1 });
+      render({ instant: true });
+    }
     return;
   }
   const first = app.examples.find((e) => e.file === hashFile) || app.examples[0];
@@ -152,15 +190,14 @@ async function loadExample(file) {
 /** Shows a step document: a demo file, or (file = null) the answer of the backend. */
 function showDoc(doc, mapping, file) {
   app.file = file;
+  app.schemaModel = null;
   if (file) history.replaceState(null, "", `#${file}`);
   else history.replaceState(null, "", location.pathname + location.search);
   app.model = buildModel(doc, mapping);
   app.model.warnings.forEach((w) => console.warn(w));
   app.player = initialPlayer(doc.steps.length);
   editor.setSql(doc.statement.sql);
-  prediction.reset();
   const isDdl = doc.statement.kind === "DDL";
-  prediction.setMode(isDdl ? "none" : doc.dml ? "dml" : "rows");
   // DDL has no rows to move: only the schema view.
   $("tab-stage").hidden = isDdl;
   selectView(isDdl ? "schema" : app.view === "schema" ? "schema" : "stage", { remember: false });
@@ -178,7 +215,6 @@ function showDoc(doc, mapping, file) {
     controls.setup([]);
     controls.update(app.player, false);
     editor.highlight(null, "step");
-    prediction.setEnabled(false);
     erd.render(app.model, -1);
     return;
   }
@@ -189,11 +225,9 @@ function showDoc(doc, mapping, file) {
     controls.setup([]);
     controls.update(app.player, false);
     editor.highlight(doc.error.sqlRange, "error");
-    prediction.setEnabled(false);
     erd.render(app.model, -1);
     return;
   }
-  prediction.setEnabled(!isDdl);
   stage.reset(app.model);
   stage.setSpeed(app.player.speed, MOVE_MS, FADE_MS);
   controls.setup(app.model.steps, app.model.steps.map((s) => {
@@ -238,9 +272,7 @@ function render({ instant = false } = {}) {
   if (failedAtEnd) editor.highlight(model.doc.error.sqlRange, "error");
   else editor.highlight(step.sqlRange || null, "step");
   controls.update(player, true);
-  if (!$("view-schema").hidden) erd.render(model, player.index);
-  const actual = model.doc.dml ? model.doc.dml.rowsAffected : model.doc.result ? model.doc.result.rowCount : null;
-  prediction.update(isAtEnd(player), actual);
+  if (!$("view-schema").hidden) renderErd();
 }
 
 /** Switch between the stage and the schema (ERD) tab. */
@@ -253,8 +285,32 @@ function selectView(view, { remember = true } = {}) {
     $(id).setAttribute("aria-selected", String(on));
     $(id).tabIndex = on ? 0 : -1;
   }
-  if (schema && app.model) erd.render(app.model, stepless() ? -1 : app.player.index);
+  if (schema) renderErd();
   else if (!schema && app.model && !stepless() && remember) render({ instant: true });
+}
+
+/** The Schema tab: the task's tables after "Schema ansehen", otherwise the current statement. */
+function renderErd() {
+  if (app.schemaModel) erd.render(app.schemaModel, -1);
+  else if (app.model) erd.render(app.model, stepless() ? -1 : app.player.index);
+}
+
+/** Tabs of the Abfrage panel: examples (demo files) or tasks. */
+function selectMode(mode) {
+  app.mode = mode;
+  const isTasks = mode === "tasks";
+  $("examples-area").hidden = isTasks;
+  $("tasks-area").hidden = !isTasks;
+  for (const [id, on] of [["mode-examples", !isTasks], ["mode-tasks", isTasks]]) {
+    $(id).setAttribute("aria-selected", String(on));
+    $(id).tabIndex = on ? 0 : -1;
+  }
+  $("task-check").hidden = !isTasks;
+  $("task-check").disabled = !app.task;
+  $("run-btn").classList.toggle("btn-primary", !isTasks);
+  $("sql-label").textContent = i18n.t(isTasks ? "tasks.editorLabel" : "query.editorLabel");
+  tasks.clearFeedback();
+  setQueryStatus("", "");
 }
 
 /** Documents without steps (an error, or a result the stage cannot animate yet): nothing to play. */
@@ -381,12 +437,66 @@ async function loadTasks() {
   }
   app.tasks = flattenTasks(index);
   tasks.setTasks(app.tasks, app.progress);
+  $("mode-tabs").hidden = app.tasks.length === 0;
 }
 
 function selectTask(key) {
   app.task = app.tasks.find((t) => t.key === key) || null;
   tasks.show(app.task);
+  $("task-check").disabled = !app.task;
   updateSolutionButton();
+  updateTaskSchema();
+}
+
+/** Table list in the task card: recorded structure (demo) or the student's own schema (backend). */
+async function updateTaskSchema() {
+  const entry = app.task;
+  if (!entry) return;
+  const names = entry.set.tables || [];
+  if (!app.backend) {
+    tasks.showSchema({ tables: entry.set.schema?.tables || null, names });
+    return;
+  }
+  if (!app.connected || !names.length) {
+    tasks.showSchema({ names, note: names.length ? i18n.t("tasks.schemaConnect") : null });
+    return;
+  }
+  const s = await taskSchema(entry.set.id);
+  if (app.task !== entry) return; // another task was chosen meanwhile
+  if (s) tasks.showSchema({ tables: s.tables, names, missing: s.missing });
+  else tasks.showSchema({ names });
+}
+
+async function taskSchema(setId) {
+  if (!app.schemas.has(setId)) {
+    try {
+      app.schemas.set(setId, await app.backend.taskSchema(setId));
+    } catch (err) {
+      console.warn("task schema not loaded", err);
+      return null;
+    }
+  }
+  return app.schemas.get(setId);
+}
+
+/** "Schema ansehen": all tables of the task set in the Schema tab. */
+async function showTaskSchema() {
+  const entry = app.task;
+  if (!entry) return;
+  let tables = entry.set.schema?.tables || null;
+  if (app.backend) {
+    if (!app.connected) {
+      tasks.showMessage(i18n.t("tasks.schemaConnect"), "is-warn");
+      return;
+    }
+    tables = (await taskSchema(entry.set.id))?.tables || null;
+  }
+  if (!tables?.length) return;
+  const mapping = await loadMapping(entry.set.dataset);
+  app.schemaModel = buildModel(schemaOnlyDoc(tables, entry.set.dataset), mapping);
+  $("tab-stage").hidden = false;
+  selectView("schema");
+  $("tab-schema").focus();
 }
 
 function updateSolutionButton() {
@@ -505,8 +615,10 @@ async function startBackendMode() {
   try {
     const st = await app.backend.status();
     setConnected(st.connection);
+    if (!st.connection) connection.open(); // first thing a student needs in backend mode
   } catch (err) {
     connection.setStatus(apiErrorText(err), "is-warn");
+    connection.open();
   }
 }
 
@@ -516,6 +628,7 @@ async function connect(form) {
   try {
     const st = await app.backend.connect(form);
     setConnected(st.connection);
+    if (st.connection) connection.close();
   } catch (err) {
     connection.setStatus(apiErrorText(err), "is-warn");
   } finally {
@@ -535,6 +648,8 @@ async function disconnect() {
 
 function setConnected(info) {
   app.connected = !!info;
+  app.schemas.clear();
+  if (app.task) updateTaskSchema();
   connection.setState(info);
   $("commit-row").hidden = !info;
 }

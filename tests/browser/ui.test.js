@@ -36,17 +36,6 @@ await test("loads first example, 8 figures, step 1 of 4, texts from locale", asy
   ok(q("mark.hl-step").textContent === "FROM schueler s", "highlight");
 });
 
-await test("prediction: correct guess is revealed at the last step", async () => {
-  q("#prediction-input").value = "5";
-  q("#prediction-form button[type=submit]").click();
-  ok(q("#prediction-input").disabled, "input locked");
-  for (let i = 0; i < 3; i++) q("#btn-forward").click();
-  ok(counter() === "Schritt 4 von 4", counter());
-  ok(q("#prediction-status").textContent.startsWith("Richtig!"), q("#prediction-status").textContent);
-  ok(!q("#prediction-again").hidden, "again button");
-  ok(q("#btn-forward").disabled, "forward disabled at end");
-});
-
 await test("chips jump to a step; WHERE table marks removed rows with text", async () => {
   qa(".chip")[1].click();
   ok(counter() === "Schritt 2 von 4", counter());
@@ -151,12 +140,11 @@ await test("error example ORA-00979", async () => {
   ok(q("mark.hl-error").textContent === "s.name", "error highlight");
 });
 
-await test("INSERT: new figure flagged, table says neu, DML prediction question", async () => {
+await test("INSERT: new figure flagged, table says neu", async () => {
   await open("schule/24-insert.json@2");
   ok(qa(".fig.is-new").length === 1, `new figures: ${qa(".fig.is-new").length}`);
   ok(q(".fig.is-new .fig-flag").textContent === strings["erd.new"], "flag text from locale");
   ok(q("table.result").textContent.includes(strings["table.statusInserted"]), "status neu");
-  ok(q("#prediction-question").textContent === strings["prediction.questionDml"], q("#prediction-question").textContent);
 });
 
 await test("UPDATE: old → new in the table, changed figures", async () => {
@@ -184,7 +172,6 @@ await test("DDL: schema tab only, structure table, FK line appears", async () =>
   ok(q('.erd-box.is-new[data-table="PRUEFUNG"]'), "new table box");
   ok(qa("path.erd-line").length === 1, `lines before FK: ${qa("path.erd-line").length}`); // only SCHUELER → KLASSE
   ok(q("table.structure caption").textContent.includes("PRUEFUNG"), "structure table");
-  ok(q("#prediction-form").hidden, "no prediction for DDL");
   q("#btn-forward").click(); q("#btn-forward").click();
   ok(qa("path.erd-line").length === 2, `lines after FK_PRUEFUNG_SCHUELER: ${qa("path.erd-line").length}`);
   q("#btn-forward").click();
@@ -203,9 +190,16 @@ await test("CREATE INDEX: card box; SELECT example can open the schema tab", asy
   ok(!q("#view-stage").hidden && qa(".fig").length === 8, "back to the stage");
 });
 
-await test("tasks (demo): choose a task, hint, check needs the backend, watch the recorded solution", async () => {
+await test("tasks (demo): mode tab, task with tables, hint, check needs the backend, watch the recorded solution", async () => {
   await open("schule/01-where-order-by.json");
-  await waitFor(() => !q("#tasks-panel").hidden, "tasks panel");
+  await waitFor(() => !q("#mode-tabs").hidden, "mode tabs");
+  ok(q("#example-select").options[0].textContent === strings["query.ownQuery"], "own query entry");
+  ok(q("#btn-login").offsetParent === null, "no login button in demo mode");
+  ok(q("#tasks-area").hidden && q("#task-check").hidden, "examples mode first");
+  q("#mode-tasks").click();
+  ok(!q("#tasks-area").hidden && q("#examples-area").hidden, "tasks mode");
+  ok(!q("#task-check").hidden && q("#task-check").disabled, "Prüfen next to Ausführen, disabled without task");
+  ok(q("#sql-label").textContent === strings["tasks.editorLabel"], "editor label");
   const sel = q("#task-select");
   ok(sel.querySelectorAll("optgroup").length === 2, "two task sets");
   ok(q("#task-progress").textContent.startsWith("0 von "), q("#task-progress").textContent);
@@ -213,6 +207,11 @@ await test("tasks (demo): choose a task, hint, check needs the backend, watch th
   sel.dispatchEvent(new Event("change"));
   ok(!q("#task-card").hidden && q("#task-text").textContent.includes("keine Note"), "task text");
   ok(q("#task-hint").hidden && !q("#task-hint-btn").hidden, "hint hidden first");
+  ok(q("#task-schema details").open && q("#task-schema").textContent.includes("KLASSE_ID (→ KLASSE)"), q("#task-schema").textContent);
+  q("#task-schema-btn").click();
+  await waitFor(() => !q("#view-schema").hidden, "schema tab");
+  ok(qa(".erd-box").length === 2 && qa("path.erd-line").length === 1, `ERD boxes: ${qa(".erd-box").length}`);
+  q("#tab-stage").click();
   q("#task-hint-btn").click();
   ok(!q("#task-hint").hidden && q("#task-hint-btn").getAttribute("aria-expanded") === "true", "hint shown");
   q("#task-check").click();
@@ -222,11 +221,68 @@ await test("tasks (demo): choose a task, hint, check needs the backend, watch th
   await waitFor(() => frame.contentWindow.location.hash.startsWith("#tasks/schule/s03.json"), "recorded solution loaded");
   ok(q("#sql-input").value.includes("IS NULL"), q("#sql-input").value);
   ok(qa(".fig").length === 8, `figures: ${qa(".fig").length}`);
+  sel.value = "esl/e04";
+  sel.dispatchEvent(new Event("change"));
+  ok(!q("#task-schema details").open && q("#task-schema summary").textContent === "11 Tabellen", "big set collapsed");
+  q("#mode-examples").click();
+  ok(q("#task-check").hidden && q("#task-feedback").textContent === "", "back to examples");
+  q("#sql-input").value = "SELECT 1 FROM dual";
+  q("#sql-input").dispatchEvent(new Event("input"));
+  ok(q("#example-select").value === "", "typing switches the example list to own query");
 });
 
 await test("tasks: deep link to a recorded solution", async () => {
   await open("tasks/schule/s12.json@2");
   ok(q("#sql-input").value.startsWith("UPDATE schueler"), q("#sql-input").value);
+  ok(!q("#tasks-area").hidden && q("#task-select").value === "schule/s12", "task mode with the task chosen");
+  ok(counter() === "Schritt 2 von 4", counter());
+});
+
+await test("layout: collapse a panel (remembered), splitter and editor height with the keyboard", async () => {
+  frame.contentWindow.localStorage.removeItem("sqlbuehne.layout.v1");
+  await open("schule/01-where-order-by.json");
+  const toggle = q('[data-panel-toggle="table"]');
+  ok(toggle.getAttribute("aria-label") === "Zwischenergebnis einklappen", toggle.getAttribute("aria-label"));
+  toggle.click();
+  ok(q('[data-panel="table"]').classList.contains("is-collapsed") && q("#table-wrap").offsetParent === null, "table collapsed");
+  ok(toggle.getAttribute("aria-expanded") === "false", "aria-expanded");
+  ok(q("main.app").classList.contains("is-rail") && !q("main.app").classList.contains("is-stacked"), "table becomes a strip");
+  const strip = q('[data-panel="table"]').getBoundingClientRect(), stage = q('[data-panel="stage"]').getBoundingClientRect();
+  ok(strip.left >= stage.right && strip.width < 120 && strip.top < stage.bottom, `strip next to the stage: ${JSON.stringify(strip)}`);
+  await open("schule/01-where-order-by.json");
+  ok(q('[data-panel="table"]').classList.contains("is-collapsed"), "remembered after reload");
+  q('[data-panel-toggle="table"]').click();
+  ok(!q("main.app").classList.contains("is-rail"), "two columns again");
+  const split = q("#split-handle");
+  split.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+  ok(split.getAttribute("aria-valuenow") === "78", split.getAttribute("aria-valuenow"));
+  split.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+  ok(split.getAttribute("aria-valuenow") === "30", "min 30 %");
+  split.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  ok(split.getAttribute("aria-valuenow") === "80", "reset");
+  const handle = q("#editor-handle");
+  const h0 = q(".editor").getBoundingClientRect().height;
+  handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  ok(q(".editor").getBoundingClientRect().height >= h0 + 30, `editor ${h0} → ${q(".editor").getBoundingClientRect().height}`);
+  handle.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  frame.contentWindow.localStorage.removeItem("sqlbuehne.layout.v1");
+});
+
+await test("schema view: zoom buttons and fit", async () => {
+  await open("schule/01-where-order-by.json");
+  q("#tab-schema").click();
+  await waitFor(() => q(".erd-sizer"), "erd");
+  const value = () => q("#erd-zoom-value").textContent;
+  ok(value() === "100 %", `start ${JSON.stringify(value())}`);
+  q("#erd-zoom-in").click();
+  ok(value() === "110 %" && q(".erd-canvas").style.transform === "scale(1.1)", `in ${JSON.stringify(value())} ${q(".erd-canvas").style.transform}`);
+  q("#erd-zoom-out").click();
+  q("#erd-zoom-out").click();
+  ok(value() === "90 %", value());
+  q("#erd-zoom-fit").click();
+  ok(value() === "100 %", "fit never enlarges a small diagram");
+  q("#tab-stage").click();
 });
 
 await test("no JavaScript errors", async () => {

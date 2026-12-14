@@ -11,7 +11,9 @@ import { computeErd, ddlVisibility, ddlStepKind } from "../../frontend/js/core/e
 import { initialPlayer, playerReducer } from "../../frontend/js/core/player.js";
 import { FIGURE_LIMIT, GEOMETRY } from "../../frontend/js/core/constants.js";
 import strings from "../../frontend/js/i18n/de-AT.js";
-import { PROGRESS_KEY, flattenTasks, parseProgress, recordAttempt, serializeProgress, isSolved, attempts, countSolved, taskKey } from "../../frontend/js/core/tasks.js";
+import { clampZoom, stepZoom, fitZoom, scrollAfterZoom } from "../../frontend/js/core/zoom.js";
+import { parseLayout, serializeLayout, toggled, withSplit, withEditorHeight, gridMode, defaultLayout } from "../../frontend/js/core/layout-prefs.js";
+import { PROGRESS_KEY, flattenTasks, parseProgress, recordAttempt, serializeProgress, isSolved, attempts, countSolved, taskKey, schemaSummary, schemaOnlyDoc } from "../../frontend/js/core/tasks.js";
 
 const results = [];
 async function test(name, fn) {
@@ -66,6 +68,50 @@ await test("tasks: progress parse, attempts, solved stays solved, broken storage
   eq(PROGRESS_KEY, "sqlbuehne.progress.v1");
   eq(taskKey("esl", "e01"), "esl/e01");
 });
+await test("tasks: schema summary marks PK and single-column FK; schema-only doc builds a model", async () => {
+  const index = await fetchJson(DEMO + "tasks/index.json");
+  const schule = index.sets.find((s) => s.id === "schule");
+  const sum = schemaSummary(schule.schema.tables);
+  eq(sum.map((t) => t.name), ["KLASSE", "SCHUELER"]);
+  eq(sum[1].columns.find((c) => c.name === "KLASSE_ID"), { name: "KLASSE_ID", pk: false, ref: "KLASSE" });
+  eq(sum[1].columns.find((c) => c.name === "ID").pk, true);
+  const model = buildModel(schemaOnlyDoc(schule.schema.tables, "schule"), null);
+  eq(computeErd(model, -1).boxes.length, 2);
+  const esl = index.sets.find((s) => s.id === "esl");
+  eq(computeErd(buildModel(schemaOnlyDoc(esl.schema.tables, "esl"), null), -1, { availableWidth: 900 }).boxes.length, 11);
+});
+await test("erd: FK lines never cross a table box, start at the FK column and end at the key column", async () => {
+  const index = await (await fetch("../../frontend/demo/tasks/index.json")).json();
+  const esl = index.sets.find((s) => s.id === "esl");
+  const model = buildModel(schemaOnlyDoc(esl.schema.tables, "esl"), null);
+  for (const w of [300, 600, 900, 1400]) {
+    const erd = computeErd(model, -1, { availableWidth: w });
+    eq(erd.lines.length, esl.schema.tables.reduce((n, t) => n + t.foreignKeys.length, 0));
+    for (const l of erd.lines) {
+      const pts = [];
+      let x = 0, y = 0;
+      for (const [, cmd, v] of l.path.matchAll(/([MHV])\s*([-\d.]+)(?:\s+([-\d.]+))?/g)) {
+        if (cmd === "M") { [x, y] = l.path.slice(1).trim().split(/\s+/).map(Number); }
+        else if (cmd === "H") x = Number(v);
+        else y = Number(v);
+        pts.push([x, y]);
+      }
+      eq(pts[0], [l.start.x, l.start.y]);
+      eq(pts[pts.length - 1], [l.end.x, l.end.y]);
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1], pts[i]];
+        for (const box of erd.boxes) {
+          const inside = Math.max(a[0], b[0]) > box.x + 0.5 && Math.min(a[0], b[0]) < box.x + box.w - 0.5
+            && Math.max(a[1], b[1]) > box.y + 0.5 && Math.min(a[1], b[1]) < box.y + box.h - 0.5;
+          ok(!inside, `width ${w}: ${l.key} crosses ${box.table}`);
+        }
+      }
+    }
+    const child = erd.boxes.find((b) => b.table === "ESL");
+    const fw = erd.lines.find((l) => l.child === "ESL" && l.parent === "FIRMWARE");
+    eq(fw.start.y, child.columns.find((c) => c.name === "FIRMWARE_ID").y + 12);
+  }
+});
 await test("tasks: demo index lists every task with a recorded, animatable solution", async () => {
   const index = await fetchJson(DEMO + "tasks/index.json");
   const list = flattenTasks(index);
@@ -82,6 +128,29 @@ await test("tasks: demo index lists every task with a recorded, animatable solut
     for (const s of doc.steps) for (const m of [s.explanation, ...(s.hints || [])]) if (!i.has(m.key)) problems.push(`${key}: ${m.key}`);
   }
   eq(problems, []);
+});
+
+// ---------------------------------------------------------------- zoom + layout
+await test("zoom: clamp, steps, fit only shrinks, pointer stays in place", () => {
+  eq([clampZoom(9), clampZoom(0.01), clampZoom(NaN)], [2.5, 0.25, 1]);
+  eq([stepZoom(1, 1), stepZoom(1, -1), stepZoom(2.5, 1), stepZoom(0.25, -1)], [1.1, 0.9, 2.5, 0.25]);
+  eq([stepZoom(0.997, 1), stepZoom(1.004, -1)], [1.1, 0.9]); // fit gives 99.7 %, shown as 100 %
+  eq([fitZoom(2000, 1000), fitZoom(500, 1000), fitZoom(0, 1000)], [0.5, 1, 1]);
+  // content point under the pointer: (100 + 50) / 1 = 150 → at zoom 2 it is at 300, pointer still at 50
+  eq(scrollAfterZoom(100, 50, 1, 2), 250);
+});
+await test("layout prefs: defaults, clamping, broken storage, rail for a collapsed table, stacked without stage column", () => {
+  eq(parseLayout(null), defaultLayout());
+  eq(parseLayout("{oops"), defaultLayout());
+  const l = parseLayout('{"split":95,"editorHeight":20,"collapsed":{"table":true,"x":true,"stage":"yes"}}');
+  eq([l.split, l.editorHeight, l.collapsed.table, l.collapsed.stage, "x" in l.collapsed], [80, 100, true, false, false]);
+  eq(parseLayout(serializeLayout(l)), l);
+  eq(withSplit(defaultLayout(), 12.4).split, 30);
+  eq(withEditorHeight(defaultLayout(), null).editorHeight, null);
+  eq(gridMode(defaultLayout()), "split");
+  eq(gridMode(toggled(defaultLayout(), "table")), "rail");
+  eq(gridMode(toggled(defaultLayout(), "stage")), "split");
+  eq(gridMode(toggled(toggled(defaultLayout(), "stage"), "explain")), "stacked");
 });
 
 // ---------------------------------------------------------------- format

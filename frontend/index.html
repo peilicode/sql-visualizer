@@ -13,95 +13,86 @@
 <body>
   <header class="app-header">
     <div class="app-header-inner">
-      <h1><span data-i18n="app.title"></span> <span class="badge-demo" data-i18n="app.demoBadge"></span></h1>
-      <p class="tagline" data-i18n="app.tagline"></p>
+      <div>
+        <h1><span data-i18n="app.title"></span> <span class="badge-demo" data-i18n="app.demoBadge"></span></h1>
+        <p class="tagline" data-i18n="app.tagline"></p>
+      </div>
+      <button id="btn-login" class="btn login-btn" type="button" aria-haspopup="dialog" hidden>
+        <span class="login-dot" aria-hidden="true"></span><span id="login-text"></span>
+      </button>
     </div>
   </header>
 
   <main class="app">
-    <div class="col col-left">
-      <section id="connection-panel" class="panel" aria-labelledby="conn-h" hidden>
-        <h2 id="conn-h" data-i18n="backend.heading"></h2>
-        <form id="connection-form" class="connection-form" autocomplete="off" novalidate>
-          <div class="conn-grid">
-            <label class="field-label" for="conn-host" data-i18n="backend.host"></label>
-            <input id="conn-host" class="input input-wide" value="127.0.0.1" spellcheck="false" autocapitalize="off">
-            <label class="field-label" for="conn-port" data-i18n="backend.port"></label>
-            <input id="conn-port" class="input" type="number" min="1" max="65535" value="1521" inputmode="numeric">
-            <label class="field-label" for="conn-service" data-i18n="backend.service"></label>
-            <input id="conn-service" class="input input-wide" value="FREEPDB1" spellcheck="false" autocapitalize="off">
-            <label class="field-label" for="conn-user" data-i18n="backend.user"></label>
-            <input id="conn-user" class="input input-wide" spellcheck="false" autocapitalize="off" autocomplete="off">
-            <label class="field-label" for="conn-password" data-i18n="backend.password"></label>
-            <input id="conn-password" class="input input-wide" type="password" autocomplete="off">
-          </div>
-          <div class="inline">
-            <button id="btn-connect" class="btn btn-primary" type="submit" data-i18n="backend.connect"></button>
-            <button id="btn-disconnect" class="btn" type="button" hidden data-i18n="backend.disconnect"></button>
-          </div>
-        </form>
-        <p id="connection-status" class="status" role="status" aria-live="polite"></p>
-        <p class="hint-small" data-i18n="backend.passwordNote"></p>
-      </section>
-
-      <section id="tasks-panel" class="panel" aria-labelledby="tasks-h" hidden>
-        <h2 id="tasks-h" data-i18n="tasks.heading"></h2>
-        <label class="field-label" for="task-select" data-i18n="tasks.choose"></label>
-        <select id="task-select" class="select"></select>
-        <div id="task-card" class="task-card" hidden>
-          <p id="task-meta" class="task-meta"></p>
-          <p id="task-text" class="task-text"></p>
-          <p id="task-hint" class="hint task-hint" hidden></p>
-          <div class="inline">
-            <button id="task-check" class="btn btn-primary" type="button" data-i18n="tasks.check"></button>
-            <button id="task-hint-btn" class="btn" type="button" aria-controls="task-hint" aria-expanded="false"></button>
-            <button id="task-solution" class="btn btn-ghost" type="button" hidden></button>
-          </div>
-          <div id="task-feedback" class="task-feedback" role="status" aria-live="polite"></div>
-        </div>
-        <div class="inline task-progress">
-          <span id="task-progress"></span>
-          <button id="task-reset" class="btn btn-ghost" type="button" data-i18n="tasks.reset"></button>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="query-h">
+    <section class="panel panel-query" aria-labelledby="query-h" data-panel="query">
+      <div class="panel-bar">
         <h2 id="query-h" data-i18n="query.heading"></h2>
-        <label class="field-label" for="example-select" data-i18n="query.example"></label>
-        <select id="example-select" class="select"></select>
-
-        <label class="field-label" for="sql-input" data-i18n="query.editorLabel"></label>
-        <div class="editor">
-          <pre class="editor-backdrop" aria-hidden="true"><code id="sql-highlight"></code></pre>
-          <textarea id="sql-input" class="editor-input" spellcheck="false" autocapitalize="off"
-                    autocomplete="off" autocorrect="off" rows="7"></textarea>
+        <div id="mode-tabs" class="view-tabs" role="tablist" data-i18n-aria="mode.label" hidden>
+          <button id="mode-examples" class="view-tab" type="button" role="tab" aria-selected="true"
+                  aria-controls="examples-area" data-i18n="mode.examples"></button>
+          <button id="mode-tasks" class="view-tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="tasks-area" tabindex="-1" data-i18n="mode.tasks"></button>
         </div>
-        <button id="run-btn" class="btn btn-primary" type="button" data-i18n="query.run"></button>
-        <div id="commit-row" class="commit-row" hidden>
-          <label class="check-label"><input id="commit-check" type="checkbox"> <span data-i18n="query.commit"></span></label>
-          <p class="hint-small" data-i18n="query.dryRunNote"></p>
-        </div>
-        <p id="query-status" class="status" role="status"></p>
-      </section>
-
-      <section class="panel" aria-labelledby="pred-h">
-        <h2 id="pred-h" data-i18n="prediction.heading"></h2>
-        <form id="prediction-form" class="prediction-form" novalidate>
-          <label id="prediction-question" class="field-label" for="prediction-input" data-i18n="prediction.question"></label>
-          <div class="inline">
-            <input id="prediction-input" class="input" type="number" min="0" step="1" inputmode="numeric"
-                   data-i18n-aria="prediction.inputLabel">
-            <button type="submit" class="btn" data-i18n="prediction.submit"></button>
+        <button class="btn btn-icon panel-toggle" type="button" data-panel-toggle="query" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="query-grid">
+        <div class="query-editor">
+          <div class="editor-head">
+            <label id="sql-label" class="field-label" for="sql-input" data-i18n="query.editorLabel"></label>
+            <div class="inline run-row">
+              <button id="task-check" class="btn btn-primary" type="button" hidden data-i18n="tasks.check"></button>
+              <button id="run-btn" class="btn btn-primary" type="button" data-i18n="query.run"></button>
+            </div>
           </div>
-        </form>
-        <p id="prediction-status" class="status" role="status" aria-live="polite"></p>
-        <button id="prediction-again" class="btn btn-ghost" type="button" hidden data-i18n="prediction.again"></button>
-      </section>
-    </div>
+          <div class="editor">
+            <pre class="editor-backdrop" aria-hidden="true"><code id="sql-highlight"></code></pre>
+            <textarea id="sql-input" class="editor-input" spellcheck="false" autocapitalize="off"
+                      autocomplete="off" autocorrect="off" rows="4"></textarea>
+          </div>
+          <div id="editor-handle" class="resize-handle" role="separator" aria-orientation="horizontal" tabindex="0"
+               aria-valuemin="100" aria-valuemax="600" data-i18n-aria="layout.editorHeight"></div>
+          <div id="task-feedback" class="task-feedback" role="status" aria-live="polite"></div>
+          <div id="commit-row" class="commit-row" hidden>
+            <label class="check-label"><input id="commit-check" type="checkbox"> <span data-i18n="query.commit"></span></label>
+            <p class="hint-small" data-i18n="query.dryRunNote"></p>
+          </div>
+          <p id="query-status" class="status" role="status"></p>
+        </div>
 
-    <div class="col col-right">
-      <section class="panel panel-stage" aria-labelledby="stage-h">
-        <div class="stage-head">
+        <div class="query-side">
+          <div id="examples-area" role="tabpanel" aria-labelledby="mode-examples">
+            <label class="field-label" for="example-select" data-i18n="query.example"></label>
+            <select id="example-select" class="select"></select>
+          </div>
+
+          <div id="tasks-area" role="tabpanel" aria-labelledby="mode-tasks" hidden>
+            <label class="field-label" for="task-select" data-i18n="tasks.choose"></label>
+            <select id="task-select" class="select"></select>
+            <div id="task-card" class="task-card" hidden>
+              <p id="task-meta" class="task-meta"></p>
+              <p id="task-text" class="task-text"></p>
+              <div id="task-schema" class="task-schema"></div>
+              <p id="task-hint" class="hint task-hint" hidden></p>
+              <div class="inline">
+                <button id="task-hint-btn" class="btn" type="button" aria-controls="task-hint" aria-expanded="false"></button>
+                <button id="task-schema-btn" class="btn" type="button" data-i18n="tasks.schemaShow"></button>
+                <button id="task-solution" class="btn btn-ghost" type="button" hidden></button>
+              </div>
+            </div>
+            <div class="inline task-progress">
+              <span id="task-progress"></span>
+              <button id="task-reset" class="btn btn-ghost" type="button" data-i18n="tasks.reset"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="col col-stage">
+      <section class="panel panel-stage" aria-labelledby="stage-h" data-panel="stage">
+        <div class="stage-head panel-bar">
           <h2 id="stage-h" class="visually-hidden" data-i18n="stage.heading"></h2>
           <div class="view-tabs" role="tablist" data-i18n-aria="stage.tabsLabel">
             <button id="tab-stage" class="view-tab" type="button" role="tab" aria-selected="true"
@@ -110,6 +101,9 @@
                     aria-controls="view-schema" tabindex="-1" data-i18n="stage.tabSchema"></button>
           </div>
           <div id="step-chips" class="chips" role="group" data-i18n-aria="controls.steps"></div>
+          <button class="btn btn-icon panel-toggle" type="button" data-panel-toggle="stage" aria-expanded="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
         </div>
         <div id="view-stage" role="tabpanel" aria-labelledby="tab-stage">
           <div class="stage-scroll">
@@ -118,6 +112,16 @@
           <div id="legend" class="legend"></div>
         </div>
         <div id="view-schema" role="tabpanel" aria-labelledby="tab-schema" hidden>
+          <div class="erd-toolbar" role="group" data-i18n-aria="erd.zoomLabel">
+            <button id="erd-zoom-out" class="btn btn-icon" type="button" data-i18n-aria="erd.zoomOut">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <output id="erd-zoom-value" class="erd-zoom-value" aria-live="polite"></output>
+            <button id="erd-zoom-in" class="btn btn-icon" type="button" data-i18n-aria="erd.zoomIn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+            </button>
+            <button id="erd-zoom-fit" class="btn" type="button" data-i18n="erd.zoomFit"></button>
+          </div>
           <div id="erd" class="erd-scroll"></div>
         </div>
         <div class="controls" role="group" data-i18n-aria="controls.label">
@@ -142,19 +146,59 @@
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="explain-h">
-        <h2 id="explain-h" data-i18n="explain.heading"></h2>
+      <section class="panel" aria-labelledby="explain-h" data-panel="explain">
+        <div class="panel-bar">
+          <h2 id="explain-h" data-i18n="explain.heading"></h2>
+          <button class="btn btn-icon panel-toggle" type="button" data-panel-toggle="explain" aria-expanded="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
         <div id="explanation" class="explanation" aria-live="polite"></div>
       </section>
+    </div>
 
-      <section class="panel" aria-labelledby="table-h">
-        <h2 id="table-h" data-i18n="table.heading"></h2>
+    <div id="split-handle" class="splitter" role="separator" aria-orientation="vertical" tabindex="0"
+         aria-valuemin="30" aria-valuemax="80" data-i18n-aria="layout.split"></div>
+
+    <div class="col col-table">
+      <section class="panel" aria-labelledby="table-h" data-panel="table">
+        <div class="panel-bar">
+          <h2 id="table-h" data-i18n="table.heading"></h2>
+          <button class="btn btn-icon panel-toggle" type="button" data-panel-toggle="table" aria-expanded="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
         <div id="table-wrap" class="table-wrap"></div>
       </section>
     </div>
   </main>
 
   <footer class="app-footer"><p data-i18n="app.demoNote"></p></footer>
+
+  <dialog id="login-dialog" class="confirm-dialog login-dialog" aria-labelledby="conn-h">
+    <h2 id="conn-h" data-i18n="backend.heading"></h2>
+    <form id="connection-form" class="connection-form" autocomplete="off" novalidate>
+      <div class="conn-grid">
+        <label class="field-label" for="conn-host" data-i18n="backend.host"></label>
+        <input id="conn-host" class="input input-wide" value="127.0.0.1" spellcheck="false" autocapitalize="off">
+        <label class="field-label" for="conn-port" data-i18n="backend.port"></label>
+        <input id="conn-port" class="input" type="number" min="1" max="65535" value="1521" inputmode="numeric">
+        <label class="field-label" for="conn-service" data-i18n="backend.service"></label>
+        <input id="conn-service" class="input input-wide" value="FREEPDB1" spellcheck="false" autocapitalize="off">
+        <label class="field-label" for="conn-user" data-i18n="backend.user"></label>
+        <input id="conn-user" class="input input-wide" spellcheck="false" autocapitalize="off" autocomplete="off">
+        <label class="field-label" for="conn-password" data-i18n="backend.password"></label>
+        <input id="conn-password" class="input input-wide" type="password" autocomplete="off">
+      </div>
+      <div class="inline">
+        <button id="btn-connect" class="btn btn-primary" type="submit" data-i18n="backend.connect"></button>
+        <button id="btn-disconnect" class="btn" type="button" hidden data-i18n="backend.disconnect"></button>
+        <button id="btn-login-close" class="btn btn-ghost" type="button" data-i18n="backend.close"></button>
+      </div>
+    </form>
+    <p id="connection-status" class="status" role="status" aria-live="polite"></p>
+    <p class="hint-small" data-i18n="backend.passwordNote"></p>
+  </dialog>
 
   <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
     <h2 id="confirm-title"></h2>

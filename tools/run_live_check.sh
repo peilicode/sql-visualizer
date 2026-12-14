@@ -8,10 +8,14 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21}"; export JAVA_HOME
 LOG="$(mktemp)"
 URLFILE="$(mktemp)"; rm -f "$URLFILE"
-(cd "$ROOT/backend" && exec ./gradlew -q --console=plain bootRun -PurlFile="$URLFILE" >"$LOG" 2>&1) &
+# Own port, so a backend the developer started with ./start.sh (port 8421) keeps running untouched.
+PORT=8431
+if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then echo "port $PORT is in use"; exit 1; fi
+(cd "$ROOT/backend" && exec ./gradlew -q --console=plain bootRun -PurlFile="$URLFILE" --args="--server.port=$PORT" >"$LOG" 2>&1) &
 PID=$!
+# The app runs in a JVM forked by Gradle: stop exactly that one (matched by its port argument).
 cleanup() { pkill -P $PID 2>/dev/null || true; kill $PID 2>/dev/null || true
-  pkill -f "sqlbuehne.SqlBuehneApplication" 2>/dev/null || true; rm -f "$LOG" "$URLFILE"; }
+  pkill -f "server.port=$PORT" 2>/dev/null || true; rm -f "$LOG" "$URLFILE"; }
 trap cleanup EXIT INT TERM
 i=0; while [ ! -s "$URLFILE" ] && [ $i -lt 240 ]; do sleep 0.5; i=$((i + 1)); done
 [ -s "$URLFILE" ] || { echo "backend did not start"; cat "$LOG"; exit 1; }

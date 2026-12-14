@@ -10,16 +10,24 @@ async function connected(page) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(URL);
   expect(new globalThis.URL(page.url()).hash).toBe(""); // token left the address bar
-  await expect(page.locator("#connection-panel")).toBeVisible();
+  await expect(page.locator("#btn-login")).toBeVisible();
   await expect(page.locator("#connection-status")).not.toHaveText("");
-  if (await page.locator("#btn-disconnect").isVisible()) {
+  if (await page.locator("#btn-login.is-connected").isVisible()) {
+    await page.click("#btn-login"); // reopen the login dialog, then disconnect
     await page.click("#btn-disconnect");
+  } else {
+    await expect(page.locator("#login-dialog")).toBeVisible(); // opens by itself when not connected
   }
+  await page.screenshot({ path: "test-results/live-login.png" });
   await page.fill("#conn-user", process.env.SQLBUEHNE_LIVE_USER);
   await page.fill("#conn-password", process.env.SQLBUEHNE_LIVE_PASSWORD);
   await page.click("#btn-connect");
   await expect(page.locator("#connection-status")).toHaveClass(/is-ok/);
   await expect(page.locator("#conn-password")).toHaveValue("");
+  // connected: dialog closed, the header button shows the connection
+  await expect(page.locator("#login-dialog")).toBeHidden();
+  await expect(page.locator("#btn-login")).toHaveClass(/is-connected/);
+  await expect(page.locator("#login-text")).toContainText("Verbunden: " + process.env.SQLBUEHNE_LIVE_USER);
   return errors;
 }
 
@@ -151,7 +159,12 @@ test("live: DDL runs only after the dialog and builds the schema view", async ({
 
 test("live: tasks are checked on Oracle with a diagnosis, the solution unlocks after the first check", async ({ page }) => {
   const errors = await connected(page);
+  await page.click("#mode-tasks");
   await page.selectOption("#task-select", "schule/s04");
+  await expect(page.locator("#task-schema")).toContainText("KLASSE_ID (→ KLASSE)"); // live from the catalog
+  await page.click("#task-schema-btn");
+  await expect(page.locator(".erd-box")).toHaveCount(2);
+  await page.click("#tab-stage");
   await expect(page.locator("#task-solution")).toBeDisabled();
   // wrong order
   await page.fill("#sql-input", "SELECT name, note FROM schueler ORDER BY name");
@@ -193,5 +206,5 @@ test("live: tasks are checked on Oracle with a diagnosis, the solution unlocks a
 test("live: a reload without token explains how to get back in", async ({ page }) => {
   await page.goto(new globalThis.URL(URL).origin + "/");
   await expect(page.locator("#query-status")).toContainText("#token=");
-  await expect(page.locator("#connection-panel")).toBeHidden();
+  await expect(page.locator("#btn-login")).toBeHidden();
 });

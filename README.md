@@ -31,8 +31,8 @@ start.cmd         # Windows
 ```
 
 Beim ersten Start lädt Gradle die nötigen Bibliotheken (dauert etwas). Dann öffnet sich der Browser mit einem
-Link wie `http://127.0.0.1:8421/#token=…`. Trag oben deine Verbindung ein (Host, Port, Service-Name, Benutzer,
-Passwort) und klick auf „Verbinden“. Ab jetzt läuft „Ausführen“ gegen deine Datenbank.
+Link wie `http://127.0.0.1:8421/#token=…`. Im Login-Fenster (oben rechts, „Login“) trägst du deine Verbindung ein (Host, Port,
+Service-Name, Benutzer, Passwort) und klickst auf „Verbinden“. Ab jetzt läuft „Ausführen“ gegen deine Datenbank.
 
 Sicherheit:
 - Das Backend ist nur auf deinem eigenen Rechner erreichbar (127.0.0.1) und nur mit dem Link aus dem Startfenster.
@@ -65,7 +65,6 @@ Mehr Details: [docs/backend-starten.md](docs/backend-starten.md)
 - Abspielen, Pause, Schritt vor/zurück, von vorne, Tempo – oder direkt auf einen Schritt (FROM, WHERE, …) springen
 - Die gerade arbeitende Stelle im SQL ist markiert
 - **Zwischenergebnis** als Tabelle und **„Was passiert hier?“** mit Oracle-Tipps
-- **Vorhersage:** Tipp abgeben, wie viele Zeilen herauskommen (bei DML: wie viele betroffen sind) – am Ende wird aufgelöst
 - Fehlerbeispiel mit verständlicher Erklärung **und** der Originalmeldung (`ORA-…`)
 - Links auf einen bestimmten Schritt, z. B. `#schule/01-where-order-by.json@2`
 - **Aufgaben:** 26 Übungen (SELECT, JOIN, GROUP BY, INSERT/UPDATE/DELETE) mit Tipp und aufgezeichneter

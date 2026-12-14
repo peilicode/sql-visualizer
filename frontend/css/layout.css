@@ -1,5 +1,6 @@
 /* Page frame, panels, form controls, editor, table. */
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; } /* a display rule must never show a hidden element */
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -15,7 +16,16 @@ h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.6rem; }
 code, pre, .mono { font-family: var(--mono); }
 
 .app-header { padding: 1rem 1rem 0.25rem; }
-.app-header-inner { max-width: 1400px; margin: 0 auto; }
+.app-header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+/* Login button in the header (backend mode): "Login" or the connection, click to change it */
+.login-btn { margin-top: 0; display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; }
+.login-btn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.login-dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 2px solid var(--text-2); flex: none; }
+.login-btn.is-connected { border-color: var(--teal); background: var(--teal-tint); color: var(--teal-text); }
+.login-btn.is-connected .login-dot { background: var(--teal); border-color: var(--teal); }
+.login-dialog { width: min(30rem, calc(100vw - 2rem)); }
+.login-dialog .status:empty { display: none; }
 .tagline { margin: 0.2rem 0 0; color: var(--text-2); }
 .badge-demo {
   display: inline-block; vertical-align: middle;
@@ -30,8 +40,56 @@ code, pre, .mono { font-family: var(--mono); }
   display: grid; gap: 1rem;
   grid-template-columns: minmax(0, 1fr);
 }
+/* Query across the full width; below it the stage (--split, default 80 %) | splitter | result table.
+   "is-stacked": one column (narrow screens, or stage and explanation both collapsed).
+   "is-rail": the collapsed result table stays on the right as a narrow vertical strip. */
+.panel-query { grid-column: 1 / -1; }
+.splitter { display: none; }
 @media (min-width: 1000px) {
-  .app { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; }
+  .app:not(.is-stacked):not(.is-rail) { grid-template-columns: minmax(0, var(--split, 80%)) 14px minmax(0, 1fr); column-gap: 0.5rem; align-items: start; }
+  .app:not(.is-stacked):not(.is-rail) .splitter {
+    display: block; align-self: stretch; min-height: 8rem; border-radius: 999px; cursor: col-resize; touch-action: none;
+    background: linear-gradient(var(--border), var(--border)) center / 4px 3rem no-repeat;
+  }
+  .splitter:hover, .splitter:focus-visible, .splitter.is-dragging {
+    background: linear-gradient(var(--teal), var(--teal)) center / 4px 100% no-repeat;
+  }
+  .splitter:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .app.is-rail { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .app.is-rail .panel[data-panel="table"] { padding: 0.4rem; }
+  .app.is-rail .panel[data-panel="table"] > .panel-bar { flex-direction: column; justify-content: flex-start; gap: 0.6rem; }
+  .app.is-rail .panel[data-panel="table"] .panel-toggle { order: -1; }
+  .app.is-rail .panel[data-panel="table"] .panel-toggle svg { transform: rotate(90deg); }
+  .app.is-rail #table-h { writing-mode: vertical-rl; padding-bottom: 0.4rem; }
+}
+
+/* Panel title bar with the collapse toggle; a collapsed panel shows only its title bar. */
+.panel-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.panel-bar h2 { margin: 0; min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+.panel > .panel-bar:not(.stage-head) { margin-bottom: 0.6rem; }
+.btn.panel-toggle { margin-top: 0; flex: none; border-color: transparent; background: transparent; }
+.panel-toggle svg { transition: transform 0.2s; }
+.panel.is-collapsed > :not(.panel-bar) { display: none !important; }
+.panel.is-collapsed > .panel-bar { margin-bottom: 0; }
+.panel.is-collapsed .panel-toggle svg { transform: rotate(-90deg); }
+.panel.is-collapsed .stage-head .chips { display: none; }
+.panel-stage.is-collapsed #stage-h { position: static !important; width: auto; height: auto; clip: auto; margin-right: auto; }
+.panel.is-collapsed .view-tabs { display: none; }
+.panel-query .panel-bar .view-tabs { margin-left: 0.5rem; }
+@media (prefers-reduced-motion: reduce) { .panel-toggle svg { transition: none; } }
+
+/* Drag handle under the SQL editor (sets its minimum height) */
+.resize-handle {
+  height: 14px; margin: 2px 0 0; cursor: row-resize; touch-action: none; border-radius: 999px;
+  background: linear-gradient(var(--border), var(--border)) center / 3rem 4px no-repeat;
+}
+.resize-handle:hover, .resize-handle:focus-visible, .resize-handle.is-dragging {
+  background: linear-gradient(var(--teal), var(--teal)) center / 100% 4px no-repeat;
+}
+.resize-handle:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.query-grid { display: grid; gap: 1rem 1.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 800px) {
+  .query-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
 }
 .col { display: grid; gap: 1rem; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 
@@ -72,6 +130,7 @@ code, pre, .mono { font-family: var(--mono); }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 
 .status { margin: 0.5rem 0 0; color: var(--text-2); min-height: 1.5em; }
+#query-status:empty { display: none; }
 .status.is-warn { color: var(--red-text); }
 .status.is-ok { color: var(--teal-text); font-weight: 700; }
 
@@ -85,7 +144,7 @@ code, pre, .mono { font-family: var(--mono); }
 }
 .editor-backdrop { position: absolute; inset: 0; overflow: hidden; color: var(--text); pointer-events: none; }
 .editor-input {
-  position: relative; display: block; width: 100%; min-height: 9rem; resize: none; overflow: hidden;
+  position: relative; display: block; width: 100%; min-height: var(--editor-min, 6.5rem); resize: none; overflow: hidden;
   background: transparent; color: transparent; caret-color: var(--text);
 }
 .editor-input::selection { background: rgba(14, 124, 134, 0.25); color: transparent; }
@@ -147,7 +206,7 @@ table.result tr.is-removed td.cell { text-decoration: line-through; text-decorat
 .stage-message { padding: 1.25rem; color: var(--text-2); margin: 0; }
 
 /* Tasks panel */
-.task-card { margin-top: 0.6rem; }
+.task-card { margin-top: 0.6rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--stage); }
 .task-meta { margin: 0 0 0.3rem; color: var(--text-2); font-size: 0.9rem; }
 .task-text { margin: 0 0 0.6rem; font-weight: 600; }
 .task-hint { margin: 0 0 0.6rem; }
@@ -160,3 +219,12 @@ table.result tr.is-removed td.cell { text-decoration: line-through; text-decorat
 .task-examples { margin-top: 0.5rem; max-height: none; }
 .task-examples table.result { background: #fff; }
 .task-progress { margin-top: 0.6rem; color: var(--text-2); justify-content: space-between; }
+/* Field label left, Prüfen/Ausführen right, directly above the editor */
+.editor-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.editor-head .field-label { margin: 0; }
+.task-schema details { margin: 0 0 0.6rem; }
+.task-schema summary { cursor: pointer; font-weight: 700; min-height: 1.6rem; }
+.task-tables { margin: 0.3rem 0 0; padding-left: 1.1rem; font-size: 0.9rem; }
+.task-tables li { margin-bottom: 0.2rem; }
+.task-tables code { font-weight: 700; }
+.task-missing { margin: 0.3rem 0 0; color: var(--red-text); }

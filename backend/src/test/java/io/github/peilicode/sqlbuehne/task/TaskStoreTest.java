@@ -31,6 +31,7 @@ class TaskStoreTest {
         Files.writeString(dir.resolve("c.json"), set("c", "UPDATE", "UPDATE x SET y = 1", "{}"));
         Files.writeString(dir.resolve("d.json"), set("d", "SELECT", "SELECT 1 FROM dual", "{}"));
         Files.writeString(dir.resolve("e.json"), "{ broken");
+        Files.writeString(dir.resolve("f.json"), set("f", "SELECT", "SELECT 1 FROM dual", "{}").replace("\"tasks\"", "\"tables\":[\"x; drop\"],\"tasks\""));
         TaskStore store = new TaskStore(List.of(Path.of("does-not-exist"), dir));
         assertEquals(List.of("d"), store.sets().stream().map(TaskStore.TaskSet::id).toList());
         assertTrue(store.sets().get(0).local());

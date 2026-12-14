@@ -213,6 +213,14 @@ def task_errors(task_v, doc, is_index):
     sets = doc["sets"] if is_index else [doc]
     for ts in sets:
         seen = set()
+        if is_index and ts.get("tables"):
+            names = [t.get("name") for t in ts.get("schema", {}).get("tables", [])]
+            if names != ts["tables"]:
+                errs.append(f"{ts['id']}: recorded schema has tables {names}, the set lists {ts['tables']}")
+        elif "schema" in ts and not is_index:
+            errs.append(f"{ts['id']}: 'schema' is written by tools/record_tasks.sh into the demo index only")
+        elif is_index and "schema" in ts:
+            errs.append(f"{ts['id']}: schema without tables")
         for t in ts["tasks"]:
             where = f"{ts['id']}/{t['id']}"
             if t["id"] in seen:

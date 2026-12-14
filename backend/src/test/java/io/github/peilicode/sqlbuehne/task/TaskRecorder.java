@@ -91,6 +91,20 @@ class TaskRecorder {
                 if (s.setup() != null) {
                     set.put("setup", s.setup());
                 }
+                if (!s.tables().isEmpty()) {
+                    set.put("tables", s.tables());
+                    List<Object> structure = new ArrayList<>();
+                    for (String name : s.tables()) {
+                        Map<String, Object> meta = io.github.peilicode.sqlbuehne.db.Catalog.table(c, user[0], name, 30);
+                        if (meta == null) {
+                            problems.add(s.id() + ": table " + name + " not found");
+                            continue;
+                        }
+                        meta.put("owner", null);
+                        structure.add(meta);
+                    }
+                    set.put("schema", Map.of("tables", structure));
+                }
                 set.put("tasks", tasks);
                 sets.add(set);
             }

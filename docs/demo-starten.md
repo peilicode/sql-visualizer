@@ -40,7 +40,6 @@ werden. Dann reicht ein Link.
 | ⏮ | Zurück zum Anfang |
 | FROM, WHERE, … | Direkt zu diesem Schritt springen |
 | Tempo | 0,5× bis 2× |
-| Vorhersage | Vorher tippen, wie viele Zeilen herauskommen |
 
 **Link auf einen Schritt:** Die Adresse ändert sich beim Durchklicken, z. B.
 `…/#schule/04-fetch-first.json@5`. Diesen Link kann man weitergeben – er öffnet direkt Schritt 5.

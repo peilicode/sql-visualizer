@@ -54,3 +54,32 @@ export const attempts = (progress, key) => progress.tasks[key]?.attempts || 0;
 export function countSolved(progress, list) {
   return { solved: list.filter((t) => isSolved(progress, t.key)).length, total: list.length };
 }
+
+/**
+ * Compact schema for the task card: per table its columns with primary-key flag and FK target.
+ * tables: schema.tables format (name, columns, primaryKey, foreignKeys).
+ * @returns {{name:string, columns:{name:string, pk:boolean, ref:string|null}[]}[]}
+ */
+export function schemaSummary(tables) {
+  return (tables || []).map((t) => {
+    const pk = new Set(t.primaryKey?.columns || []);
+    const ref = new Map();
+    for (const fk of t.foreignKeys || []) if (fk.columns.length === 1) ref.set(fk.columns[0], fk.refTable);
+    return { name: t.name, columns: (t.columns || []).map((c) => ({ name: c.name, pk: pk.has(c.name), ref: ref.get(c.name) || null })) };
+  });
+}
+
+/** A step document that holds only the given tables (no rows, no steps): for the schema view of a task. */
+export function schemaOnlyDoc(tables, dataset) {
+  return {
+    formatVersion: "1.3",
+    source: "demo",
+    dataset: dataset || "oracle",
+    statement: { sql: "", kind: "SELECT", sources: [] },
+    schema: { tables },
+    entities: {},
+    steps: [],
+    result: null,
+    error: null,
+  };
+}

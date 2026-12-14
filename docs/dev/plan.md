@@ -421,3 +421,31 @@ Known gaps / not verified:
 - DML checks run the student's statement twice (stepper + compare) and the solution once: triggers fire and
   sequences advance each time (same warning as for dry runs).
 - `showSolution: false` only hides the button; the task file is on the student's machine.
+
+M7 follow-up after the owner's first test (2026-12-14):
+- The Abfrage panel has tabs "Beispiele | Aufgaben". Task mode: task card (text, tables, hint, "Schema
+  ansehen", solution) directly above the editor ("Deine Lösung (SQL)"), "Prüfen" next to "Ausführen",
+  feedback below. The example list starts with "– eigene Abfrage –" (selected as soon as the student types).
+- Task sets list their `tables` (all tables of the data set, so the list does not give the joins away).
+  Demo: the recorder stores their structure in `frontend/demo/tasks/index.json`; backend:
+  `GET /api/tasks/schema?set=` reads them from the student's catalog and lists missing tables.
+  "Schema ansehen" shows them in the Schema tab (ERD) until the next statement is shown.
+- Layout after the owner's second test: header with a "Login" button (backend mode) that opens the
+  connection form as a dialog (opens by itself when not connected, closes after a successful login; the
+  button then shows "Verbunden: user @ host/service" and reopens the dialog to disconnect or switch).
+  Query panel across the full width (editor left, Beispiele/Aufgaben right); below it the stage (80 %) with
+  the explanation, next to the result table (20 %; splitter 30–80 %); one column on narrow screens.
+- Static files are served with `Cache-Control: no-cache` (a stale cached module mixed with new HTML broke the
+  first test). `[hidden]` always wins over display rules. `run_live_check.sh` uses port 8431 and stops only
+  its own backend.
+- Prediction ("Deine Vorhersage") removed on the owner's decision (2026-12-14): it did not fit the page;
+  teachers can ask for the row count in class.
+- Layout controls (2026-12-14): every panel has a collapse toggle; the splitter and the editor height handle
+  work by drag and keyboard; all kept in localStorage (`sqlbuehne.layout.v1`). A collapsed result table
+  stays on the right as a vertical strip ("rail"); only when stage and explanation are both collapsed does
+  the page fall back to one column. ERD zoom: buttons, Ctrl+wheel/pinch, drag to pan, fit by default.
+  Compact query panel: Beispiele/Aufgaben tabs in the title bar, Prüfen/Ausführen next to the field label.
+- ERD lines (2026-12-14): routed through the free channels between boxes (vertical gaps between columns,
+  horizontal bands between rows, one lane per line), so no line crosses a table. Dot at the FK column,
+  arrow head at the referenced key, 8 cycling colours; the FK column names its table ("→ PRODUKT").
+  Hover (or tap) a table to show only its relationships; hover a line to show only that one.

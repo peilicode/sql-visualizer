@@ -4,6 +4,7 @@
   "title": "Krautkopf-Markt – Übungen",
   "dataset": "esl",
   "setup": "data/oracle/esl_setup.sql",
+  "tables": ["ESL_TYP", "FIRMWARE", "FILIALE", "PRODUKT", "GATEWAY", "ESL", "REGALPOSITION", "PREIS", "ESL_ZUWEISUNG", "FEHLERMELDUNG", "PREISPROTOKOLL"],
   "tasks": [
     {
       "id": "e01",

@@ -4,6 +4,7 @@
   "title": "Schule – Übungen",
   "dataset": "schule",
   "setup": "data/oracle/schule_setup.sql",
+  "tables": ["KLASSE", "SCHUELER"],
   "tasks": [
     {
       "id": "s01",

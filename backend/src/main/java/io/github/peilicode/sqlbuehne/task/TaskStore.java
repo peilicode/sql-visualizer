@@ -28,6 +28,7 @@ public class TaskStore {
 
     private static final Logger LOG = LoggerFactory.getLogger(TaskStore.class);
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,40}");
+    private static final Pattern TABLE = Pattern.compile("[A-Z][A-Z0-9_$#]{0,127}");
     private static final Set<String> KINDS = Set.of("SELECT", "INSERT", "UPDATE", "DELETE");
 
     public record Task(String setId, String id, String title, String topic, String kind, String text, String solution,
@@ -37,7 +38,8 @@ public class TaskStore {
         }
     }
 
-    public record TaskSet(String id, String title, String dataset, String setup, boolean local, List<Task> tasks) {
+    public record TaskSet(String id, String title, String dataset, String setup, List<String> tables, boolean local,
+                          List<Task> tasks) {
     }
 
     private final List<TaskSet> sets;
@@ -109,8 +111,16 @@ public class TaskStore {
         if (tasks.isEmpty()) {
             throw new IllegalArgumentException("no tasks");
         }
-        return new TaskSet(setId, text(root, "title"), root.path("dataset").asString(null), root.path("setup").asString(null), local,
-                List.copyOf(tasks));
+        List<String> tables = new ArrayList<>();
+        for (JsonNode t : root.path("tables")) {
+            String name = t.isString() ? t.asString() : "";
+            if (!TABLE.matcher(name).matches() || tables.contains(name)) {
+                throw new IllegalArgumentException("invalid table name in tables");
+            }
+            tables.add(name);
+        }
+        return new TaskSet(setId, text(root, "title"), root.path("dataset").asString(null), root.path("setup").asString(null),
+                List.copyOf(tables), local, List.copyOf(tasks));
     }
 
     private static String text(JsonNode n, String field) {
@@ -151,6 +161,7 @@ public class TaskStore {
             m.put("title", s.title);
             m.put("dataset", s.dataset);
             m.put("setup", s.setup);
+            m.put("tables", s.tables);
             m.put("local", s.local);
             List<Map<String, Object>> ts = new ArrayList<>();
             for (Task t : s.tasks) {

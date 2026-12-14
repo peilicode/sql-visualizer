@@ -29,7 +29,9 @@ aus dem Startfenster noch einmal.
 
 ## Verbinden
 
-Im Feld „Verbindung zu Oracle“: Host, Port (meist 1521), Service-Name, Benutzer, Passwort → „Verbinden“.
+Beim Start öffnet sich das Fenster „Verbindung zu Oracle“ (sonst oben rechts auf **„Login“** klicken):
+Host, Port (meist 1521), Service-Name, Benutzer, Passwort → „Verbinden“. Danach zeigt der Knopf oben rechts
+„Verbunden: …“. Ein Klick darauf öffnet das Fenster wieder – zum Trennen oder um eine andere Datenbank zu nehmen.
 Danach führt „Ausführen“ deine Abfrage in Oracle aus. Die Beispiele aus der Liste kannst du weiterhin ansehen.
 
 ## Was passiert mit meiner Anweisung?

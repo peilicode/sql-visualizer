@@ -5,6 +5,575 @@
     "title" : "Krautkopf-Markt – Übungen",
     "dataset" : "esl",
     "setup" : "data/oracle/esl_setup.sql",
+    "tables" : [ "ESL_TYP", "FIRMWARE", "FILIALE", "PRODUKT", "GATEWAY", "ESL", "REGALPOSITION", "PREIS", "ESL_ZUWEISUNG", "FEHLERMELDUNG", "PREISPROTOKOLL" ],
+    "schema" : {
+      "tables" : [ {
+        "name" : "ESL_TYP",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "TYP_ID",
+          "type" : "NUMBER",
+          "precision" : 3,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "BEZEICHNUNG",
+          "type" : "VARCHAR2",
+          "length" : 30,
+          "nullable" : false
+        }, {
+          "name" : "DISPLAY_ZOLL",
+          "type" : "NUMBER",
+          "precision" : 3,
+          "scale" : 1,
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_ESL_TYP",
+          "columns" : [ "TYP_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_ESL_TYP_BEZ",
+          "columns" : [ "BEZEICHNUNG" ]
+        } ],
+        "foreignKeys" : [ ],
+        "checks" : [ {
+          "name" : "CK_ESL_TYP_ZOLL",
+          "condition" : "display_zoll > 0"
+        } ]
+      }, {
+        "name" : "FIRMWARE",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "FIRMWARE_ID",
+          "type" : "NUMBER",
+          "precision" : 3,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "VERSIONSNUMMER",
+          "type" : "VARCHAR2",
+          "length" : 10,
+          "nullable" : false
+        }, {
+          "name" : "RELEASE_DATUM",
+          "type" : "DATE",
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_FIRMWARE",
+          "columns" : [ "FIRMWARE_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_FIRMWARE_VERSION",
+          "columns" : [ "VERSIONSNUMMER" ]
+        } ],
+        "foreignKeys" : [ ],
+        "checks" : [ ]
+      }, {
+        "name" : "FILIALE",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "FILIALE_ID",
+          "type" : "NUMBER",
+          "precision" : 4,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "FILIALNUMMER",
+          "type" : "VARCHAR2",
+          "length" : 10,
+          "nullable" : false
+        }, {
+          "name" : "NAME",
+          "type" : "VARCHAR2",
+          "length" : 60,
+          "nullable" : false
+        }, {
+          "name" : "STRASSE",
+          "type" : "VARCHAR2",
+          "length" : 80,
+          "nullable" : false
+        }, {
+          "name" : "PLZ",
+          "type" : "VARCHAR2",
+          "length" : 4,
+          "nullable" : false
+        }, {
+          "name" : "ORT",
+          "type" : "VARCHAR2",
+          "length" : 50,
+          "nullable" : false
+        }, {
+          "name" : "FILIALLEITER",
+          "type" : "VARCHAR2",
+          "length" : 60,
+          "nullable" : true
+        } ],
+        "primaryKey" : {
+          "name" : "PK_FILIALE",
+          "columns" : [ "FILIALE_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_FILIALE_NR",
+          "columns" : [ "FILIALNUMMER" ]
+        } ],
+        "foreignKeys" : [ ],
+        "checks" : [ ]
+      }, {
+        "name" : "PRODUKT",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "PRODUKT_ID",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "PLU",
+          "type" : "VARCHAR2",
+          "length" : 10,
+          "nullable" : false
+        }, {
+          "name" : "EAN",
+          "type" : "VARCHAR2",
+          "length" : 13,
+          "nullable" : false
+        }, {
+          "name" : "NAME",
+          "type" : "VARCHAR2",
+          "length" : 80,
+          "nullable" : false
+        }, {
+          "name" : "BESCHREIBUNG",
+          "type" : "VARCHAR2",
+          "length" : 200,
+          "nullable" : true
+        }, {
+          "name" : "PACKUNGSGROESSE",
+          "type" : "VARCHAR2",
+          "length" : 20,
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_PRODUKT",
+          "columns" : [ "PRODUKT_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_PRODUKT_EAN",
+          "columns" : [ "EAN" ]
+        }, {
+          "name" : "UK_PRODUKT_PLU",
+          "columns" : [ "PLU" ]
+        } ],
+        "foreignKeys" : [ ],
+        "checks" : [ ]
+      }, {
+        "name" : "GATEWAY",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "GATEWAY_ID",
+          "type" : "NUMBER",
+          "precision" : 4,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "SERIENNUMMER",
+          "type" : "VARCHAR2",
+          "length" : 20,
+          "nullable" : false
+        }, {
+          "name" : "MAX_ESL",
+          "type" : "NUMBER",
+          "precision" : 4,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "FILIALE_ID",
+          "type" : "NUMBER",
+          "precision" : 4,
+          "scale" : 0,
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_GATEWAY",
+          "columns" : [ "GATEWAY_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_GATEWAY_SERIE",
+          "columns" : [ "SERIENNUMMER" ]
+        } ],
+        "foreignKeys" : [ {
+          "name" : "FK_GATEWAY_FILIALE",
+          "columns" : [ "FILIALE_ID" ],
+          "refTable" : "FILIALE",
+          "refColumns" : [ "FILIALE_ID" ]
+        } ],
+        "checks" : [ {
+          "name" : "CK_GATEWAY_MAX",
+          "condition" : "max_esl > 0"
+        } ]
+      }, {
+        "name" : "ESL",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "ESL_ID",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "HARDWARE_ID",
+          "type" : "VARCHAR2",
+          "length" : 12,
+          "nullable" : false
+        }, {
+          "name" : "BATTERIE_PROZENT",
+          "type" : "NUMBER",
+          "precision" : 3,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "STATUS",
+          "type" : "VARCHAR2",
+          "length" : 10,
+          "nullable" : false
+        }, {
+          "name" : "GATEWAY_ID",
+          "type" : "NUMBER",
+          "precision" : 4,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "TYP_ID",
+          "type" : "NUMBER",
+          "precision" : 3,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "FIRMWARE_ID",
+          "type" : "NUMBER",
+          "precision" : 3,
+          "scale" : 0,
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_ESL",
+          "columns" : [ "ESL_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_ESL_HW",
+          "columns" : [ "HARDWARE_ID" ]
+        } ],
+        "foreignKeys" : [ {
+          "name" : "FK_ESL_FIRMWARE",
+          "columns" : [ "FIRMWARE_ID" ],
+          "refTable" : "FIRMWARE",
+          "refColumns" : [ "FIRMWARE_ID" ]
+        }, {
+          "name" : "FK_ESL_GATEWAY",
+          "columns" : [ "GATEWAY_ID" ],
+          "refTable" : "GATEWAY",
+          "refColumns" : [ "GATEWAY_ID" ]
+        }, {
+          "name" : "FK_ESL_TYP",
+          "columns" : [ "TYP_ID" ],
+          "refTable" : "ESL_TYP",
+          "refColumns" : [ "TYP_ID" ]
+        } ],
+        "checks" : [ {
+          "name" : "CK_ESL_BATTERIE",
+          "condition" : "batterie_prozent BETWEEN 0 AND 100"
+        }, {
+          "name" : "CK_ESL_STATUS",
+          "condition" : "status IN ('OK','DEFEKT','OFFLINE')"
+        } ]
+      }, {
+        "name" : "REGALPOSITION",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "POSITION_ID",
+          "type" : "NUMBER",
+          "precision" : 5,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "FILIALE_ID",
+          "type" : "NUMBER",
+          "precision" : 4,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "GANG_NR",
+          "type" : "NUMBER",
+          "precision" : 2,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "REGAL_NR",
+          "type" : "NUMBER",
+          "precision" : 2,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "EBENE",
+          "type" : "VARCHAR2",
+          "length" : 10,
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_REGALPOSITION",
+          "columns" : [ "POSITION_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_REGALPOSITION",
+          "columns" : [ "FILIALE_ID", "GANG_NR", "REGAL_NR", "EBENE" ]
+        } ],
+        "foreignKeys" : [ {
+          "name" : "FK_REGAL_FILIALE",
+          "columns" : [ "FILIALE_ID" ],
+          "refTable" : "FILIALE",
+          "refColumns" : [ "FILIALE_ID" ]
+        } ],
+        "checks" : [ {
+          "name" : "CK_REGAL_EBENE",
+          "condition" : "ebene IN ('unten','mitte','oben')"
+        } ]
+      }, {
+        "name" : "PREIS",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "PREIS_ID",
+          "type" : "NUMBER",
+          "precision" : 8,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "PRODUKT_ID",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "FILIALE_ID",
+          "type" : "NUMBER",
+          "precision" : 4,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "PREISTYP",
+          "type" : "VARCHAR2",
+          "length" : 10,
+          "nullable" : false
+        }, {
+          "name" : "BETRAG",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 2,
+          "nullable" : false
+        }, {
+          "name" : "GUELTIG_VON",
+          "type" : "DATE",
+          "nullable" : false
+        }, {
+          "name" : "GUELTIG_BIS",
+          "type" : "DATE",
+          "nullable" : true
+        } ],
+        "primaryKey" : {
+          "name" : "PK_PREIS",
+          "columns" : [ "PREIS_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_PREIS",
+          "columns" : [ "PRODUKT_ID", "FILIALE_ID", "PREISTYP", "GUELTIG_VON" ]
+        } ],
+        "foreignKeys" : [ {
+          "name" : "FK_PREIS_FILIALE",
+          "columns" : [ "FILIALE_ID" ],
+          "refTable" : "FILIALE",
+          "refColumns" : [ "FILIALE_ID" ]
+        }, {
+          "name" : "FK_PREIS_PRODUKT",
+          "columns" : [ "PRODUKT_ID" ],
+          "refTable" : "PRODUKT",
+          "refColumns" : [ "PRODUKT_ID" ]
+        } ],
+        "checks" : [ {
+          "name" : "CK_PREIS_BETRAG",
+          "condition" : "betrag > 0"
+        }, {
+          "name" : "CK_PREIS_TYP",
+          "condition" : "preistyp IN ('NORMAL','AKTION')"
+        }, {
+          "name" : "CK_PREIS_ZEITRAUM",
+          "condition" : "gueltig_bis IS NULL OR gueltig_bis >= gueltig_von"
+        } ]
+      }, {
+        "name" : "ESL_ZUWEISUNG",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "ZUWEISUNG_ID",
+          "type" : "NUMBER",
+          "precision" : 8,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "ESL_ID",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "PRODUKT_ID",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "POSITION_ID",
+          "type" : "NUMBER",
+          "precision" : 5,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "ZUGEWIESEN_AM",
+          "type" : "DATE",
+          "nullable" : false
+        }, {
+          "name" : "ENTFERNT_AM",
+          "type" : "DATE",
+          "nullable" : true
+        } ],
+        "primaryKey" : {
+          "name" : "PK_ESL_ZUWEISUNG",
+          "columns" : [ "ZUWEISUNG_ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_ZUWEISUNG",
+          "columns" : [ "ESL_ID", "ZUGEWIESEN_AM" ]
+        } ],
+        "foreignKeys" : [ {
+          "name" : "FK_ZUW_ESL",
+          "columns" : [ "ESL_ID" ],
+          "refTable" : "ESL",
+          "refColumns" : [ "ESL_ID" ]
+        }, {
+          "name" : "FK_ZUW_POSITION",
+          "columns" : [ "POSITION_ID" ],
+          "refTable" : "REGALPOSITION",
+          "refColumns" : [ "POSITION_ID" ]
+        }, {
+          "name" : "FK_ZUW_PRODUKT",
+          "columns" : [ "PRODUKT_ID" ],
+          "refTable" : "PRODUKT",
+          "refColumns" : [ "PRODUKT_ID" ]
+        } ],
+        "checks" : [ {
+          "name" : "CK_ZUW_ZEITRAUM",
+          "condition" : "entfernt_am IS NULL OR entfernt_am >= zugewiesen_am"
+        } ]
+      }, {
+        "name" : "FEHLERMELDUNG",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "MELDUNG_ID",
+          "type" : "NUMBER",
+          "precision" : 8,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "ESL_ID",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "FEHLERTYP",
+          "type" : "VARCHAR2",
+          "length" : 20,
+          "nullable" : false
+        }, {
+          "name" : "BESCHREIBUNG",
+          "type" : "VARCHAR2",
+          "length" : 200,
+          "nullable" : true
+        }, {
+          "name" : "GEMELDET_AM",
+          "type" : "DATE",
+          "nullable" : false
+        }, {
+          "name" : "STATUS",
+          "type" : "VARCHAR2",
+          "length" : 10,
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_FEHLERMELDUNG",
+          "columns" : [ "MELDUNG_ID" ]
+        },
+        "uniqueKeys" : [ ],
+        "foreignKeys" : [ {
+          "name" : "FK_FEHLER_ESL",
+          "columns" : [ "ESL_ID" ],
+          "refTable" : "ESL",
+          "refColumns" : [ "ESL_ID" ]
+        } ],
+        "checks" : [ {
+          "name" : "CK_FEHLER_STATUS",
+          "condition" : "status IN ('OFFEN','BEHOBEN')"
+        } ]
+      }, {
+        "name" : "PREISPROTOKOLL",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "PROTOKOLL_ID",
+          "type" : "NUMBER",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "ESL_ID",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "PRODUKT_ID",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "ANGEZEIGTER_BETRAG",
+          "type" : "NUMBER",
+          "precision" : 6,
+          "scale" : 2,
+          "nullable" : false
+        }, {
+          "name" : "ANGEZEIGT_AM",
+          "type" : "DATE",
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_PREISPROTOKOLL",
+          "columns" : [ "PROTOKOLL_ID" ]
+        },
+        "uniqueKeys" : [ ],
+        "foreignKeys" : [ {
+          "name" : "FK_PROTO_ESL",
+          "columns" : [ "ESL_ID" ],
+          "refTable" : "ESL",
+          "refColumns" : [ "ESL_ID" ]
+        }, {
+          "name" : "FK_PROTO_PRODUKT",
+          "columns" : [ "PRODUKT_ID" ],
+          "refTable" : "PRODUKT",
+          "refColumns" : [ "PRODUKT_ID" ]
+        } ],
+        "checks" : [ ]
+      } ]
+    },
     "tasks" : [ {
       "id" : "e01",
       "title" : "Filialen ohne Leitung",
@@ -155,6 +724,77 @@
     "title" : "Schule – Übungen",
     "dataset" : "schule",
     "setup" : "data/oracle/schule_setup.sql",
+    "tables" : [ "KLASSE", "SCHUELER" ],
+    "schema" : {
+      "tables" : [ {
+        "name" : "KLASSE",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "ID",
+          "type" : "NUMBER",
+          "precision" : 3,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "KLASSE",
+          "type" : "VARCHAR2",
+          "length" : 10,
+          "nullable" : false
+        } ],
+        "primaryKey" : {
+          "name" : "PK_KLASSE",
+          "columns" : [ "ID" ]
+        },
+        "uniqueKeys" : [ {
+          "name" : "UK_KLASSE_NAME",
+          "columns" : [ "KLASSE" ]
+        } ],
+        "foreignKeys" : [ ],
+        "checks" : [ ]
+      }, {
+        "name" : "SCHUELER",
+        "owner" : null,
+        "columns" : [ {
+          "name" : "ID",
+          "type" : "NUMBER",
+          "precision" : 5,
+          "scale" : 0,
+          "nullable" : false
+        }, {
+          "name" : "NAME",
+          "type" : "VARCHAR2",
+          "length" : 40,
+          "nullable" : false
+        }, {
+          "name" : "NOTE",
+          "type" : "NUMBER",
+          "precision" : 1,
+          "scale" : 0,
+          "nullable" : true
+        }, {
+          "name" : "KLASSE_ID",
+          "type" : "NUMBER",
+          "precision" : 3,
+          "scale" : 0,
+          "nullable" : true
+        } ],
+        "primaryKey" : {
+          "name" : "PK_SCHUELER",
+          "columns" : [ "ID" ]
+        },
+        "uniqueKeys" : [ ],
+        "foreignKeys" : [ {
+          "name" : "FK_SCHUELER_KLASSE",
+          "columns" : [ "KLASSE_ID" ],
+          "refTable" : "KLASSE",
+          "refColumns" : [ "ID" ]
+        } ],
+        "checks" : [ {
+          "name" : "CK_SCHUELER_NOTE",
+          "condition" : "note BETWEEN 1 AND 5"
+        } ]
+      } ]
+    },
     "tasks" : [ {
       "id" : "s01",
       "title" : "Alle Klassen",

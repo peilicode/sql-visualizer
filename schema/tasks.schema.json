@@ -138,6 +138,34 @@
           "items": {
             "$ref": "#/$defs/task"
           }
+        },
+        "tables": {
+          "description": "Tables the tasks are about (shown to students as the schema, in this order). All tables of the data set, not only those the solutions use.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_$#]{0,127}$"
+          },
+          "uniqueItems": true
+        },
+        "schema": {
+          "description": "Demo index only: structure of the listed tables, recorded from Oracle (same format as schema.tables in a step document).",
+          "type": "object",
+          "required": [
+            "tables"
+          ],
+          "properties": {
+            "tables": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "columns"
+                ]
+              }
+            }
+          }
         }
       }
     }
