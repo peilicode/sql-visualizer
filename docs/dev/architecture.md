@@ -15,7 +15,9 @@ The project has two parts, and one data format connects them:
   database and turns the result into a step file.
 
 Demo mode has no backend at all. It plays step files that were generated ahead of time, so it can run
-from any static web server (planned: GitHub Pages).
+from any static web server. It is published on GitHub Pages at <https://peilicode.github.io/sql-visualizer/> by
+`.github/workflows/pages.yml` on every push to `main` (the workflow uploads exactly `frontend/`). On Pages,
+`/api/status` answers 404, so the app starts in demo mode.
 
 ```mermaid
 flowchart LR

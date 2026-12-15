@@ -3,6 +3,12 @@
 Die Demo ist eine reine Webseite. Sie braucht **kein Java, keine Datenbank und keine Installation** –
 nur einen Browser (Chrome, Edge oder Safari) und einen einfachen Webserver.
 
+## Am einfachsten: online
+
+Die Demo läuft online unter **<https://peilicode.github.io/sql-visualizer/>** – nichts installieren, einfach öffnen (auch am Handy oder iPad).
+Sie wird bei jeder Änderung im Repository automatisch aktualisiert. Die folgenden Abschnitte braucht
+nur, wer die Demo auf dem eigenen Rechner starten will (z. B. ohne Internet).
+
 ## Warum nicht einfach `index.html` doppelklicken?
 
 Browser blockieren aus Sicherheitsgründen das Nachladen von Dateien, wenn eine Seite direkt von der

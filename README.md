@@ -6,7 +6,12 @@ Ein Lernwerkzeug für **Oracle SQL**: Du gibst eine Abfrage ein und siehst zu, w
 > lokales Backend: **eigene Anweisungen** laufen Schritt für Schritt gegen deine eigene Oracle-Datenbank –
 > SELECT, INSERT/UPDATE/DELETE als Probelauf (auf Wunsch mit COMMIT) und CREATE/ALTER/DROP nach Rückfrage.
 
-## Demo starten
+## Demo online
+
+**<https://peilicode.github.io/sql-visualizer/>** – sofort im Browser ausprobieren, ohne Installation. Die Online-Demo zeigt die vorbereiteten
+Beispiele und Aufgaben (mit aufgezeichneter Musterlösung); eigene Abfragen brauchen das lokale Backend (siehe unten).
+
+## Demo lokal starten
 
 Die Demo braucht **kein Java und keine Datenbank**, nur einen Browser und einen einfachen Webserver.
 Ein Doppelklick auf `index.html` reicht leider nicht, weil Browser dann das Laden der Beispiele blockieren.
@@ -94,6 +99,7 @@ Die Skripte in [`data/oracle/`](data/oracle/) legen die Beispieltabellen in dein
 | `tools/` | Hilfsprogramme für die Entwicklung (nicht für Schüler:innen nötig) |
 | `tests/browser/` | Automatische Tests, laufen im Browser |
 | `docs/` | Dokumentation (Deutsch); `docs/dev/` Entwicklungsnotizen (Englisch) |
+| `.github/workflows/` | Veröffentlicht `frontend/` bei jedem Push auf `main` als Online-Demo (GitHub Pages) |
 
 Dokumentation:
 [Schritt-Format](docs/schritt-format.md) ·
@@ -101,7 +107,8 @@ Dokumentation:
 [Demo starten](docs/demo-starten.md) ·
 [Backend starten](docs/backend-starten.md) ·
 [Aufgaben](docs/aufgaben.md) ·
-[Entwicklungsplan](docs/dev/plan.md)
+[Entwicklungsplan](docs/dev/plan.md) ·
+[Architektur](docs/dev/architecture.md)
 
 ## Für Entwickler:innen
 
@@ -133,3 +140,8 @@ tools/run_live_check.sh
 ```
 
 Alle Namen, Adressen und Personen in den Beispieldaten sind frei erfunden.
+
+## Lizenz
+
+[MIT](LICENSE). Die Schriften in `frontend/fonts/` (Nunito, JetBrains Mono) stehen unter der
+SIL Open Font License 1.1 (siehe die `OFL-*.txt`-Dateien dort).
