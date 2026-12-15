@@ -29,8 +29,8 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 
 | Topic | Decision |
 |---|---|
-| Distribution | GitHub repo `peilicode/sql-visualizer`, **currently private, no licence** (owner decides both later). Planned: public. Students clone it and run it **locally** against their own Oracle. Hosting it for others may come later. |
-| Demo mode | Permanent feature. Needs no Java and no DB; prepared queries only. Planned hosting: GitHub Pages, which needs the repo to be public (free plan). |
+| Distribution | GitHub repo `peilicode/sql-visualizer`, **public, MIT licence** (2026-12-15; fonts stay OFL). Students clone it and run it **locally** against their own Oracle. |
+| Demo mode | Permanent feature. Needs no Java and no DB; prepared queries only. Hosted on GitHub Pages: https://peilicode.github.io/sql-visualizer/ — `.github/workflows/pages.yml` publishes `frontend/` on every push to `main` (2026-12-15). |
 | Frontend | Vanilla JS ES modules, **no build step**, CSS transitions (position ~0.9 s, opacity ~0.7 s). The same figure stays the same DOM element across steps. |
 | Core logic | Pure, DOM-free modules in `frontend/js/core/` (testable later). DOM code goes in `frontend/js/ui/`. |
 | Backend (M5+) | Java 21 LTS, Spring Boot, Gradle (wrapper). Oracle only for now. |
@@ -63,7 +63,7 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 - Passwords are never logged, never written to disk, and never included in error messages or JSON.
 - SELECT: exactly one statement, `READ ONLY` transaction, timeout, row limit.
 - No credentials, personal data or school-internal material in the repo (it will become public). **Never** copy anything from `../Claude outputs/` (tests, solutions).
-- Before every push, and especially before making the repo public: scan for secrets, personal data and internal data. Ask the owner about the licence before going public.
+- The repo is public and every push to `main` also updates the online demo. Before every push: scan for secrets, personal data and internal data.
 - Commit author for this repo: `peilicode` with the GitHub noreply email (set in the local git config only).
 
 ## Design tokens
