@@ -2,10 +2,12 @@
 // solution, progress. The app decides what the buttons do (demo vs. backend); this view only renders.
 import { el, renderParts } from "./dom.js";
 import { countSolved, isSolved, schemaSummary } from "../core/tasks.js";
+import { TOPICS, groupByTopic } from "../core/examples.js";
 
 const OPEN_TABLES_MAX = 4; // more tables: the list starts collapsed
 
-export function createTasksView(i18n, { onSelect, onCheck, onSolution, onSchema, onReset }) {
+/** datasetName(set): short name in front of each task, e.g. "Schule". */
+export function createTasksView(i18n, { onSelect, onCheck, onSolution, onSchema, onReset, datasetName = (set) => set.title }) {
   const $ = (id) => document.getElementById(id);
   const select = $("task-select");
   const card = $("task-card");
@@ -37,13 +39,10 @@ export function createTasksView(i18n, { onSelect, onCheck, onSolution, onSchema,
     list = entries;
     const keep = select.value;
     select.replaceChildren(el("option", { value: "", text: i18n.t("tasks.none") }));
-    const groups = new Map();
-    for (const e of entries) {
-      if (!groups.has(e.set.id)) {
-        groups.set(e.set.id, el("optgroup", { label: e.set.title }));
-        select.append(groups.get(e.set.id));
-      }
-      groups.get(e.set.id).append(el("option", { value: e.key }));
+    // grouped by topic (same topics as the examples); free text from a teacher's own set goes to "Sonstige"
+    for (const group of groupByTopic(entries, (e) => e.task.topic)) {
+      select.append(el("optgroup", { label: i18n.t(`topic.${group.topic}`) },
+        group.items.map((e) => el("option", { value: e.key }))));
     }
     select.value = entries.some((e) => e.key === keep) ? keep : "";
     refresh(progress);
@@ -54,7 +53,8 @@ export function createTasksView(i18n, { onSelect, onCheck, onSolution, onSchema,
     for (const opt of select.querySelectorAll("option[value]:not([value=''])")) {
       const e = list.find((x) => x.key === opt.value);
       const solved = isSolved(progress, e.key);
-      opt.textContent = `${solved ? "✓ " : ""}${e.task.title}${solved ? ` (${i18n.t("tasks.solved")})` : ""}`;
+      const title = i18n.t("examples.entry", { dataset: datasetName(e.set), title: e.task.title });
+      opt.textContent = `${solved ? "✓ " : ""}${title}${solved ? ` (${i18n.t("tasks.solved")})` : ""}`;
     }
     progressText.textContent = i18n.t("tasks.progress", countSolved(progress, list));
   }
@@ -70,7 +70,8 @@ export function createTasksView(i18n, { onSelect, onCheck, onSolution, onSchema,
     const what = task.kind === "SELECT"
       ? i18n.t(task.check?.ordered ? "tasks.orderCounts" : "tasks.orderFree")
       : i18n.t("tasks.dmlChecked", { table: task.check?.table ?? "" });
-    meta.textContent = `${task.topic ? `${task.topic} · ` : ""}${what}`;
+    const topic = TOPICS.includes(task.topic) ? i18n.t(`topic.${task.topic}`) : task.topic;
+    meta.textContent = `${topic ? `${topic} · ` : ""}${what}`;
     text.textContent = task.text;
     hint.textContent = task.hint || "";
     hint.hidden = true;

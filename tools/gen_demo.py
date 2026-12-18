@@ -1479,10 +1479,66 @@ def ddl_error_example():
     }
 
 
+# ---------------------------------------------------------------- topics (M8)
+# Topic of every example (ids, German labels in de-AT.js), whether it is an error example, and one German
+# sentence saying what the example is good for ("Wozu?" line under the example picker). Content, like the titles.
+TOPICS = ("select", "join", "group", "subquery", "dml", "ddl")
+S, J, G, D, T = "select", "join", "group", "dml", "ddl"
+META = {
+    "schule/01-where-order-by.json": (S, False, "Der Einstieg: FROM holt alle Zeilen, WHERE siebt aus, SELECT wählt Spalten, ORDER BY sortiert – in genau dieser Reihenfolge."),
+    "schule/02-order-desc-nulls.json": (S, False, "Oracle sortiert NULL wie den größten Wert: Bei DESC steht die fehlende Note ganz oben."),
+    "schule/03-ausdruecke.json": (S, False, "Berechnete Spalten: NVL ersetzt NULL, CASE vergibt Texte je nach Wert – die Zeilen bleiben dieselben."),
+    "schule/04-fetch-first.json": (S, False, "FETCH FIRST schneidet erst nach dem Sortieren ab: zuerst ORDER BY, dann nur die ersten 3 Zeilen."),
+    "schule/05-fehler-komma.json": (S, True, "ORA-00923: Ohne Komma wird „note“ zum Spaltennamen-Alias, und Oracle stolpert über „klasse_id“."),
+    "schule/06-inner-join.json": (J, False, "INNER JOIN behält nur Zeilen mit Partner: Schüler:innen ohne Klasse fallen weg."),
+    "schule/07-left-join.json": (J, False, "LEFT JOIN behält alle Schüler:innen; wer keine Klasse hat, bekommt NULL als Partner."),
+    "schule/08-right-join.json": (J, False, "RIGHT JOIN behält alle Klassen – auch eine Klasse ohne Schüler:innen, mit NULL als Partner."),
+    "schule/09-full-join.json": (J, False, "FULL JOIN behält beide Seiten: Zeilen ohne Partner von links und von rechts bleiben, jeweils mit NULL."),
+    "schule/10-oracle-plus.json": (J, False, "Die alte Oracle-Schreibweise (+) im WHERE ist ein LEFT JOIN – wichtig zum Lesen von altem Code."),
+    "schule/11-kreuzprodukt.json": (J, False, "Stolperfalle: Komma-JOIN ohne Bedingung verbindet jede Zeile mit jeder (Kreuzprodukt)."),
+    "schule/12-join-where-order.json": (J, False, "Alles zusammen: zuerst JOIN, dann WHERE, dann ORDER BY – gut zum Wiederholen der Reihenfolge."),
+    "schule/13-count-pro-klasse.json": (G, False, "GROUP BY bildet pro Klasse einen Korb – Schüler:innen ohne Klasse landen in einer eigenen NULL-Gruppe."),
+    "schule/14-avg-min-max.json": (G, False, "AVG, MIN und MAX pro Gruppe; fehlende Noten (NULL) zählen bei den Aggregaten nicht mit."),
+    "schule/15-count-stern-spalte.json": (G, False, "Stolperfalle: COUNT(*) zählt Zeilen, COUNT(note) nur Zeilen mit Note."),
+    "schule/16-ohne-group-by.json": (G, False, "Aggregate ohne GROUP BY machen aus der ganzen Tabelle eine einzige Gruppe – eine Ergebniszeile."),
+    "schule/17-having.json": (G, False, "HAVING filtert ganze Gruppen: nur Klassen mit mindestens 2 Schüler:innen bleiben."),
+    "schule/18-where-vor-group.json": (G, False, "WHERE filtert einzelne Zeilen vor dem Gruppieren – Gegenstück zum Beispiel mit HAVING."),
+    "schule/19-having-nach-group.json": (G, False, "HAVING filtert nach dem Gruppieren mit einem Aggregat – Gegenstück zum Beispiel mit WHERE."),
+    "schule/20-distinct.json": (S, False, "DISTINCT legt gleiche Ergebniszeilen zusammen – jede Klasse bleibt nur einmal übrig."),
+    "schule/21-group-order.json": (G, False, "ORDER BY nach einem Aggregat: die größte Klasse zuerst; NULL wird vorher mit WHERE ausgeschlossen."),
+    "schule/22-join-group.json": (G, False, "LEFT JOIN + GROUP BY: COUNT(s.id) zählt 0 für leere Klassen, COUNT(*) würde 1 zählen."),
+    "schule/23-fehler-group-by.json": (G, True, "ORA-00979: Eine Spalte im SELECT muss in GROUP BY stehen oder in einem Aggregat."),
+    "schule/24-insert.json": (D, False, "INSERT fügt eine neue Zeile ein; der Probelauf macht am Ende alles mit ROLLBACK rückgängig."),
+    "schule/25-update.json": (D, False, "UPDATE ändert nur die Zeilen, die WHERE trifft – die Tabelle zeigt „alt → neu“."),
+    "schule/26-delete.json": (D, False, "DELETE mit WHERE … IS NULL: nur Schüler:innen ohne Note werden gelöscht."),
+    "schule/27-fehler-pk.json": (D, True, "ORA-00001: Ein Primärschlüssel darf nicht doppelt vorkommen."),
+    "schule/28-fehler-unique.json": (D, True, "ORA-00001 bei UNIQUE: Auch ein eindeutiger Klassenname darf nur einmal vorkommen."),
+    "schule/29-fehler-fk.json": (D, True, "ORA-02291: Ein Fremdschlüssel muss auf eine vorhandene Klasse zeigen."),
+    "schule/30-fehler-fk-delete.json": (D, True, "ORA-02292: Eine Klasse mit Schüler:innen kann nicht gelöscht werden – der Fremdschlüssel schützt sie."),
+    "schule/31-fehler-check.json": (D, True, "ORA-02290: Eine einzige Zeile verletzt die CHECK-Regel – Oracle nimmt die ganze Anweisung zurück."),
+    "schule/32-fehler-not-null.json": (D, True, "ORA-01400: Eine NOT-NULL-Spalte braucht beim INSERT einen Wert."),
+    "schule/33-create-table.json": (T, False, "CREATE TABLE mit Primärschlüssel, NOT NULL und UNIQUE – das Schema wächst Schritt für Schritt."),
+    "schule/34-create-table-fk.json": (T, False, "Fremdschlüssel verbinden die neue Tabelle mit bestehenden – im Schema als Linien sichtbar."),
+    "schule/35-alter-check.json": (T, False, "ALTER TABLE fügt einer bestehenden Tabelle nachträglich eine CHECK-Regel hinzu."),
+    "schule/36-create-index.json": (T, False, "Ein Index ist wie ein sortiertes Register: Jeder Eintrag zeigt auf seine Zeile."),
+    "schule/37-fehler-name-vergeben.json": (T, True, "ORA-00955: Einen Tabellennamen gibt es pro Schema nur einmal."),
+    "esl/01-batterie-schwach.json": (S, False, "WHERE mit Vergleich und ORDER BY auf den Daten des Krautkopf-Markts."),
+    "esl/02-ohne-beschreibung.json": (S, False, "IS NULL statt = NULL: Nur so findet man die Produkte ohne Beschreibung."),
+    "esl/03-aktionspreise.json": (S, False, "Mehr Zeilen als Figuren: Die Bühne zeigt höchstens 15, die Tabelle alle Zeilen."),
+    "esl/04-aktive-zuweisungen.json": (S, False, "IS NULL findet die noch aktiven Zuweisungen; die Tabelle hat keine Textspalte, darum tragen die Figuren den Schlüssel als Namen."),
+    "esl/05-drei-tabellen.json": (J, False, "JOIN über drei Tabellen: Zuweisung, Preisschild und Produkt werden zu einer Zeile verbunden."),
+    "esl/06-status-gruppen.json": (G, False, "GROUP BY auf Shop-Daten: Anzahl und Ø Akkustand pro Status, gerundet mit ROUND."),
+    "esl/07-preistyp.json": (G, False, "MIN und MAX pro Gruppe: billigster und teuerster Preis je Preistyp."),
+    "esl/08-having-filiale.json": (G, False, "HAVING auf Shop-Daten: nur Filialen mit mindestens 7 Preisen."),
+    "esl/09-aktion-billiger.json": (D, False, "UPDATE mit Rechnung: Alle Aktionspreise werden um 10 % billiger – als Probelauf mit ROLLBACK."),
+    "esl/10-zuweisungen-aufraeumen.json": (D, False, "DELETE mit IS NOT NULL: Nur beendete Zuweisungen werden gelöscht."),
+}
+
+
 def main():
     index = {"formatVersion": "1.0", "datasets": [
-        {"id": "schule", "title": "Schule", "examples": []},
-        {"id": "esl", "title": "Krautkopf-Markt (Preisschilder)", "examples": []}]}
+        {"id": "schule", "title": "Schule", "short": "Schule", "examples": []},
+        {"id": "esl", "title": "Krautkopf-Markt (Preisschilder)", "short": "Krautkopf", "examples": []}]}
     by_id = {d["id"]: d for d in index["datasets"]}
     outputs = [(s["file"], s["dataset"], s["title"], build(s)) for s in SPECS]
     outputs.insert(4, ("schule/05-fehler-komma.json", "schule", "Fehler: Komma vergessen", error_example()))
@@ -1496,11 +1552,18 @@ def main():
     outputs.append(("schule/37-fehler-name-vergeben.json", "schule", "Fehler: Tabelle gibt es schon",
                     ddl_error_example()))
     outputs.sort(key=lambda o: (o[1] != "schule", o[0]))
+    missing = {o[0] for o in outputs} ^ set(META)
+    if missing:
+        raise SystemExit(f"META and examples differ: {sorted(missing)}")
     for file, ds, title, doc in outputs:
         path = OUT / file
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        by_id[ds]["examples"].append({"file": file, "title": title, "sql": doc["statement"]["sql"]})
+        topic, error, purpose = META[file]
+        entry = {"file": file, "title": title, "topic": topic, "purpose": purpose, "sql": doc["statement"]["sql"]}
+        if error:
+            entry["error"] = True
+        by_id[ds]["examples"].append(entry)
         print("wrote", path.relative_to(ROOT))
     (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("wrote", (OUT / "index.json").relative_to(ROOT))

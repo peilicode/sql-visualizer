@@ -201,11 +201,14 @@ await test("tasks (demo): mode tab, task with tables, hint, check needs the back
   ok(!q("#task-check").hidden && q("#task-check").disabled, "Prüfen next to Ausführen, disabled without task");
   ok(q("#sql-label").textContent === strings["tasks.editorLabel"], "editor label");
   const sel = q("#task-select");
-  ok(sel.querySelectorAll("optgroup").length === 2, "two task sets");
+  const groups = [...sel.querySelectorAll("optgroup")].map((g) => g.label);
+  ok(groups.join("|") === ["select", "join", "group", "dml"].map((t) => strings[`topic.${t}`]).join("|"), `task groups: ${groups}`);
+  ok(sel.querySelector('option[value="esl/e01"]').textContent.startsWith("Krautkopf · "), "dataset in front of the task");
   ok(q("#task-progress").textContent.startsWith("0 von "), q("#task-progress").textContent);
   sel.value = "schule/s03";
   sel.dispatchEvent(new Event("change"));
   ok(!q("#task-card").hidden && q("#task-text").textContent.includes("keine Note"), "task text");
+  ok(q("#task-meta").textContent.startsWith(`${strings["topic.select"]} · `), q("#task-meta").textContent);
   ok(q("#task-hint").hidden && !q("#task-hint-btn").hidden, "hint hidden first");
   ok(q("#task-schema details").open && q("#task-schema").textContent.includes("KLASSE_ID (→ KLASSE)"), q("#task-schema").textContent);
   q("#task-schema-btn").click();
@@ -229,6 +232,42 @@ await test("tasks (demo): mode tab, task with tables, hint, check needs the back
   q("#sql-input").value = "SELECT 1 FROM dual";
   q("#sql-input").dispatchEvent(new Event("input"));
   ok(q("#example-select").value === "", "typing switches the example list to own query");
+});
+
+await test("examples by topic: chips filter the grouped list, Wozu line, remembered, deep link shows all", async () => {
+  frame.contentWindow.localStorage.removeItem("sqlbuehne.exampleFilter.v1");
+  await open("schule/06-inner-join.json");
+  const chips = qa("#example-filters .topic-chip");
+  ok(chips.map((c) => c.dataset.filter).join(",") === "all,select,join,group,dml,ddl,errors", chips.map((c) => c.dataset.filter).join(","));
+  ok(chips[0].getAttribute("aria-pressed") === "true" && chips.every((c) => c.tagName === "BUTTON"), "Alle pressed, real buttons");
+  ok(!chips.some((c) => c.dataset.filter === "subquery"), "no chip for a topic without examples");
+  const labels = () => qa("#example-select optgroup").map((g) => g.label);
+  ok(labels().length === 5 && labels()[0] === strings["topic.select"], labels().join("|"));
+  ok(q("#example-select").value === "schule/06-inner-join.json", "current example chosen");
+  ok(q('#example-select option[value="esl/05-drei-tabellen.json"]').textContent === "Krautkopf · Drei Tabellen: Schild, Produkt, Zuweisung", "dataset in front");
+  ok(!q("#example-purpose").hidden && q("#example-purpose").textContent.includes("INNER JOIN behält nur Zeilen mit Partner"), q("#example-purpose").textContent);
+  q('.topic-chip[data-filter="errors"]').click();
+  const opts = qa("#example-select option").slice(1);
+  ok(opts.length === 9 && opts.every((o) => o.textContent.includes("Fehler")), `errors: ${opts.length}`);
+  ok(labels().join("|") === ["select", "group", "dml", "ddl"].map((t) => strings[`topic.${t}`]).join("|"), labels().join("|"));
+  ok(q("#example-select").value === "" && q("#example-select").options[0].textContent === strings["query.chooseExample"], "hidden example: choose one");
+  ok(q("#example-count").textContent === "9 Beispiele", q("#example-count").textContent);
+  const sel = q("#example-select");
+  sel.value = "schule/27-fehler-pk.json";
+  sel.dispatchEvent(new Event("change"));
+  await waitFor(() => q("#sql-input").value.startsWith("INSERT INTO schueler"), "error example loaded");
+  ok(q("#example-purpose-text").textContent.startsWith("ORA-00001"), q("#example-purpose-text").textContent);
+  q('.topic-chip[data-filter="dml"]').click();
+  ok(qa("#example-select option").length === 12 && sel.value === "schule/27-fehler-pk.json", "DML: 11 examples, still chosen");
+  await open("schule/27-fehler-pk.json");
+  ok(q('.topic-chip[data-filter="dml"]').getAttribute("aria-pressed") === "true", "filter remembered after reload");
+  await open("schule/36-create-index.json");
+  ok(q('.topic-chip[data-filter="all"]').getAttribute("aria-pressed") === "true" && q("#example-select").value === "schule/36-create-index.json",
+    "deep link outside the filter shows all");
+  q("#sql-input").value = "SELECT 1 FROM dual";
+  q("#sql-input").dispatchEvent(new Event("input"));
+  ok(q("#example-purpose").hidden && q("#example-select").options[0].textContent === strings["query.ownQuery"], "own query: no Wozu line");
+  frame.contentWindow.localStorage.removeItem("sqlbuehne.exampleFilter.v1");
 });
 
 await test("tasks: deep link to a recorded solution", async () => {

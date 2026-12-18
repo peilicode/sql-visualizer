@@ -39,7 +39,8 @@ werden. Dann reicht ein Link.
 
 | Element | Was es tut |
 |---|---|
-| Beispiel | Wählt eine vorbereitete Abfrage aus |
+| Themen (Alle, SELECT-Grundlagen, JOIN, …) | Zeigen nur die Beispiele dieses Themas; „Fehlerbeispiele“ zeigt alle Beispiele mit Oracle-Fehler. Die Auswahl bleibt beim nächsten Öffnen erhalten. |
+| Beispiel | Wählt eine vorbereitete Abfrage aus (nach Thema gruppiert); darunter steht „Wozu?“: wofür das Beispiel gut ist |
 | Ausführen | Spielt die Abfrage (neu) ab |
 | ▶ / ⏸ | Abspielen / Pause |
 | ‹ › | Einen Schritt zurück / vor |

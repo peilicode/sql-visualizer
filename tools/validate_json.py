@@ -7,7 +7,7 @@ Usage (from repo root):
 
 Without arguments, every *.json under frontend/demo/ and the task sets are checked:
   - frontend/demo/mappings/*.json  -> schema/mapping.schema.json
-  - frontend/demo/index.json       -> files exist, dataset and SQL match
+  - frontend/demo/index.json       -> schema/demo-index.schema.json, files exist, dataset and SQL match
   - tasks/*.json, tasks-local/*.json -> schema/tasks.schema.json + task checks
   - frontend/demo/tasks/index.json -> schema/tasks.schema.json, recorded solution files exist and match
   - all other files                -> schema/step.schema.json + consistency checks
@@ -182,11 +182,14 @@ def consistency_errors(doc):
     return errs
 
 
-def index_errors(index):
-    """demo/index.json: every listed file exists, belongs to its dataset and has the same SQL."""
-    errs = []
-    if index.get("formatVersion") != "1.0":
-        errs.append("index: formatVersion must be 1.0")
+TOPICS = ("select", "join", "group", "subquery", "dml", "ddl")
+
+
+def index_errors(index_v, index):
+    """demo/index.json: schema (topic, purpose), every listed file exists, belongs to its dataset and has the same SQL."""
+    errs = schema_errors(index_v, index)
+    if errs:
+        return errs
     for ds in index.get("datasets", []):
         for ex in ds.get("examples", []):
             f = DEMO / ex["file"]
@@ -206,7 +209,7 @@ def index_errors(index):
 TASK_KINDS = {"SELECT": ("SELECT", "WITH"), "INSERT": ("INSERT",), "UPDATE": ("UPDATE",), "DELETE": ("DELETE",)}
 
 
-def task_errors(task_v, doc, is_index):
+def task_errors(task_v, doc, is_index, known_topics=True):
     errs = schema_errors(task_v, doc)
     if errs:
         return errs
@@ -226,6 +229,8 @@ def task_errors(task_v, doc, is_index):
             if t["id"] in seen:
                 errs.append(f"{where}: duplicate task id")
             seen.add(t["id"])
+            if known_topics and t["topic"] not in TOPICS:
+                errs.append(f"{where}: topic must be one of {', '.join(TOPICS)}")
             dml = t["kind"] != "SELECT"
             check = t.get("check")
             if check is None and not is_index:
@@ -274,6 +279,8 @@ def main(argv):
 
     task_v = Draft202012Validator(load(ROOT / "schema" / "tasks.schema.json"))
     Draft202012Validator.check_schema(task_v.schema)
+    index_v = Draft202012Validator(load(ROOT / "schema" / "demo-index.schema.json"))
+    Draft202012Validator.check_schema(index_v.schema)
     files = [Path(a).resolve() for a in argv] or (
         sorted(DEMO.rglob("*.json")) + sorted((ROOT / "tasks").glob("*.json")) + sorted((ROOT / "tasks-local").glob("*.json")))
     failed = 0
@@ -281,14 +288,14 @@ def main(argv):
         rel = path.relative_to(ROOT)
         is_task_index = path.name == "index.json" and path.parent.name == "tasks" and DEMO in path.parents
         if is_task_index or path.parent.name in ("tasks", "tasks-local") and DEMO not in path.parents:
-            errs = task_errors(task_v, load(path), is_task_index)
+            errs = task_errors(task_v, load(path), is_task_index, known_topics=path.parent.name != "tasks-local")
             print(f"{'FAIL' if errs else 'OK  '} {rel}")
             for e in errs:
                 print(f"  {e}")
             failed += bool(errs)
             continue
         if path.name == "index.json":
-            errs = index_errors(load(path))
+            errs = index_errors(index_v, load(path))
             print(f"{'FAIL' if errs else 'OK  '} {rel}")
             for e in errs:
                 print(f"  {e}")

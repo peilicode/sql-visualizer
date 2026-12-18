@@ -9,7 +9,7 @@
     {
       "id": "e01",
       "title": "Filialen ohne Leitung",
-      "topic": "WHERE",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Welche Filialen haben (noch) keine Filialleitung? Zeige den Namen der Filiale.",
       "solution": "SELECT name\nFROM filiale\nWHERE filialleiter IS NULL",
@@ -21,7 +21,7 @@
     {
       "id": "e02",
       "title": "Batterie fast leer",
-      "topic": "ORDER BY",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Zeige Hardware-ID und Batteriestand aller Preisschilder mit weniger als 20 % Batterie – der niedrigste Stand zuerst, bei Gleichstand nach Hardware-ID.",
       "solution": "SELECT hardware_id, batterie_prozent\nFROM esl\nWHERE batterie_prozent < 20\nORDER BY batterie_prozent, hardware_id",
@@ -33,7 +33,7 @@
     {
       "id": "e03",
       "title": "Produkte ohne Beschreibung",
-      "topic": "WHERE",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Zeige die Namen aller Produkte ohne Beschreibung.",
       "solution": "SELECT name\nFROM produkt\nWHERE beschreibung IS NULL",
@@ -45,7 +45,7 @@
     {
       "id": "e04",
       "title": "Welches Schild hängt wo?",
-      "topic": "JOIN",
+      "topic": "join",
       "kind": "SELECT",
       "text": "Zeige für jedes Preisschild die Hardware-ID und den Namen der Filiale. Das Schild ist über sein Gateway mit der Filiale verbunden.",
       "solution": "SELECT e.hardware_id, f.name\nFROM esl e\nJOIN gateway g ON g.gateway_id = e.gateway_id\nJOIN filiale f ON f.filiale_id = g.filiale_id",
@@ -58,7 +58,7 @@
     {
       "id": "e05",
       "title": "Aktionspreise",
-      "topic": "JOIN",
+      "topic": "join",
       "kind": "SELECT",
       "text": "Zeige für alle Aktionspreise den Produktnamen, den Betrag und die filiale_id.",
       "solution": "SELECT p.name, pr.betrag, pr.filiale_id\nFROM preis pr\nJOIN produkt p ON p.produkt_id = pr.produkt_id\nWHERE pr.preistyp = 'AKTION'",
@@ -70,7 +70,7 @@
     {
       "id": "e06",
       "title": "Schilder pro Status",
-      "topic": "GROUP BY",
+      "topic": "group",
       "kind": "SELECT",
       "text": "Wie viele Preisschilder gibt es je Status? Zeige Status und Anzahl.",
       "solution": "SELECT status, COUNT(*) AS anzahl\nFROM esl\nGROUP BY status",
@@ -82,7 +82,7 @@
     {
       "id": "e07",
       "title": "Schwächste Batterie je Gateway",
-      "topic": "GROUP BY",
+      "topic": "group",
       "kind": "SELECT",
       "text": "Zeige für jedes Gateway (gateway_id) den niedrigsten Batteriestand seiner Preisschilder.",
       "solution": "SELECT gateway_id, MIN(batterie_prozent) AS minimum\nFROM esl\nGROUP BY gateway_id",
@@ -94,7 +94,7 @@
     {
       "id": "e08",
       "title": "Volle Gateways",
-      "topic": "HAVING",
+      "topic": "group",
       "kind": "SELECT",
       "text": "Welche Gateways steuern mehr als 2 Preisschilder? Zeige gateway_id und die Anzahl.",
       "solution": "SELECT gateway_id, COUNT(*) AS anzahl\nFROM esl\nGROUP BY gateway_id\nHAVING COUNT(*) > 2",
@@ -106,7 +106,7 @@
     {
       "id": "e09",
       "title": "Produkte und Aktionen",
-      "topic": "LEFT JOIN",
+      "topic": "join",
       "kind": "SELECT",
       "text": "Zeige alle Produkte (Name) mit ihren Aktionspreisen (Betrag) – auch Produkte ohne Aktion.",
       "solution": "SELECT p.name, pr.betrag\nFROM produkt p\nLEFT JOIN preis pr ON pr.produkt_id = p.produkt_id AND pr.preistyp = 'AKTION'",
@@ -119,7 +119,7 @@
     {
       "id": "e10",
       "title": "Batteriemeldungen erledigt",
-      "topic": "UPDATE",
+      "topic": "dml",
       "kind": "UPDATE",
       "text": "Alle offenen Fehlermeldungen vom Typ BATTERIE sind erledigt: Setze ihren Status auf BEHOBEN.",
       "solution": "UPDATE fehlermeldung\nSET status = 'BEHOBEN'\nWHERE fehlertyp = 'BATTERIE' AND status = 'OFFEN'",
@@ -130,7 +130,7 @@
     {
       "id": "e11",
       "title": "Altes Protokoll löschen",
-      "topic": "DELETE",
+      "topic": "dml",
       "kind": "DELETE",
       "text": "Lösche alle Einträge im Preisprotokoll, die vor dem 20. November 2026 angezeigt wurden.",
       "solution": "DELETE FROM preisprotokoll\nWHERE angezeigt_am < DATE '2026-11-20'",
@@ -142,7 +142,7 @@
     {
       "id": "e12",
       "title": "Neue Firmware",
-      "topic": "INSERT",
+      "topic": "dml",
       "kind": "INSERT",
       "text": "Die Firmware v3.1 ist da: Lege sie mit firmware_id 4 und dem Release-Datum 1. Dezember 2026 an.",
       "solution": "INSERT INTO firmware (firmware_id, versionsnummer, release_datum)\nVALUES (4, 'v3.1', DATE '2026-12-01')",

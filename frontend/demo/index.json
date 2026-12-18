@@ -4,246 +4,351 @@
     {
       "id": "schule",
       "title": "Schule",
+      "short": "Schule",
       "examples": [
         {
           "file": "schule/01-where-order-by.json",
           "title": "Gute Noten, alphabetisch",
+          "topic": "select",
+          "purpose": "Der Einstieg: FROM holt alle Zeilen, WHERE siebt aus, SELECT wählt Spalten, ORDER BY sortiert – in genau dieser Reihenfolge.",
           "sql": "SELECT s.name, s.note\nFROM schueler s\nWHERE s.note <= 3\nORDER BY s.name"
         },
         {
           "file": "schule/02-order-desc-nulls.json",
           "title": "Absteigend sortieren – wo landet NULL?",
+          "topic": "select",
+          "purpose": "Oracle sortiert NULL wie den größten Wert: Bei DESC steht die fehlende Note ganz oben.",
           "sql": "SELECT name, note\nFROM schueler\nORDER BY note DESC, name"
         },
         {
           "file": "schule/03-ausdruecke.json",
           "title": "Berechnete Spalten mit NVL und CASE",
+          "topic": "select",
+          "purpose": "Berechnete Spalten: NVL ersetzt NULL, CASE vergibt Texte je nach Wert – die Zeilen bleiben dieselben.",
           "sql": "SELECT name,\n       NVL(TO_CHAR(note), 'fehlt') AS note_text,\n       CASE WHEN note = 5 THEN 'nicht bestanden'\n            WHEN note IS NULL THEN 'offen'\n            ELSE 'bestanden' END AS ergebnis\nFROM schueler\nWHERE klasse_id = 1"
         },
         {
           "file": "schule/04-fetch-first.json",
           "title": "Die drei besten Noten (FETCH FIRST)",
+          "topic": "select",
+          "purpose": "FETCH FIRST schneidet erst nach dem Sortieren ab: zuerst ORDER BY, dann nur die ersten 3 Zeilen.",
           "sql": "SELECT name, note\nFROM schueler\nWHERE note IS NOT NULL\nORDER BY note, name\nFETCH FIRST 3 ROWS ONLY"
         },
         {
           "file": "schule/05-fehler-komma.json",
           "title": "Fehler: Komma vergessen",
-          "sql": "SELECT name note klasse_id\nFROM schueler"
+          "topic": "select",
+          "purpose": "ORA-00923: Ohne Komma wird „note“ zum Spaltennamen-Alias, und Oracle stolpert über „klasse_id“.",
+          "sql": "SELECT name note klasse_id\nFROM schueler",
+          "error": true
         },
         {
           "file": "schule/06-inner-join.json",
           "title": "INNER JOIN: nur mit Partner",
+          "topic": "join",
+          "purpose": "INNER JOIN behält nur Zeilen mit Partner: Schüler:innen ohne Klasse fallen weg.",
           "sql": "SELECT s.name, k.klasse\nFROM schueler s\nINNER JOIN klasse k ON s.klasse_id = k.id"
         },
         {
           "file": "schule/07-left-join.json",
           "title": "LEFT JOIN: alle Schüler:innen",
+          "topic": "join",
+          "purpose": "LEFT JOIN behält alle Schüler:innen; wer keine Klasse hat, bekommt NULL als Partner.",
           "sql": "SELECT s.name, k.klasse\nFROM schueler s\nLEFT JOIN klasse k ON s.klasse_id = k.id"
         },
         {
           "file": "schule/08-right-join.json",
           "title": "RIGHT JOIN: alle Klassen",
+          "topic": "join",
+          "purpose": "RIGHT JOIN behält alle Klassen – auch eine Klasse ohne Schüler:innen, mit NULL als Partner.",
           "sql": "SELECT s.name, k.klasse\nFROM schueler s\nRIGHT JOIN klasse k ON s.klasse_id = k.id"
         },
         {
           "file": "schule/09-full-join.json",
           "title": "FULL JOIN: alle von beiden Seiten",
+          "topic": "join",
+          "purpose": "FULL JOIN behält beide Seiten: Zeilen ohne Partner von links und von rechts bleiben, jeweils mit NULL.",
           "sql": "SELECT s.name, k.klasse\nFROM schueler s\nFULL JOIN klasse k ON s.klasse_id = k.id"
         },
         {
           "file": "schule/10-oracle-plus.json",
           "title": "Alte Oracle-Schreibweise (+)",
+          "topic": "join",
+          "purpose": "Die alte Oracle-Schreibweise (+) im WHERE ist ein LEFT JOIN – wichtig zum Lesen von altem Code.",
           "sql": "SELECT s.name, k.klasse\nFROM schueler s, klasse k\nWHERE s.klasse_id = k.id(+)"
         },
         {
           "file": "schule/11-kreuzprodukt.json",
           "title": "Komma ohne Bedingung: Kreuzprodukt",
+          "topic": "join",
+          "purpose": "Stolperfalle: Komma-JOIN ohne Bedingung verbindet jede Zeile mit jeder (Kreuzprodukt).",
           "sql": "SELECT s.name, k.klasse\nFROM schueler s, klasse k"
         },
         {
           "file": "schule/12-join-where-order.json",
           "title": "JOIN, WHERE und ORDER BY zusammen",
+          "topic": "join",
+          "purpose": "Alles zusammen: zuerst JOIN, dann WHERE, dann ORDER BY – gut zum Wiederholen der Reihenfolge.",
           "sql": "SELECT s.name, s.note, k.klasse\nFROM schueler s\nJOIN klasse k ON s.klasse_id = k.id\nWHERE s.note <= 3\nORDER BY k.klasse, s.name"
         },
         {
           "file": "schule/13-count-pro-klasse.json",
           "title": "COUNT pro Klasse – auch für NULL",
+          "topic": "group",
+          "purpose": "GROUP BY bildet pro Klasse einen Korb – Schüler:innen ohne Klasse landen in einer eigenen NULL-Gruppe.",
           "sql": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nORDER BY klasse_id"
         },
         {
           "file": "schule/14-avg-min-max.json",
           "title": "Durchschnitt, beste und schlechteste Note",
+          "topic": "group",
+          "purpose": "AVG, MIN und MAX pro Gruppe; fehlende Noten (NULL) zählen bei den Aggregaten nicht mit.",
           "sql": "SELECT klasse_id, AVG(note) AS schnitt,\n       MIN(note) AS beste, MAX(note) AS schlechteste\nFROM schueler\nGROUP BY klasse_id\nORDER BY klasse_id"
         },
         {
           "file": "schule/15-count-stern-spalte.json",
           "title": "COUNT(*) oder COUNT(note)?",
+          "topic": "group",
+          "purpose": "Stolperfalle: COUNT(*) zählt Zeilen, COUNT(note) nur Zeilen mit Note.",
           "sql": "SELECT klasse_id, COUNT(*) AS zeilen, COUNT(note) AS mit_note\nFROM schueler\nGROUP BY klasse_id\nORDER BY klasse_id"
         },
         {
           "file": "schule/16-ohne-group-by.json",
           "title": "Aggregat ohne GROUP BY: eine Gruppe",
+          "topic": "group",
+          "purpose": "Aggregate ohne GROUP BY machen aus der ganzen Tabelle eine einzige Gruppe – eine Ergebniszeile.",
           "sql": "SELECT COUNT(*) AS anzahl, COUNT(note) AS mit_note, MIN(note) AS beste\nFROM schueler"
         },
         {
           "file": "schule/17-having.json",
           "title": "HAVING: nur Klassen mit mindestens 2",
+          "topic": "group",
+          "purpose": "HAVING filtert ganze Gruppen: nur Klassen mit mindestens 2 Schüler:innen bleiben.",
           "sql": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nHAVING COUNT(*) >= 2\nORDER BY klasse_id"
         },
         {
           "file": "schule/18-where-vor-group.json",
           "title": "WHERE filtert Zeilen vor dem Gruppieren",
+          "topic": "group",
+          "purpose": "WHERE filtert einzelne Zeilen vor dem Gruppieren – Gegenstück zum Beispiel mit HAVING.",
           "sql": "SELECT klasse_id, COUNT(*) AS gute\nFROM schueler\nWHERE note <= 3\nGROUP BY klasse_id\nORDER BY klasse_id"
         },
         {
           "file": "schule/19-having-nach-group.json",
           "title": "HAVING filtert Gruppen nach dem Gruppieren",
+          "topic": "group",
+          "purpose": "HAVING filtert nach dem Gruppieren mit einem Aggregat – Gegenstück zum Beispiel mit WHERE.",
           "sql": "SELECT klasse_id, AVG(note) AS schnitt\nFROM schueler\nGROUP BY klasse_id\nHAVING AVG(note) <= 3\nORDER BY klasse_id"
         },
         {
           "file": "schule/20-distinct.json",
           "title": "DISTINCT: doppelte Zeilen zusammenlegen",
+          "topic": "select",
+          "purpose": "DISTINCT legt gleiche Ergebniszeilen zusammen – jede Klasse bleibt nur einmal übrig.",
           "sql": "SELECT DISTINCT klasse_id\nFROM schueler\nORDER BY klasse_id"
         },
         {
           "file": "schule/21-group-order.json",
           "title": "Größte Klasse zuerst",
+          "topic": "group",
+          "purpose": "ORDER BY nach einem Aggregat: die größte Klasse zuerst; NULL wird vorher mit WHERE ausgeschlossen.",
           "sql": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nWHERE klasse_id IS NOT NULL\nGROUP BY klasse_id\nORDER BY anzahl DESC, klasse_id"
         },
         {
           "file": "schule/22-join-group.json",
           "title": "JOIN + GROUP BY: auch leere Klassen",
+          "topic": "group",
+          "purpose": "LEFT JOIN + GROUP BY: COUNT(s.id) zählt 0 für leere Klassen, COUNT(*) würde 1 zählen.",
           "sql": "SELECT k.klasse, COUNT(s.id) AS anzahl\nFROM klasse k\nLEFT JOIN schueler s ON s.klasse_id = k.id\nGROUP BY k.klasse\nORDER BY k.klasse"
         },
         {
           "file": "schule/23-fehler-group-by.json",
           "title": "Fehler: Spalte nicht in GROUP BY",
-          "sql": "SELECT s.name, COUNT(*)\nFROM schueler s\nGROUP BY s.klasse_id"
+          "topic": "group",
+          "purpose": "ORA-00979: Eine Spalte im SELECT muss in GROUP BY stehen oder in einem Aggregat.",
+          "sql": "SELECT s.name, COUNT(*)\nFROM schueler s\nGROUP BY s.klasse_id",
+          "error": true
         },
         {
           "file": "schule/24-insert.json",
           "title": "INSERT: neue Schülerin",
+          "topic": "dml",
+          "purpose": "INSERT fügt eine neue Zeile ein; der Probelauf macht am Ende alles mit ROLLBACK rückgängig.",
           "sql": "INSERT INTO schueler (id, name, note, klasse_id)\nVALUES (9, 'Jana', 2, 3)"
         },
         {
           "file": "schule/25-update.json",
           "title": "UPDATE: Noten verbessern",
+          "topic": "dml",
+          "purpose": "UPDATE ändert nur die Zeilen, die WHERE trifft – die Tabelle zeigt „alt → neu“.",
           "sql": "UPDATE schueler\nSET note = note - 1\nWHERE klasse_id = 2"
         },
         {
           "file": "schule/26-delete.json",
           "title": "DELETE: Schüler ohne Note",
+          "topic": "dml",
+          "purpose": "DELETE mit WHERE … IS NULL: nur Schüler:innen ohne Note werden gelöscht.",
           "sql": "DELETE FROM schueler\nWHERE note IS NULL"
         },
         {
           "file": "schule/27-fehler-pk.json",
           "title": "Fehler: Primärschlüssel doppelt",
-          "sql": "INSERT INTO schueler (id, name, note, klasse_id)\nVALUES (1, 'Max', 2, 1)"
+          "topic": "dml",
+          "purpose": "ORA-00001: Ein Primärschlüssel darf nicht doppelt vorkommen.",
+          "sql": "INSERT INTO schueler (id, name, note, klasse_id)\nVALUES (1, 'Max', 2, 1)",
+          "error": true
         },
         {
           "file": "schule/28-fehler-unique.json",
           "title": "Fehler: Klassenname schon vergeben",
-          "sql": "INSERT INTO klasse (id, klasse)\nVALUES (5, '3AHIF')"
+          "topic": "dml",
+          "purpose": "ORA-00001 bei UNIQUE: Auch ein eindeutiger Klassenname darf nur einmal vorkommen.",
+          "sql": "INSERT INTO klasse (id, klasse)\nVALUES (5, '3AHIF')",
+          "error": true
         },
         {
           "file": "schule/29-fehler-fk.json",
           "title": "Fehler: Klasse gibt es nicht",
-          "sql": "INSERT INTO schueler (id, name, note, klasse_id)\nVALUES (9, 'Jana', 2, 9)"
+          "topic": "dml",
+          "purpose": "ORA-02291: Ein Fremdschlüssel muss auf eine vorhandene Klasse zeigen.",
+          "sql": "INSERT INTO schueler (id, name, note, klasse_id)\nVALUES (9, 'Jana', 2, 9)",
+          "error": true
         },
         {
           "file": "schule/30-fehler-fk-delete.json",
           "title": "Fehler: Klasse hat noch Schüler:innen",
-          "sql": "DELETE FROM klasse\nWHERE id = 1"
+          "topic": "dml",
+          "purpose": "ORA-02292: Eine Klasse mit Schüler:innen kann nicht gelöscht werden – der Fremdschlüssel schützt sie.",
+          "sql": "DELETE FROM klasse\nWHERE id = 1",
+          "error": true
         },
         {
           "file": "schule/31-fehler-check.json",
           "title": "Fehler: Note 6 – alles wird zurückgenommen",
-          "sql": "UPDATE schueler\nSET note = note + 1"
+          "topic": "dml",
+          "purpose": "ORA-02290: Eine einzige Zeile verletzt die CHECK-Regel – Oracle nimmt die ganze Anweisung zurück.",
+          "sql": "UPDATE schueler\nSET note = note + 1",
+          "error": true
         },
         {
           "file": "schule/32-fehler-not-null.json",
           "title": "Fehler: Name fehlt",
-          "sql": "INSERT INTO schueler (id, note, klasse_id)\nVALUES (9, 2, 1)"
+          "topic": "dml",
+          "purpose": "ORA-01400: Eine NOT-NULL-Spalte braucht beim INSERT einen Wert.",
+          "sql": "INSERT INTO schueler (id, note, klasse_id)\nVALUES (9, 2, 1)",
+          "error": true
         },
         {
           "file": "schule/33-create-table.json",
           "title": "CREATE TABLE: Tabelle fach bauen",
+          "topic": "ddl",
+          "purpose": "CREATE TABLE mit Primärschlüssel, NOT NULL und UNIQUE – das Schema wächst Schritt für Schritt.",
           "sql": "CREATE TABLE fach (\n  id   NUMBER(3)    CONSTRAINT pk_fach PRIMARY KEY,\n  name VARCHAR2(40) NOT NULL CONSTRAINT uk_fach_name UNIQUE\n)"
         },
         {
           "file": "schule/34-create-table-fk.json",
           "title": "CREATE TABLE mit Fremdschlüsseln",
+          "topic": "ddl",
+          "purpose": "Fremdschlüssel verbinden die neue Tabelle mit bestehenden – im Schema als Linien sichtbar.",
           "sql": "CREATE TABLE pruefung (\n  id          NUMBER(6) CONSTRAINT pk_pruefung PRIMARY KEY,\n  schueler_id NUMBER(5) NOT NULL\n              CONSTRAINT fk_pruefung_schueler REFERENCES schueler (id),\n  fach_id     NUMBER(3) NOT NULL\n              CONSTRAINT fk_pruefung_fach REFERENCES fach (id),\n  note        NUMBER(1),\n  datum       DATE NOT NULL\n)"
         },
         {
           "file": "schule/35-alter-check.json",
           "title": "ALTER TABLE: Regel nachträglich hinzufügen",
+          "topic": "ddl",
+          "purpose": "ALTER TABLE fügt einer bestehenden Tabelle nachträglich eine CHECK-Regel hinzu.",
           "sql": "ALTER TABLE pruefung\nADD CONSTRAINT ck_pruefung_note CHECK (note BETWEEN 1 AND 5)"
         },
         {
           "file": "schule/36-create-index.json",
           "title": "CREATE INDEX: ein sortiertes Register",
+          "topic": "ddl",
+          "purpose": "Ein Index ist wie ein sortiertes Register: Jeder Eintrag zeigt auf seine Zeile.",
           "sql": "CREATE INDEX ix_schueler_name\nON schueler (name)"
         },
         {
           "file": "schule/37-fehler-name-vergeben.json",
           "title": "Fehler: Tabelle gibt es schon",
-          "sql": "CREATE TABLE klasse (\n  id NUMBER(3)\n)"
+          "topic": "ddl",
+          "purpose": "ORA-00955: Einen Tabellennamen gibt es pro Schema nur einmal.",
+          "sql": "CREATE TABLE klasse (\n  id NUMBER(3)\n)",
+          "error": true
         }
       ]
     },
     {
       "id": "esl",
       "title": "Krautkopf-Markt (Preisschilder)",
+      "short": "Krautkopf",
       "examples": [
         {
           "file": "esl/01-batterie-schwach.json",
           "title": "Preisschilder mit schwacher Batterie",
+          "topic": "select",
+          "purpose": "WHERE mit Vergleich und ORDER BY auf den Daten des Krautkopf-Markts.",
           "sql": "SELECT hardware_id, batterie_prozent, status\nFROM esl\nWHERE batterie_prozent < 20\nORDER BY batterie_prozent"
         },
         {
           "file": "esl/02-ohne-beschreibung.json",
           "title": "Produkte ohne Beschreibung (IS NULL)",
+          "topic": "select",
+          "purpose": "IS NULL statt = NULL: Nur so findet man die Produkte ohne Beschreibung.",
           "sql": "SELECT name, beschreibung\nFROM produkt\nWHERE beschreibung IS NULL\nORDER BY name"
         },
         {
           "file": "esl/03-aktionspreise.json",
           "title": "Aktionspreise – mehr als 15 Zeilen",
+          "topic": "select",
+          "purpose": "Mehr Zeilen als Figuren: Die Bühne zeigt höchstens 15, die Tabelle alle Zeilen.",
           "sql": "SELECT preis_id, produkt_id, betrag\nFROM preis\nWHERE preistyp = 'AKTION'\nORDER BY betrag, preis_id"
         },
         {
           "file": "esl/04-aktive-zuweisungen.json",
           "title": "Aktive Zuweisungen (Tabelle ohne Textspalte)",
+          "topic": "select",
+          "purpose": "IS NULL findet die noch aktiven Zuweisungen; die Tabelle hat keine Textspalte, darum tragen die Figuren den Schlüssel als Namen.",
           "sql": "SELECT esl_id, produkt_id, zugewiesen_am\nFROM esl_zuweisung\nWHERE entfernt_am IS NULL"
         },
         {
           "file": "esl/05-drei-tabellen.json",
           "title": "Drei Tabellen: Schild, Produkt, Zuweisung",
+          "topic": "join",
+          "purpose": "JOIN über drei Tabellen: Zuweisung, Preisschild und Produkt werden zu einer Zeile verbunden.",
           "sql": "SELECT e.hardware_id, p.name, z.zugewiesen_am\nFROM esl_zuweisung z\nJOIN esl e ON z.esl_id = e.esl_id\nJOIN produkt p ON z.produkt_id = p.produkt_id\nWHERE z.entfernt_am IS NULL"
         },
         {
           "file": "esl/06-status-gruppen.json",
           "title": "Preisschilder pro Status mit Ø Akku",
+          "topic": "group",
+          "purpose": "GROUP BY auf Shop-Daten: Anzahl und Ø Akkustand pro Status, gerundet mit ROUND.",
           "sql": "SELECT status, COUNT(*) AS anzahl,\n       ROUND(AVG(batterie_prozent), 1) AS akku\nFROM esl\nGROUP BY status\nORDER BY anzahl DESC, status"
         },
         {
           "file": "esl/07-preistyp.json",
           "title": "Billigster und teuerster Preis pro Preistyp",
+          "topic": "group",
+          "purpose": "MIN und MAX pro Gruppe: billigster und teuerster Preis je Preistyp.",
           "sql": "SELECT preistyp, COUNT(*) AS anzahl,\n       MIN(betrag) AS billigster, MAX(betrag) AS teuerster\nFROM preis\nGROUP BY preistyp"
         },
         {
           "file": "esl/08-having-filiale.json",
           "title": "Filialen mit mindestens 7 Preisen",
+          "topic": "group",
+          "purpose": "HAVING auf Shop-Daten: nur Filialen mit mindestens 7 Preisen.",
           "sql": "SELECT filiale_id, COUNT(*) AS preise\nFROM preis\nGROUP BY filiale_id\nHAVING COUNT(*) >= 7\nORDER BY filiale_id"
         },
         {
           "file": "esl/09-aktion-billiger.json",
           "title": "Aktionspreise um 10 % senken",
+          "topic": "dml",
+          "purpose": "UPDATE mit Rechnung: Alle Aktionspreise werden um 10 % billiger – als Probelauf mit ROLLBACK.",
           "sql": "UPDATE preis\nSET betrag = betrag * 0.9\nWHERE preistyp = 'AKTION'"
         },
         {
           "file": "esl/10-zuweisungen-aufraeumen.json",
           "title": "Alte Zuweisungen löschen",
+          "topic": "dml",
+          "purpose": "DELETE mit IS NOT NULL: Nur beendete Zuweisungen werden gelöscht.",
           "sql": "DELETE FROM esl_zuweisung\nWHERE entfernt_am IS NOT NULL"
         }
       ]

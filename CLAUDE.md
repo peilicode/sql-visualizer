@@ -41,6 +41,7 @@ The full plan is in [docs/dev/plan.md](docs/dev/plan.md).
 | DML | Dry run, rolled back by default; optional "wirklich speichern". The UI warns that triggers/sequences are not undone. |
 | DDL | Runs for real after a German confirmation dialog that shows the target schema and object names (Oracle commits DDL implicitly). |
 | Tasks / auto-check | M7 (2026-12-14): backend checks SELECT and DML tasks against the solution on the student's own data; demo lists tasks and plays recorded solutions; practice set in `tasks/`, teachers' own in gitignored `tasks-local/`; progress in localStorage only. Details in plan.md. |
+| Example topics | M8 (2026-12-15): one topic per example and task (`select`, `join`, `group`, `subquery`, `dml`, `ddl`), error examples flagged and filterable, a German "Wozu?" line per example; set in `tools/gen_demo.py` (`META`). Sub-selects follow in M9. |
 | Devices | Chrome/Edge, Safari (macOS/iPad), phones. |
 | Tooling | `tools/validate_json.py` (project-local `.venv`), core/UI tests in headless Chrome (`tools/run_browser_tests.sh`), Playwright smoke tests in Chromium + WebKit, desktop and phone (`tools/run_e2e.sh`; Node via Homebrew, approved 2026-12-11; npm cache and browsers stay in `tests/e2e/`); backend: JDK 21 via Homebrew `openjdk@21` (keg-only, not on PATH), Gradle wrapper, Podman VM 4 GiB with `gvenzl/oracle-free`, Testcontainers for backend tests. **Students never need dev tooling.** |
 

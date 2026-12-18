@@ -9,7 +9,7 @@
     {
       "id": "s01",
       "title": "Alle Klassen",
-      "topic": "FROM",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Zeige alle Spalten und alle Zeilen der Tabelle KLASSE.",
       "solution": "SELECT *\nFROM klasse",
@@ -21,7 +21,7 @@
     {
       "id": "s02",
       "title": "Gute Noten",
-      "topic": "WHERE",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Zeige Name und Note aller Schüler:innen, deren Note besser als 3 ist.",
       "solution": "SELECT name, note\nFROM schueler\nWHERE note < 3",
@@ -34,7 +34,7 @@
     {
       "id": "s03",
       "title": "Noch keine Note",
-      "topic": "WHERE",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Wer hat noch keine Note? Zeige die Namen.",
       "solution": "SELECT name\nFROM schueler\nWHERE note IS NULL",
@@ -47,7 +47,7 @@
     {
       "id": "s04",
       "title": "Rangliste",
-      "topic": "ORDER BY",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Zeige Name und Note aller Schüler:innen: die beste Note zuerst, bei gleicher Note alphabetisch nach Name. Wer keine Note hat, steht am Ende.",
       "solution": "SELECT name, note\nFROM schueler\nORDER BY note, name",
@@ -60,7 +60,7 @@
     {
       "id": "s05",
       "title": "Die drei Besten",
-      "topic": "FETCH",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Zeige Name und Note der drei Schüler:innen mit den besten Noten (bei gleicher Note alphabetisch). Schüler:innen ohne Note zählen nicht.",
       "solution": "SELECT name, note\nFROM schueler\nWHERE note IS NOT NULL\nORDER BY note, name\nFETCH FIRST 3 ROWS ONLY",
@@ -73,7 +73,7 @@
     {
       "id": "s06",
       "title": "Wer ist in welcher Klasse?",
-      "topic": "JOIN",
+      "topic": "join",
       "kind": "SELECT",
       "text": "Zeige für jede Schülerin und jeden Schüler mit Klasse den Namen und die Klassenbezeichnung.",
       "solution": "SELECT s.name, k.klasse\nFROM schueler s\nJOIN klasse k ON k.id = s.klasse_id",
@@ -86,7 +86,7 @@
     {
       "id": "s07",
       "title": "Auch leere Klassen",
-      "topic": "LEFT JOIN",
+      "topic": "join",
       "kind": "SELECT",
       "text": "Zeige alle Klassen mit den Namen ihrer Schüler:innen (Klasse, Name) – auch Klassen, in denen niemand ist.",
       "solution": "SELECT k.klasse, s.name\nFROM klasse k\nLEFT JOIN schueler s ON s.klasse_id = k.id",
@@ -99,7 +99,7 @@
     {
       "id": "s08",
       "title": "Klassengröße",
-      "topic": "GROUP BY",
+      "topic": "group",
       "kind": "SELECT",
       "text": "Wie viele Schüler:innen hat jede Klasse? Zeige die Klassenbezeichnung und die Anzahl – nur Klassen mit mindestens einer Person.",
       "solution": "SELECT k.klasse, COUNT(*) AS anzahl\nFROM schueler s\nJOIN klasse k ON k.id = s.klasse_id\nGROUP BY k.klasse",
@@ -111,7 +111,7 @@
     {
       "id": "s09",
       "title": "Beste und schlechteste Note",
-      "topic": "GROUP BY",
+      "topic": "group",
       "kind": "SELECT",
       "text": "Zeige für jede klasse_id die beste und die schlechteste Note (auch für Schüler:innen ohne Klasse).",
       "solution": "SELECT klasse_id, MIN(note) AS beste, MAX(note) AS schlechteste\nFROM schueler\nGROUP BY klasse_id",
@@ -124,7 +124,7 @@
     {
       "id": "s10",
       "title": "Große Klassen",
-      "topic": "HAVING",
+      "topic": "group",
       "kind": "SELECT",
       "text": "Welche klasse_id hat mindestens 3 Schüler:innen? Zeige klasse_id und die Anzahl.",
       "solution": "SELECT klasse_id, COUNT(*) AS anzahl\nFROM schueler\nGROUP BY klasse_id\nHAVING COUNT(*) >= 3",
@@ -137,7 +137,7 @@
     {
       "id": "s11",
       "title": "Welche Noten gibt es?",
-      "topic": "DISTINCT",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Welche Noten kommen vor? Jede Note soll nur einmal erscheinen.",
       "solution": "SELECT DISTINCT note\nFROM schueler",
@@ -149,7 +149,7 @@
     {
       "id": "s12",
       "title": "Ivo bekommt eine Note",
-      "topic": "UPDATE",
+      "topic": "dml",
       "kind": "UPDATE",
       "text": "Ivo bekommt die Note 2. Ändere seine Zeile.",
       "solution": "UPDATE schueler\nSET note = 2\nWHERE name = 'Ivo'",
@@ -161,7 +161,7 @@
     {
       "id": "s13",
       "title": "Neue Klasse",
-      "topic": "INSERT",
+      "topic": "dml",
       "kind": "INSERT",
       "text": "Lege die Klasse 3EHIF mit der id 5 an.",
       "solution": "INSERT INTO klasse (id, klasse)\nVALUES (5, '3EHIF')",
@@ -172,7 +172,7 @@
     {
       "id": "s14",
       "title": "Ohne Klasse",
-      "topic": "DELETE",
+      "topic": "dml",
       "kind": "DELETE",
       "text": "Lösche alle Schüler:innen, die keiner Klasse zugeordnet sind.",
       "solution": "DELETE FROM schueler\nWHERE klasse_id IS NULL",

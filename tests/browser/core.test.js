@@ -13,6 +13,7 @@ import { FIGURE_LIMIT, GEOMETRY } from "../../frontend/js/core/constants.js";
 import strings from "../../frontend/js/i18n/de-AT.js";
 import { clampZoom, stepZoom, fitZoom, scrollAfterZoom } from "../../frontend/js/core/zoom.js";
 import { parseLayout, serializeLayout, toggled, withSplit, withEditorHeight, gridMode, defaultLayout } from "../../frontend/js/core/layout-prefs.js";
+import { TOPICS, availableFilters, filterExamples, groupByTopic, parseFilter, topicOf } from "../../frontend/js/core/examples.js";
 import { PROGRESS_KEY, flattenTasks, parseProgress, recordAttempt, serializeProgress, isSolved, attempts, countSolved, taskKey, schemaSummary, schemaOnlyDoc } from "../../frontend/js/core/tasks.js";
 
 const results = [];
@@ -79,6 +80,28 @@ await test("tasks: schema summary marks PK and single-column FK; schema-only doc
   eq(computeErd(model, -1).boxes.length, 2);
   const esl = index.sets.find((s) => s.id === "esl");
   eq(computeErd(buildModel(schemaOnlyDoc(esl.schema.tables, "esl"), null), -1, { availableWidth: 900 }).boxes.length, 11);
+});
+await test("examples: topic filters, grouping in topic order, unknown topics as Sonstige", async () => {
+  const ex = [
+    { file: "a", topic: "dml" }, { file: "b", topic: "select", error: true }, { file: "c", topic: "select" },
+    { file: "d", topic: "dml", error: true },
+  ];
+  eq(availableFilters(ex), ["all", "select", "dml", "errors"]);
+  eq(availableFilters([{ topic: "join" }]), ["all", "join"]);
+  eq(filterExamples(ex, "all").length, 4);
+  eq(filterExamples(ex, "errors").map((e) => e.file), ["b", "d"]);
+  eq(filterExamples(ex, "select").map((e) => e.file), ["b", "c"]);
+  eq(groupByTopic(ex).map((g) => [g.topic, g.items.map((e) => e.file)]), [["select", ["b", "c"]], ["dml", ["a", "d"]]]);
+  eq(groupByTopic([{ t: "WHERE" }, { t: "join" }], (x) => x.t).map((g) => g.topic), ["join", "other"]);
+  eq([topicOf("ddl"), topicOf("LEFT JOIN"), topicOf(undefined)], ["ddl", "other", "other"]);
+  eq([parseFilter("dml", ["all", "dml"]), parseFilter("ddl", ["all", "dml"]), parseFilter(null, ["all"])], ["dml", "all", "all"]);
+  // the demo index: every topic is known, every example has a Wozu line, all 9 error examples are flagged
+  const index = await (await fetch("../../frontend/demo/index.json")).json();
+  const all = index.datasets.flatMap((d) => d.examples);
+  ok(all.every((e) => TOPICS.includes(e.topic) && e.purpose), "topic and purpose for every example");
+  eq(all.filter((e) => e.error).map((e) => e.file.slice(0, 9)),
+    ["schule/05", "schule/23", "schule/27", "schule/28", "schule/29", "schule/30", "schule/31", "schule/32", "schule/37"]);
+  ok(TOPICS.every((t) => strings[`topic.${t}`]) && strings["topic.other"], "a German label for every topic");
 });
 await test("erd: FK lines never cross a table box, start at the FK column and end at the key column", async () => {
   const index = await (await fetch("../../frontend/demo/tasks/index.json")).json();

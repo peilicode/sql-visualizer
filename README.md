@@ -56,7 +56,9 @@ Mehr Details: [docs/backend-starten.md](docs/backend-starten.md)
 
 ## Was kann die Demo?
 
-- Beispiele aus zwei Welten: **Schule** (Klassen, Schüler:innen) und **Krautkopf-Markt** (elektronische Preisschilder)
+- Beispiele aus zwei Welten: **Schule** (Klassen, Schüler:innen) und **Krautkopf-Markt** (elektronische Preisschilder),
+  **nach Thema geordnet** (SELECT-Grundlagen, JOIN, GROUP BY und Aggregate, Daten ändern, Tabellen bauen) mit eigenem
+  Filter für Fehlerbeispiele; zu jedem Beispiel steht „Wozu?“ – wofür es im Unterricht gut ist
 - **JOINs** mit bis zu 3 Tabellen: INNER, LEFT, RIGHT, FULL, Oracle-`(+)` und Komma-Schreibweise (Kreuzprodukt).
   Figuren gehen in „Häuser“ (eine Elternzeile = ein Haus) oder stehen als Paare am Seil; NULL-Partner sind sichtbar
 - **GROUP BY, HAVING, DISTINCT:** Figuren gehen in Körbe (COUNT, AVG, MIN, MAX pro Korb), Körbe gehen durchs
@@ -73,7 +75,7 @@ Mehr Details: [docs/backend-starten.md](docs/backend-starten.md)
 - Fehlerbeispiel mit verständlicher Erklärung **und** der Originalmeldung (`ORA-…`)
 - Links auf einen bestimmten Schritt, z. B. `#schule/01-where-order-by.json@2`
 - **Aufgaben:** 26 Übungen (SELECT, JOIN, GROUP BY, INSERT/UPDATE/DELETE) mit Tipp und aufgezeichneter
-  Musterlösung. Mit dem lokalen Backend prüft „Prüfen“ deine Lösung auf deinen eigenen Daten und sagt, was
+  Musterlösung, nach denselben Themen geordnet. Mit dem lokalen Backend prüft „Prüfen“ deine Lösung auf deinen eigenen Daten und sagt, was
   nicht passt – ohne die Lösung zu verraten. Details: [Aufgaben](docs/aufgaben.md)
 
 ## Beispieldaten in Oracle anlegen

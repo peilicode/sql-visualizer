@@ -46,7 +46,7 @@ Aufbau einer Datei (Schema: [`schema/tasks.schema.json`](../schema/tasks.schema.
     {
       "id": "w01",
       "title": "Schlechte Noten",
-      "topic": "WHERE",
+      "topic": "select",
       "kind": "SELECT",
       "text": "Zeige Name und Note aller Schüler:innen mit Note 5.",
       "solution": "SELECT name, note FROM schueler WHERE note = 5",
@@ -57,7 +57,7 @@ Aufbau einer Datei (Schema: [`schema/tasks.schema.json`](../schema/tasks.schema.
     {
       "id": "w02",
       "title": "Klasse umbenennen",
-      "topic": "UPDATE",
+      "topic": "dml",
       "kind": "UPDATE",
       "text": "Die Klasse 3AHIF heißt jetzt 3XHIF.",
       "solution": "UPDATE klasse SET klasse = '3XHIF' WHERE klasse = '3AHIF'",
@@ -73,7 +73,7 @@ Aufbau einer Datei (Schema: [`schema/tasks.schema.json`](../schema/tasks.schema.
 | `dataset` | `schule`, `esl` oder ein eigener Name (steuert die Figuren-Zuordnung, sonst Heuristik) |
 | `tables` | Tabellen, die Schüler:innen als Schema sehen (Großbuchstaben, in dieser Reihenfolge). Am besten **alle** Tabellen der Beispielwelt, nicht nur die der Lösung – sonst verrät die Liste den Lösungsweg. Mit dem Backend werden die Spalten live aus dem Schema der Schüler:innen gelesen; fehlt eine Tabelle, steht das dabei. |
 | `setup` | optional: Skript, das die nötigen Tabellen anlegt (nur zur Information) |
-| `topic` | Thema, das geübt wird (z. B. `WHERE`, `JOIN`, `GROUP BY`); wird über dem Aufgabentext angezeigt |
+| `topic` | Thema – dieselben Themen wie bei den Beispielen: `select` (SELECT-Grundlagen), `join` (JOIN), `group` (GROUP BY und Aggregate), `subquery` (Unterabfragen), `dml` (Daten ändern), `ddl` (Tabellen bauen). Die Aufgabenliste ist danach gruppiert, der Themenname steht über dem Aufgabentext. Anderer Text ist in eigenen Aufgaben erlaubt: Die Aufgabe steht dann unter „Sonstige“. |
 | `kind` | `SELECT`, `INSERT`, `UPDATE` oder `DELETE` – die Lösung der Schüler:innen muss dieselbe Art sein |
 | `solution` | genau **eine** Anweisung dieser Art (ohne Semikolon). Andere Anweisungen lehnt das Backend ab. |
 | `check.ordered` | nur SELECT: `true` = die Reihenfolge zählt (dann braucht die Lösung ein `ORDER BY`) |

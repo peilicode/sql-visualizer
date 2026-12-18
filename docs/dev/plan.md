@@ -165,6 +165,18 @@ files: an original practice set in the repo (school + Krautkopf, German, solutio
 solutions are recorded by the backend against Oracle (new script, second generator next to `gen_demo.py`).
 Progress (tried/solved) lives in localStorage only, with a reset button.
 
+**M8: Example grouping.** Decisions (2026-12-15): every example has one topic (`select`, `join`, `group`,
+`subquery`, `dml`, `ddl`; German labels in de-AT.js), an `error` flag and a German "Wozu?" sentence, set in
+`tools/gen_demo.py` (`META`) and written to `frontend/demo/index.json` (new `schema/demo-index.schema.json`).
+Error examples stay under their statement's topic and are collected by a "Fehlerbeispiele" chip. Picker: topic
+chips (real buttons, remembered in localStorage) filter a dropdown grouped by topic, entries "Schule · …";
+the "Wozu?" line under it. No other tags, no search. Tasks use the same topic ids (task list grouped by
+topic); teachers' own sets may keep free text ("Sonstige"). File names unchanged (deep links keep working).
+
+**M9: Sub-selects** (proposed, not started). Verify on Oracle which subqueries the backend steppers handle
+today (WHERE `IN (SELECT …)`, `EXISTS`, scalar, correlated; FROM is refused with a note), decide how the
+stage shows them, extend the demo generator, add 3–4 animated examples under the topic `subquery`.
+
 **Later:** the figure limit as a setting, a shared hosted instance, other database systems.
 
 ## 6. Design guesses (no mockup screenshots received yet)
@@ -449,3 +461,17 @@ M7 follow-up after the owner's first test (2026-12-14):
   horizontal bands between rows, one lane per line), so no line crosses a table. Dot at the FK column,
   arrow head at the referenced key, 8 cycling colours; the FK column names its table ("→ PRODUKT").
   Hover (or tap) a table to show only its relationships; hover a line to show only that one.
+
+## M8 result (2026-12-18)
+
+- 47 examples with topic, "Wozu?" sentence and error flag: SELECT-Grundlagen 10, JOIN 8, GROUP BY und
+  Aggregate 13, Daten ändern (DML) 11, Tabellen bauen (DDL) 5; 9 error examples. `schule/22` (JOIN + GROUP BY)
+  counts as GROUP BY, `schule/20` (DISTINCT) as SELECT-Grundlagen. The "Unterabfragen" chip appears once
+  examples have that topic (M9).
+- Pure `core/examples.js` (filters, grouping, unknown topics → "Sonstige"); the picker in `ui/app.js`
+  (`setFilter`, `syncExampleSelect`): an example hidden by the filter stays loaded and the list then says
+  "– Beispiel wählen –"; a deep link to an example outside the remembered filter switches to "Alle".
+- Tasks: `tasks/*.json` topics mapped (FROM/WHERE/ORDER BY/FETCH/DISTINCT → select, JOIN/LEFT JOIN → join,
+  GROUP BY/HAVING → group, INSERT/UPDATE/DELETE → dml); the validator requires known ids for `tasks/` and
+  the demo task index, not for `tasks-local/`. The backend passes the topic through unchanged.
+- Phone: the Abfrage title no longer hyphenates; below 520 px the Beispiele/Aufgaben tabs get their own row.

@@ -48,7 +48,7 @@
           "minLength": 1
         },
         "topic": {
-          "description": "Clause or topic the task practises, e.g. WHERE, JOIN, GROUP BY, UPDATE.",
+          "description": "Topic id, the same as for the examples: select, join, group, subquery, dml, ddl. The practice set in tasks/ must use one of them; teachers' own sets in tasks-local/ may use other text (shown under \"Sonstige\").",
           "type": "string",
           "minLength": 1
         },

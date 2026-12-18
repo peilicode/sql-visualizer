@@ -76,6 +76,12 @@ code, pre, .mono { font-family: var(--mono); }
 .panel-stage.is-collapsed #stage-h { position: static !important; width: auto; height: auto; clip: auto; margin-right: auto; }
 .panel.is-collapsed .view-tabs { display: none; }
 .panel-query .panel-bar .view-tabs { margin-left: 0.5rem; }
+.panel-query > .panel-bar { flex-wrap: wrap; }
+.panel-query > .panel-bar h2 { flex: none; hyphens: manual; }
+/* Narrow screens: title and collapse button in the first row, the Beispiele/Aufgaben tabs below */
+@media (max-width: 520px) {
+  .panel-query > .panel-bar .view-tabs { order: 3; flex-basis: 100%; margin-left: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .panel-toggle svg { transition: none; } }
 
 /* Drag handle under the SQL editor (sets its minimum height) */
@@ -206,6 +212,17 @@ table.result tr.is-removed td.cell { text-decoration: line-through; text-decorat
 .stage-message { padding: 1.25rem; color: var(--text-2); margin: 0; }
 
 /* Tasks panel */
+/* Topic chips above the example list (real buttons, aria-pressed); they wrap on narrow screens. */
+.topic-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.topic-chip {
+  font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--text-2);
+  min-height: var(--touch); padding: 0.3rem 0.85rem;
+  background: var(--card); border: 2px solid var(--border); border-radius: 999px; cursor: pointer;
+}
+.topic-chip:hover { border-color: var(--teal); }
+.topic-chip[aria-pressed="true"] { color: var(--teal-text); background: var(--teal-tint); border-color: var(--teal); }
+.topic-chip.is-errors[aria-pressed="true"] { color: var(--red-text); background: var(--red-tint); border-color: var(--red); }
+.example-purpose { margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; border-left: 4px solid var(--teal); background: var(--stage); border-radius: var(--radius-small); }
 .task-card { margin-top: 0.6rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--stage); }
 .task-meta { margin: 0 0 0.3rem; color: var(--text-2); font-size: 0.9rem; }
 .task-text { margin: 0 0 0.6rem; font-weight: 600; }

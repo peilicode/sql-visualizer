@@ -19,6 +19,7 @@ import { createConnectionView } from "./connection-view.js";
 import { createConfirmView } from "./confirm-view.js";
 import { createTasksView } from "./tasks-view.js";
 import { createLayoutView } from "./layout-view.js";
+import { FILTER_ALL, FILTER_ERRORS, FILTER_KEY, availableFilters, filterExamples, groupByTopic, parseFilter } from "../core/examples.js";
 import { PROGRESS_KEY, flattenTasks, parseProgress, recordAttempt, schemaOnlyDoc, serializeProgress } from "../core/tasks.js";
 
 const DEMO_BASE = "demo/";
@@ -42,6 +43,8 @@ const app = {
   progress: parseProgress(null),
   checked: new Set(), // tasks checked since this page was opened (backend unlocks the solution then)
   mode: "examples",   // examples | tasks (tabs of the Abfrage panel)
+  filter: FILTER_ALL, // topic chip of the example list ("all", a topic id, or "errors")
+  exampleFile: null,  // example shown in the editor, unchanged (null: own query, task, backend answer)
   schemas: new Map(), // backend: set id -> {tables, missing} from the student's schema
   schemaModel: null,  // model shown in the Schema tab instead of the current statement ("Schema ansehen")
 };
@@ -54,7 +57,7 @@ const queryStatus = $("query-status");
 const editor = createEditorView($("sql-input"), $("sql-highlight"), {
   onInput: (modified) => {
     setQueryStatus(modified && app.mode === "examples" ? i18n.t("query.modified") : "", "");
-    if (modified) $("example-select").value = "";
+    if (modified) syncExampleSelect(null);
   },
 });
 const controls = createControlsView(i18n, { onAction: dispatch });
@@ -62,6 +65,7 @@ const connection = createConnectionView(i18n, { onConnect: connect, onDisconnect
 const confirmDialog = createConfirmView($("confirm-dialog"));
 const tasks = createTasksView(i18n, {
   onSelect: selectTask, onCheck: checkTask, onSolution: showSolution, onSchema: showTaskSchema, onReset: resetProgress,
+  datasetName: (set) => app.index?.datasets.find((d) => d.id === set.dataset)?.short || set.title,
 });
 
 applyStaticI18n(document, i18n);
@@ -75,6 +79,7 @@ createLayoutView(i18n, { read: readStorage, write: writeStorage }, {
 document.title = i18n.t("app.title");
 
 $("example-select").addEventListener("change", (e) => {
+  syncExampleSelect(e.target.value || null);
   if (e.target.value) loadExample(e.target.value);
 });
 let resizeTimer = null;
@@ -125,22 +130,16 @@ async function init() {
     setQueryStatus(i18n.t("app.loadError"), "is-warn");
     return;
   }
-  const select = $("example-select");
-  select.append(el("option", { value: "", text: i18n.t("query.ownQuery") }));
   for (const ds of app.index.datasets) {
-    const group = el("optgroup", { label: ds.title });
-    for (const ex of ds.examples) {
-      app.examples.push({ ...ex, dataset: ds.id });
-      group.append(el("option", { value: ex.file, text: ex.title }));
-    }
-    select.append(group);
+    for (const ex of ds.examples) app.examples.push({ ...ex, dataset: ds.id, short: ds.short || ds.title });
   }
+  createExampleFilters();
   // Deep link: #<file>[@<step number>], e.g. #schule/01-where-order-by.json@3
   const [hashFile, hashStep] = decodeURIComponent(location.hash.slice(1)).split("@");
   app.progress = parseProgress(readStorage(PROGRESS_KEY));
   await loadTasks();
   if (/^tasks\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.json$/.test(hashFile || "")) {
-    $("example-select").value = "";
+    syncExampleSelect(null);
     const entry = app.tasks.find((t) => t.task.file === hashFile);
     if (entry) {
       selectMode("tasks");
@@ -156,7 +155,9 @@ async function init() {
   }
   const first = app.examples.find((e) => e.file === hashFile) || app.examples[0];
   if (first) {
-    select.value = first.file;
+    // a link to an example outside the remembered topic shows all examples
+    if (!filterExamples(app.examples, app.filter).includes(first)) setFilter(FILTER_ALL, { announce: false });
+    syncExampleSelect(first.file);
     await loadExample(first.file);
     const n = Number.parseInt(hashStep, 10);
     if (first.file === hashFile && n > 1 && app.model && !stepless()) {
@@ -166,6 +167,55 @@ async function init() {
     }
   }
   if (await tokenMissing) setQueryStatus(i18n.t("backend.tokenMissing"), "is-warn");
+}
+
+// ---------------------------------------------------------------- example list (topics)
+
+/** Topic chips above the example list; the chosen one is remembered. */
+function createExampleFilters() {
+  const filters = availableFilters(app.examples);
+  $("example-filters").replaceChildren(...filters.map((f) => {
+    const label = f === FILTER_ALL ? i18n.t("examples.filterAll")
+      : f === FILTER_ERRORS ? i18n.t("examples.filterErrors") : i18n.t(`topic.${f}`);
+    const btn = el("button", {
+      class: `topic-chip${f === FILTER_ERRORS ? " is-errors" : ""}`, type: "button", text: label,
+      dataset: { filter: f }, "aria-pressed": "false",
+    });
+    btn.addEventListener("click", () => setFilter(f));
+    return btn;
+  }));
+  setFilter(parseFilter(readStorage(FILTER_KEY), filters), { announce: false, store: false });
+}
+
+function setFilter(filter, { announce = true, store = true } = {}) {
+  app.filter = filter;
+  if (store) writeStorage(FILTER_KEY, filter);
+  for (const btn of $("example-filters").children) btn.setAttribute("aria-pressed", String(btn.dataset.filter === filter));
+  const shown = filterExamples(app.examples, filter);
+  const select = $("example-select");
+  select.replaceChildren(el("option", { value: "" }));
+  for (const group of groupByTopic(shown)) {
+    select.append(el("optgroup", { label: i18n.t(`topic.${group.topic}`) }, group.items.map((ex) =>
+      el("option", { value: ex.file, text: i18n.t("examples.entry", { dataset: ex.short, title: ex.title }) }))));
+  }
+  $("example-count").textContent = announce ? i18n.t("examples.count", { count: shown.length }) : "";
+  syncExampleSelect(app.exampleFile);
+}
+
+/**
+ * The example now in the editor (file) or none (null: own query, task, backend answer). Sets the list's value,
+ * the text of its first entry and the "Wozu?" line. An example hidden by the topic filter stays loaded; the
+ * list then says "– Beispiel wählen –".
+ */
+function syncExampleSelect(file) {
+  app.exampleFile = file;
+  const select = $("example-select");
+  const listed = Boolean(file) && [...select.options].some((o) => o.value === file);
+  select.options[0].textContent = i18n.t(file && !listed ? "query.chooseExample" : "query.ownQuery");
+  select.value = listed ? file : "";
+  const ex = file ? app.examples.find((e) => e.file === file) : null;
+  $("example-purpose").hidden = !ex;
+  $("example-purpose-text").textContent = ex ? ex.purpose : "";
 }
 
 async function loadExample(file) {
@@ -349,7 +399,8 @@ async function run() {
     setQueryStatus(i18n.t(app.backend ? "query.connectFirst" : "query.backendNeeded"), "is-warn");
     return;
   }
-  $("example-select").value = match.file;
+  if (!filterExamples(app.examples, app.filter).includes(match)) setFilter(FILTER_ALL);
+  syncExampleSelect(match.file);
   await loadExample(match.file);
   setQueryStatus(i18n.t("query.matchedExample", { title: match.title }), "is-ok");
   dispatch({ type: "play" });
@@ -388,7 +439,7 @@ async function runOnOracle(sql) {
       }
     }
     setQueryStatus(...status);
-    $("example-select").value = "";
+    syncExampleSelect(null);
     showDoc(doc, null, null);
     if (!stepless()) dispatch({ type: "play" });
   } catch (err) {
@@ -530,7 +581,7 @@ async function checkTask() {
     tasks.refresh(app.progress);
     updateSolutionButton();
     if (res.doc) {
-      $("example-select").value = "";
+      syncExampleSelect(null);
       setQueryStatus("", "");
       showDoc(res.doc, await loadMapping(res.doc.dataset), null);
       if (!stepless()) dispatch({ type: "play" });
@@ -549,7 +600,7 @@ async function showSolution() {
   const entry = app.task;
   if (!entry) return;
   if (!app.backend) {
-    $("example-select").value = "";
+    syncExampleSelect(null);
     await loadExample(entry.task.file);
     if (app.model && !stepless()) dispatch({ type: "play" });
     tasks.showMessage(i18n.t("tasks.solutionDemo"));
@@ -560,7 +611,7 @@ async function showSolution() {
   try {
     const res = await app.backend.taskSolution(entry.set.id, entry.task.id);
     if (token !== app.loadToken) return;
-    $("example-select").value = "";
+    syncExampleSelect(null);
     setQueryStatus("", "");
     showDoc(res.doc, await loadMapping(res.doc.dataset), null);
     if (!stepless()) dispatch({ type: "play" });

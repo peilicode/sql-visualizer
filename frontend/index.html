@@ -63,8 +63,13 @@
 
         <div class="query-side">
           <div id="examples-area" role="tabpanel" aria-labelledby="mode-examples">
+            <div id="example-filters" class="topic-chips" role="group" data-i18n-aria="examples.filterLabel"></div>
             <label class="field-label" for="example-select" data-i18n="query.example"></label>
-            <select id="example-select" class="select"></select>
+            <select id="example-select" class="select" aria-describedby="example-count"></select>
+            <p id="example-count" class="visually-hidden" aria-live="polite"></p>
+            <p id="example-purpose" class="example-purpose" hidden>
+              <strong data-i18n="examples.purpose"></strong> <span id="example-purpose-text"></span>
+            </p>
           </div>
 
           <div id="tasks-area" role="tabpanel" aria-labelledby="mode-tasks" hidden>

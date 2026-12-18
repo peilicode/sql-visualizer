@@ -79,6 +79,8 @@ self-hosted fonts (Nunito, JetBrains Mono), and has no runtime dependencies.
 - `erd.js`: schema view geometry. It places table boxes on a grid and routes FK lines through the free
   channels between them, so lines never cross a table. DDL objects appear step by step.
 - `player.js`: playback as a pure reducer `(state, action) → state`. The timers live in the UI.
+- `examples.js`: topics of examples and tasks (`select`, `join`, `group`, `subquery`, `dml`, `ddl`), the filter
+  chips ("Alle", topics, "Fehlerbeispiele") and grouping by topic.
 - `tasks.js`, `layout-prefs.js`, `zoom.js`, `format.js`, `i18n.js`, `sql-range.js`: task progress,
   stored layout, zoom arithmetic, de-AT value formatting, the translator, and SQL highlighting ranges.
 - `constants.js`: tuning values, e.g. `FIGURE_LIMIT` = 15 rows per stage.
@@ -171,7 +173,7 @@ The backend runs on the student's own computer and holds a database password, so
 |---|---|
 | `data/oracle/*_setup.sql` | Sample schemas for Oracle: `schule` (school) and `esl` (Krautkopf grocery shop with electronic shelf labels) |
 | `tasks/*.json` | Practice task sets (statement, kind, solution, tables), validated against [`schema/tasks.schema.json`](../../schema/tasks.schema.json). Teachers' own sets go in the gitignored `tasks-local/` |
-| `schema/*.schema.json` | JSON Schemas for step files, mapping files and task sets |
+| `schema/*.schema.json` | JSON Schemas for step files, mapping files, task sets and the demo example index (topic, "Wozu?" line, error flag per example) |
 
 Task checking (backend):
 - **SELECT**: the student's statement and the solution both run in one READ ONLY transaction, and the

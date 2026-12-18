@@ -577,7 +577,7 @@
     "tasks" : [ {
       "id" : "e01",
       "title" : "Filialen ohne Leitung",
-      "topic" : "WHERE",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Welche Filialen haben (noch) keine Filialleitung? Zeige den Namen der Filiale.",
       "showSolution" : true,
@@ -589,7 +589,7 @@
     }, {
       "id" : "e02",
       "title" : "Batterie fast leer",
-      "topic" : "ORDER BY",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Zeige Hardware-ID und Batteriestand aller Preisschilder mit weniger als 20 % Batterie – der niedrigste Stand zuerst, bei Gleichstand nach Hardware-ID.",
       "showSolution" : true,
@@ -601,7 +601,7 @@
     }, {
       "id" : "e03",
       "title" : "Produkte ohne Beschreibung",
-      "topic" : "WHERE",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Zeige die Namen aller Produkte ohne Beschreibung.",
       "showSolution" : true,
@@ -613,7 +613,7 @@
     }, {
       "id" : "e04",
       "title" : "Welches Schild hängt wo?",
-      "topic" : "JOIN",
+      "topic" : "join",
       "kind" : "SELECT",
       "text" : "Zeige für jedes Preisschild die Hardware-ID und den Namen der Filiale. Das Schild ist über sein Gateway mit der Filiale verbunden.",
       "hint" : "Du brauchst drei Tabellen: esl → gateway → filiale.",
@@ -626,7 +626,7 @@
     }, {
       "id" : "e05",
       "title" : "Aktionspreise",
-      "topic" : "JOIN",
+      "topic" : "join",
       "kind" : "SELECT",
       "text" : "Zeige für alle Aktionspreise den Produktnamen, den Betrag und die filiale_id.",
       "showSolution" : true,
@@ -638,7 +638,7 @@
     }, {
       "id" : "e06",
       "title" : "Schilder pro Status",
-      "topic" : "GROUP BY",
+      "topic" : "group",
       "kind" : "SELECT",
       "text" : "Wie viele Preisschilder gibt es je Status? Zeige Status und Anzahl.",
       "showSolution" : true,
@@ -650,7 +650,7 @@
     }, {
       "id" : "e07",
       "title" : "Schwächste Batterie je Gateway",
-      "topic" : "GROUP BY",
+      "topic" : "group",
       "kind" : "SELECT",
       "text" : "Zeige für jedes Gateway (gateway_id) den niedrigsten Batteriestand seiner Preisschilder.",
       "showSolution" : true,
@@ -662,7 +662,7 @@
     }, {
       "id" : "e08",
       "title" : "Volle Gateways",
-      "topic" : "HAVING",
+      "topic" : "group",
       "kind" : "SELECT",
       "text" : "Welche Gateways steuern mehr als 2 Preisschilder? Zeige gateway_id und die Anzahl.",
       "showSolution" : true,
@@ -674,7 +674,7 @@
     }, {
       "id" : "e09",
       "title" : "Produkte und Aktionen",
-      "topic" : "LEFT JOIN",
+      "topic" : "join",
       "kind" : "SELECT",
       "text" : "Zeige alle Produkte (Name) mit ihren Aktionspreisen (Betrag) – auch Produkte ohne Aktion.",
       "hint" : "Steht die Bedingung preistyp = 'AKTION' im WHERE, fallen die Produkte ohne Aktion wieder weg. Sie gehört in die ON-Bedingung.",
@@ -687,7 +687,7 @@
     }, {
       "id" : "e10",
       "title" : "Batteriemeldungen erledigt",
-      "topic" : "UPDATE",
+      "topic" : "dml",
       "kind" : "UPDATE",
       "text" : "Alle offenen Fehlermeldungen vom Typ BATTERIE sind erledigt: Setze ihren Status auf BEHOBEN.",
       "showSolution" : true,
@@ -698,7 +698,7 @@
     }, {
       "id" : "e11",
       "title" : "Altes Protokoll löschen",
-      "topic" : "DELETE",
+      "topic" : "dml",
       "kind" : "DELETE",
       "text" : "Lösche alle Einträge im Preisprotokoll, die vor dem 20. November 2026 angezeigt wurden.",
       "hint" : "Ein Datum schreibst du in Oracle zum Beispiel als DATE '2026-11-20'.",
@@ -710,7 +710,7 @@
     }, {
       "id" : "e12",
       "title" : "Neue Firmware",
-      "topic" : "INSERT",
+      "topic" : "dml",
       "kind" : "INSERT",
       "text" : "Die Firmware v3.1 ist da: Lege sie mit firmware_id 4 und dem Release-Datum 1. Dezember 2026 an.",
       "showSolution" : true,
@@ -798,7 +798,7 @@
     "tasks" : [ {
       "id" : "s01",
       "title" : "Alle Klassen",
-      "topic" : "FROM",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Zeige alle Spalten und alle Zeilen der Tabelle KLASSE.",
       "showSolution" : true,
@@ -810,7 +810,7 @@
     }, {
       "id" : "s02",
       "title" : "Gute Noten",
-      "topic" : "WHERE",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Zeige Name und Note aller Schüler:innen, deren Note besser als 3 ist.",
       "hint" : "„Besser als 3“ heißt: kleiner als 3.",
@@ -823,7 +823,7 @@
     }, {
       "id" : "s03",
       "title" : "Noch keine Note",
-      "topic" : "WHERE",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Wer hat noch keine Note? Zeige die Namen.",
       "hint" : "Mit = NULL findet Oracle nichts – dafür gibt es IS NULL.",
@@ -836,7 +836,7 @@
     }, {
       "id" : "s04",
       "title" : "Rangliste",
-      "topic" : "ORDER BY",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Zeige Name und Note aller Schüler:innen: die beste Note zuerst, bei gleicher Note alphabetisch nach Name. Wer keine Note hat, steht am Ende.",
       "hint" : "Bei aufsteigender Sortierung stehen NULL-Werte in Oracle automatisch am Ende.",
@@ -849,7 +849,7 @@
     }, {
       "id" : "s05",
       "title" : "Die drei Besten",
-      "topic" : "FETCH",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Zeige Name und Note der drei Schüler:innen mit den besten Noten (bei gleicher Note alphabetisch). Schüler:innen ohne Note zählen nicht.",
       "hint" : "Erst sortieren, dann mit FETCH FIRST abschneiden.",
@@ -862,7 +862,7 @@
     }, {
       "id" : "s06",
       "title" : "Wer ist in welcher Klasse?",
-      "topic" : "JOIN",
+      "topic" : "join",
       "kind" : "SELECT",
       "text" : "Zeige für jede Schülerin und jeden Schüler mit Klasse den Namen und die Klassenbezeichnung.",
       "hint" : "Ein INNER JOIN zeigt nur Zeilen, die einen Partner haben.",
@@ -875,7 +875,7 @@
     }, {
       "id" : "s07",
       "title" : "Auch leere Klassen",
-      "topic" : "LEFT JOIN",
+      "topic" : "join",
       "kind" : "SELECT",
       "text" : "Zeige alle Klassen mit den Namen ihrer Schüler:innen (Klasse, Name) – auch Klassen, in denen niemand ist.",
       "hint" : "Die Tabelle, von der alle Zeilen bleiben sollen, steht links vom LEFT JOIN.",
@@ -888,7 +888,7 @@
     }, {
       "id" : "s08",
       "title" : "Klassengröße",
-      "topic" : "GROUP BY",
+      "topic" : "group",
       "kind" : "SELECT",
       "text" : "Wie viele Schüler:innen hat jede Klasse? Zeige die Klassenbezeichnung und die Anzahl – nur Klassen mit mindestens einer Person.",
       "showSolution" : true,
@@ -900,7 +900,7 @@
     }, {
       "id" : "s09",
       "title" : "Beste und schlechteste Note",
-      "topic" : "GROUP BY",
+      "topic" : "group",
       "kind" : "SELECT",
       "text" : "Zeige für jede klasse_id die beste und die schlechteste Note (auch für Schüler:innen ohne Klasse).",
       "hint" : "NULL bildet bei GROUP BY eine eigene Gruppe.",
@@ -913,7 +913,7 @@
     }, {
       "id" : "s10",
       "title" : "Große Klassen",
-      "topic" : "HAVING",
+      "topic" : "group",
       "kind" : "SELECT",
       "text" : "Welche klasse_id hat mindestens 3 Schüler:innen? Zeige klasse_id und die Anzahl.",
       "hint" : "Bedingungen auf Gruppen (COUNT, AVG …) gehören ins HAVING, nicht ins WHERE.",
@@ -926,7 +926,7 @@
     }, {
       "id" : "s11",
       "title" : "Welche Noten gibt es?",
-      "topic" : "DISTINCT",
+      "topic" : "select",
       "kind" : "SELECT",
       "text" : "Welche Noten kommen vor? Jede Note soll nur einmal erscheinen.",
       "showSolution" : true,
@@ -938,7 +938,7 @@
     }, {
       "id" : "s12",
       "title" : "Ivo bekommt eine Note",
-      "topic" : "UPDATE",
+      "topic" : "dml",
       "kind" : "UPDATE",
       "text" : "Ivo bekommt die Note 2. Ändere seine Zeile.",
       "hint" : "Ohne WHERE würden alle Schüler:innen die Note 2 bekommen.",
@@ -950,7 +950,7 @@
     }, {
       "id" : "s13",
       "title" : "Neue Klasse",
-      "topic" : "INSERT",
+      "topic" : "dml",
       "kind" : "INSERT",
       "text" : "Lege die Klasse 3EHIF mit der id 5 an.",
       "showSolution" : true,
@@ -961,7 +961,7 @@
     }, {
       "id" : "s14",
       "title" : "Ohne Klasse",
-      "topic" : "DELETE",
+      "topic" : "dml",
       "kind" : "DELETE",
       "text" : "Lösche alle Schüler:innen, die keiner Klasse zugeordnet sind.",
       "showSolution" : true,
